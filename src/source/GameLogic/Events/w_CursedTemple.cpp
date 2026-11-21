@@ -55,6 +55,14 @@ void CursedTemple::Destroy()
 
 void CursedTemple::ResetCursedTemple()
 {
+    // The relic follows its owner independently of the map objects. Remove it on
+    // event exit, otherwise it can remain attached after warping back to town.
+    if (m_HolyItemPlayerIndex != 0xffff)
+        DeleteEffect(MODEL_CURSEDTEMPLE_HOLYITEM);
+    m_HolyItemPlayerIndex = 0xffff;
+    m_IsTalkEnterNpc = false;
+    m_TerrainWaterIndex.clear();
+
     m_CursedTempleState = eCursedTempleState_None;
     m_InterfaceState = false;
     m_AlliedPoint = 0;
@@ -119,16 +127,15 @@ bool CursedTemple::GetInterfaceState(int type, int subtype)
 
 bool CursedTemple::IsPartyMember(DWORD selectcharacterindex)
 {
-    if (PartyNumber == 0) return false;
-
-    CHARACTER* c = &CharactersClient[selectcharacterindex];
-    if (c == NULL) return false;
-
-    for (int i = 0; i < PartyNumber; ++i)
+    if (selectcharacterindex >= MAX_CHARACTERS_CLIENT || PartyNumber <= 0) return false;
+    const CHARACTER& character = CharactersClient[selectcharacterindex];
+    const size_t length = wcsnlen_s(character.ID, sizeof(character.ID) / sizeof(wchar_t));
+    if (length == 0 || length >= sizeof(character.ID) / sizeof(wchar_t)) return false;
+    for (int i = 0; i < std::min<int>(PartyNumber, MAX_PARTYS); ++i)
     {
-        PARTY_t* p = &Party[i];
-        int length = std::max<int>(1, wcslen(c->ID));
-        if (!wcsncmp(p->Name, c->ID, length)) return true;
+        const PARTY_t& member = Party[i];
+        const size_t memberLength = wcsnlen_s(member.Name, sizeof(member.Name) / sizeof(wchar_t));
+        if (memberLength == length && wcsncmp(member.Name, character.ID, length) == 0) return true;
     }
     return false;
 }

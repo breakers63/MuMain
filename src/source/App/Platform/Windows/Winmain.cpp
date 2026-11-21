@@ -1,6 +1,10 @@
-///////////////////////////////////////////////////////////////////////////////
+﻿///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 #include "stdafx.h"
+#ifdef _WIN32
+#include <shellapi.h>
+#include "resource.h"
+#endif
 #include "Network/Paris/VoiceProtocol.h"
 #include "Core/Platform/sdl3/SDLFullscreenMode.h"
 #include "Core/Input/KeyState.h"
@@ -685,6 +689,198 @@ extern bool EnableFastInput;
 // The legacy Win32 message handler. SDL owns the event loop on Linux and only
 // bridges to this via the Windows-only message hook, so guard it off there.
 #ifdef _WIN32
+void UpdateCursorClip();
+namespace
+{
+    constexpr UINT WM_ETRO_TRAY_CALLBACK = WM_APP + 0x45A;
+    constexpr UINT ETRO_TRAY_ICON_ID = 1;
+    constexpr UINT ETRO_TRAY_OPEN_COMMAND = 0xE710;
+    constexpr UINT ETRO_TRAY_EXIT_COMMAND = 0xE711;
+
+    NOTIFYICONDATAW g_EtroTrayIcon = {};
+    bool g_EtroTrayIconAdded = false;
+    bool g_EtroWindowHiddenToTray = false;
+
+    UINT EtroTaskbarCreatedMessage()
+    {
+        static const UINT message = RegisterWindowMessageW(L"TaskbarCreated");
+        return message;
+    }
+
+    void EtroRemoveTrayIcon()
+    {
+        if (!g_EtroTrayIconAdded)
+            return;
+
+        Shell_NotifyIconW(NIM_DELETE, &g_EtroTrayIcon);
+        g_EtroTrayIconAdded = false;
+    }
+
+    bool EtroAddTrayIcon(HWND hwnd)
+    {
+        EtroRemoveTrayIcon();
+
+        g_EtroTrayIcon = {};
+        g_EtroTrayIcon.cbSize = sizeof(g_EtroTrayIcon);
+        g_EtroTrayIcon.hWnd = hwnd;
+        g_EtroTrayIcon.uID = ETRO_TRAY_ICON_ID;
+        g_EtroTrayIcon.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
+        g_EtroTrayIcon.uCallbackMessage = WM_ETRO_TRAY_CALLBACK;
+        g_EtroTrayIcon.hIcon = LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDI_ICON1));
+        if (g_EtroTrayIcon.hIcon == nullptr)
+            g_EtroTrayIcon.hIcon = reinterpret_cast<HICON>(SendMessageW(hwnd, WM_GETICON, ICON_SMALL, 0));
+        if (g_EtroTrayIcon.hIcon == nullptr)
+            g_EtroTrayIcon.hIcon = reinterpret_cast<HICON>(SendMessageW(hwnd, WM_GETICON, ICON_BIG, 0));
+        if (g_EtroTrayIcon.hIcon == nullptr)
+            g_EtroTrayIcon.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+
+        lstrcpynW(
+            g_EtroTrayIcon.szTip,
+            L"MU Paris - Vulkan",
+            static_cast<int>(sizeof(g_EtroTrayIcon.szTip) / sizeof(g_EtroTrayIcon.szTip[0])));
+        g_EtroTrayIconAdded = Shell_NotifyIconW(NIM_ADD, &g_EtroTrayIcon) == TRUE;
+        return g_EtroTrayIconAdded;
+    }
+
+    void EtroRestoreFromTray(HWND hwnd)
+    {
+        if (!g_EtroWindowHiddenToTray)
+            return;
+
+        EtroRemoveTrayIcon();
+        g_EtroWindowHiddenToTray = false;
+        SDL_ShowWindow(g_sdlWindow);
+        SDL_RestoreWindow(g_sdlWindow);
+        SDL_RaiseWindow(g_sdlWindow);
+        SetForegroundWindow(hwnd);
+        mu::log::Get("platform")->info("Tray: restored game window");
+        SetFocus(hwnd);
+        UpdateCursorClip();
+    }
+
+    void EtroMinimizeToTray(HWND hwnd)
+    {
+        if (g_EtroWindowHiddenToTray)
+            return;
+
+        if (!EtroAddTrayIcon(hwnd))
+        {
+            // Never make the game unreachable if Explorer rejected the icon.
+            SDL_MinimizeWindow(g_sdlWindow);
+            return;
+        }
+
+        g_EtroWindowHiddenToTray = true;
+        ClipCursor(nullptr);
+        ReleaseCapture();
+        SDL_HideWindow(g_sdlWindow);
+    }
+
+    void EtroPollTrayHotkey()
+    {
+#ifndef _EDITOR
+        static bool wasF12Down = false;
+        const bool isF12Down = (GetAsyncKeyState(VK_F12) & 0x8000) != 0;
+        if (!isF12Down)
+        {
+            wasF12Down = false;
+            return;
+        }
+        if (wasF12Down)
+            return;
+
+        wasF12Down = true;
+        if (!g_EtroWindowHiddenToTray
+            && (GetAsyncKeyState(VK_CONTROL) & 0x8000) == 0
+            && GetForegroundWindow() == g_hWnd)
+        {
+            // Also catches F12 while a legacy child EDIT control owns focus.
+            EtroMinimizeToTray(g_hWnd);
+        }
+#endif
+    }
+
+    void EtroShowTrayMenu(HWND hwnd)
+    {
+        HMENU menu = CreatePopupMenu();
+        if (menu == nullptr)
+            return;
+
+        AppendMenuW(menu, MF_STRING | MF_DEFAULT, ETRO_TRAY_OPEN_COMMAND, L"Abrir MuParis");
+        AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+        AppendMenuW(menu, MF_STRING, ETRO_TRAY_EXIT_COMMAND, L"Salir");
+
+        POINT cursor = {};
+        GetCursorPos(&cursor);
+        SetForegroundWindow(hwnd);
+        const UINT command = TrackPopupMenu(
+            menu,
+            TPM_RIGHTBUTTON | TPM_RETURNCMD | TPM_NONOTIFY,
+            cursor.x,
+            cursor.y,
+            0,
+            hwnd,
+            nullptr);
+        DestroyMenu(menu);
+        PostMessageW(hwnd, WM_NULL, 0, 0);
+
+        if (command == ETRO_TRAY_OPEN_COMMAND)
+        {
+            EtroRestoreFromTray(hwnd);
+        }
+        else if (command == ETRO_TRAY_EXIT_COMMAND)
+        {
+            EtroRemoveTrayIcon();
+            g_EtroWindowHiddenToTray = false;
+            PostMessageW(hwnd, WM_CLOSE, 0, 0);
+        }
+    }
+
+    bool EtroHandleTrayCallback(HWND hwnd, LPARAM lParam)
+    {
+        mu::log::Get("platform")->info("Tray: notification {}", LOWORD(lParam));
+        switch (LOWORD(lParam))
+        {
+        case WM_LBUTTONUP:
+        case WM_LBUTTONDBLCLK:
+        case NIN_SELECT:
+        case NIN_KEYSELECT:
+            EtroRestoreFromTray(hwnd);
+            return true;
+        case WM_RBUTTONUP:
+        case WM_CONTEXTMENU:
+            EtroShowTrayMenu(hwnd);
+            return true;
+        default:
+            return true;
+        }
+    }
+
+    WNDPROC g_EtroPreviousWindowProc = nullptr;
+    LRESULT CALLBACK EtroTrayWindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
+    {
+        // Notification-area callbacks can be sent directly, bypassing SDL's
+        // queued-message hook. Handle only our messages; SDL owns all others.
+        if (message == WM_ETRO_TRAY_CALLBACK)
+        {
+            EtroHandleTrayCallback(hwnd, lParam);
+            return 0;
+        }
+        if (message == EtroTaskbarCreatedMessage() && g_EtroWindowHiddenToTray)
+        {
+            EtroAddTrayIcon(hwnd);
+            return 0;
+        }
+        if (message == WM_DESTROY)
+            EtroRemoveTrayIcon();
+        return g_EtroPreviousWindowProc
+            ? CallWindowProcW(g_EtroPreviousWindowProc, hwnd, message, wParam, lParam)
+            : DefWindowProcW(hwnd, message, wParam, lParam);
+    }
+
+}
+
+
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     // F10 zoom-lock toggle. Handled before the ImGui forwarder so editor-open
@@ -692,6 +888,26 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     // window has focus). Bit 30 of lParam = previous key state — skip
     // auto-repeat ticks so a held key only toggles once.
     constexpr LPARAM PREVIOUS_KEY_STATE_MASK = 1 << 30;
+    const HWND gameWindow = g_hWnd != nullptr ? g_hWnd : hwnd;
+    if (msg == EtroTaskbarCreatedMessage() && g_EtroWindowHiddenToTray)
+    {
+        EtroAddTrayIcon(gameWindow);
+        return 0;
+    }
+    if (msg == WM_ETRO_TRAY_CALLBACK)
+    {
+        EtroHandleTrayCallback(gameWindow, lParam);
+        return 0;
+    }
+#ifndef _EDITOR
+    if (msg == WM_KEYDOWN && wParam == VK_F12 && (lParam & PREVIOUS_KEY_STATE_MASK) == 0
+        && (GetKeyState(VK_CONTROL) & 0x8000) == 0)
+    {
+        EtroMinimizeToTray(gameWindow);
+        return 0;
+    }
+#endif
+
     if (msg == WM_SYSKEYDOWN && wParam == VK_F10 && (lParam & PREVIOUS_KEY_STATE_MASK) == 0)
     {
         CameraManager::Instance().ToggleZoomLock();
@@ -733,6 +949,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         break;
     case WM_DESTROY:
     {
+        EtroRemoveTrayIcon();
         // Just request shutdown; the main loop exits on Destroy and the teardown
         // (sound, GL, window) runs after it. SDL owns the window now, so the GL
         // context and window must not be torn down from inside a message.
@@ -916,16 +1133,31 @@ bool ExceptionCallback(_EXCEPTION_POINTERS* pExceptionInfo)
 }
 
 double CPU_AVG = 0.0;
+static int g_RestoreTraceFrames = 0;
 static void RenderProfiledFrame()
 {
+    const auto restoreBegin = std::chrono::steady_clock::now();
+    auto restoreAfterBegin = restoreBegin;
+    auto restoreAfterScene = restoreBegin;
     {
         FRAME_PROFILE(RendererBegin);
         mu::GetRenderer().BeginFrame();
     }
+    restoreAfterBegin = std::chrono::steady_clock::now();
     RenderScene(g_hDC);
+    restoreAfterScene = std::chrono::steady_clock::now();
     {
         FRAME_PROFILE(RendererEnd);
         mu::GetRenderer().EndFrame();
+    }
+    if (g_RestoreTraceFrames > 0)
+    {
+        const auto end = std::chrono::steady_clock::now();
+        const auto ms = [](auto a, auto b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
+        mu::log::Get("render")->info("Restore frame {}: begin={:.1f}ms scene={:.1f}ms submit={:.1f}ms total={:.1f}ms",
+            13 - g_RestoreTraceFrames, ms(restoreBegin, restoreAfterBegin), ms(restoreAfterBegin, restoreAfterScene),
+            ms(restoreAfterScene, end), ms(restoreBegin, end));
+        --g_RestoreTraceFrames;
     }
     FrameProfiler::CompleteFrame();
     Core::Benchmark::Recorder::Instance().Tick();
@@ -997,6 +1229,10 @@ void SetMaxMessagePerCycle(int messages)
 // SDL-native and the legacy text boxes are replaced (issue #447).
 static bool SDLCALL Win32MessageHook(void* /*userdata*/, MSG* msg)
 {
+    // Our native subclass receives both sent and queued tray notifications.
+    if (msg->message == WM_ETRO_TRAY_CALLBACK || msg->message == EtroTaskbarCreatedMessage())
+        return true;
+
     // Let SDL own window close. Forwarding WM_CLOSE to WndProc would reach
     // DefWindowProc, which destroys the window synchronously and out from under
     // SDL. SDL turns the close into SDL_EVENT_QUIT, which the main loop handles.
@@ -1203,10 +1439,10 @@ void HandleFocusChange(bool active)
         // Release the cursor when losing focus so input can route elsewhere.
         ClipCursor(nullptr);
 
-        if (g_bUseWindowMode == FALSE && !g_HasInactiveFpsOverride)
+        if (!g_HasInactiveFpsOverride)
         {
             g_TargetFpsBeforeInactive = GetTargetFps();
-            SetTargetFps(REFERENCE_FPS);
+            SetTargetFps(g_TargetFpsBeforeInactive > 0 ? std::min(g_TargetFpsBeforeInactive, static_cast<double>(REFERENCE_FPS)) : REFERENCE_FPS);
             g_HasInactiveFpsOverride = true;
         }
         if (g_bUseWindowMode == TRUE)
@@ -1426,6 +1662,19 @@ bool RouteActionInput(SDL_Event& event, bool synthetic, bool& propagates)
         propagates = Core::Input::RouteToUi(event, g_sdlWindow);
         return true;
     case SDL_EVENT_KEY_DOWN:
+#ifndef _EDITOR
+        if (event.key.scancode == SDL_SCANCODE_F12 && !event.key.repeat
+            && (event.key.mod & SDL_KMOD_CTRL) == 0)
+        {
+#ifdef _WIN32
+            EtroMinimizeToTray(g_hWnd);
+#else
+            SDL_MinimizeWindow(g_sdlWindow);
+#endif
+            propagates = false;
+            return true;
+        }
+#endif
         propagates = Core::Input::RouteToUi(event, g_sdlWindow);
 #if !defined(_WIN32)
         // Physical Windows messages already handle these keys; SDL-only paths
@@ -1518,6 +1767,13 @@ MSG MainLoop()
                                                                                    : static_cast<int>(event.wheel.y);
                 }
                 break;
+            case SDL_EVENT_WINDOW_MINIMIZED:
+                mu::log::Get("render")->info("Window minimized: skip GPU frame acquisition; network queue remains active");
+                break;
+            case SDL_EVENT_WINDOW_RESTORED:
+                g_RestoreTraceFrames = 12;
+                mu::log::Get("render")->info("Window restored: resume GPU frame acquisition");
+                break;
             case SDL_EVENT_WINDOW_RESIZED:
                 HandleWindowResize(event.window.data1, event.window.data2);
                 break;
@@ -1580,6 +1836,9 @@ MSG MainLoop()
         // when the socket was never opened.
         App::Control::ControlServer::Instance().Poll();
 
+#ifdef _WIN32
+        EtroPollTrayHotkey();
+#endif
         if (CheckRenderNextFrame())
         {
             if (g_bUseWindowMode || g_bWndActive || g_HasInactiveFpsOverride)
@@ -2200,6 +2459,11 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int nC
 
     // Drive the existing WndProc from SDL's Win32 messages (transitional, #442).
     SDL_SetWindowsMessageHook(Win32MessageHook, nullptr);
+    g_EtroPreviousWindowProc = reinterpret_cast<WNDPROC>(SetWindowLongPtrW(
+        g_hWnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(EtroTrayWindowProc)));
+    if (!g_EtroPreviousWindowProc)
+        mu::log::Get("platform")->error("Tray: native callback installation failed: {}", GetLastError());
+
 #endif // _WIN32
 
     SDL_RaiseWindow(g_sdlWindow);

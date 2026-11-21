@@ -5,3 +5,5 @@ OpenGL, Vulkan and Android/iOS use the same desktop animation curve and the same
 The deployed detector uses separate physical/magic limits and a 110 ms profile for continuous warrior skills, with lag tolerance and no automatic ban or disconnect. Client animation parity is exhaustively checked for all 65,536 speed values. These checks do not replace measuring actual attack packets during gameplay on each device.
 
 Do not tune agility or add a platform-specific delay to bypass the detector. Calibrate server profiles against valid casts for each skill before changing enforcement thresholds.
+
+Decay, its master variant and Ice Storm use the current cursor selection when casting on the ground. A previous enemy selection must not be sent after moving the cursor onto empty terrain. The server selects victims inside the cast area; selecting an enemy does not add an extra hit or bypass that area.

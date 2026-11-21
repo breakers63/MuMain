@@ -545,3 +545,6 @@
 
 /* Keep the team caption inside its lower gold inset. */
 #tvt_hud .tvt-hud-team{top:100dp;left:30dp;width:100dp;height:10dp;line-height:10dp;font-size:9dp;text-align:center;}
+
+/* This theme keeps the original ten-segment experience bar. */
+#exp_level_fill { display:none; }

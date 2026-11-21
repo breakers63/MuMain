@@ -2652,6 +2652,16 @@ void CSystem::Hide(DWORD dwKey)
 
 {
 
+    if ((dwKey == INTERFACE_CURSEDTEMPLE_NPC || dwKey == INTERFACE_DOPPELGANGER_NPC
+
+         || dwKey == INTERFACE_EMPIREGUARDIAN_NPC) && IsVisible(dwKey))
+
+    {
+
+        SocketClient->ToGameServer()->SendCloseNpcRequest();
+
+    }
+
     if (!m_pNewUIMng)
 
     {

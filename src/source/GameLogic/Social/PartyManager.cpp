@@ -94,18 +94,21 @@ bool CPartyManager::IsPartyActive()
 
 bool CPartyManager::IsPartyMember(int index)
 {
+    if (index < 0 || index >= MAX_CHARACTERS_CLIENT) return false;
     CHARACTER* c = &CharactersClient[index];
     return IsPartyMemberChar(c);
 }
 
 bool CPartyManager::IsPartyMemberChar(CHARACTER* c)
 {
-    for (int i = 0; i < PartyNumber; ++i)
+    if (c == nullptr) return false;
+    for (int i = 0; i < std::min<int>(PartyNumber, MAX_PARTYS); ++i)
     {
         PARTY_t* p = &Party[i];
 
-        int length = std::max<int>(1, wcslen(c->ID));
-        if (!wcsncmp(p->Name, c->ID, length))
+        size_t length = wcsnlen_s(c->ID, sizeof(c->ID) / sizeof(wchar_t));
+        if (length == 0 || length >= sizeof(c->ID) / sizeof(wchar_t)) return false;
+        if (wcsnlen_s(p->Name, sizeof(p->Name) / sizeof(wchar_t)) == length && !wcsncmp(p->Name, c->ID, length))
             return true;
     }
 

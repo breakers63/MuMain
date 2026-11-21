@@ -1,4 +1,4 @@
-
+﻿
 #include "stdafx.h"
 #include "UI/Events/CursedTempleResult.h"
 #include "UI/Events/EventPreview.h"
@@ -172,6 +172,8 @@ bool mu::ui::window::CCursedTempleResult::Render()
 
 void mu::ui::window::CCursedTempleResult::SetResult(const UI::CursedTemple::MatchResult& result)
 {
+    m_AlliedTeamGameResult.clear();
+    m_IllusionTeamGameResult.clear();
     const int alliedPoint = result.alliedPoints;
     const int illusionPoint = result.illusionPoints;
 
@@ -301,15 +303,14 @@ void mu::ui::window::CCursedTempleResult::SyncTexts()
         {
             wchar_t Text[200] = {};
             CursedTempleResultRow row;
-            row.team = StringUtils::WideToNarrow(SEASON3A::eTeam_Allied == info.s_team ? I18N::Game::MUAlliance
-                                                                                      : I18N::Game::IllusionSorcery);
+            row.team = SEASON3A::eTeam_Allied == info.s_team ? "Aliados" : "Rivales";
             row.name = StringUtils::WideToNarrow(info.s_characterId);
             row.className = StringUtils::WideToNarrow(gCharacterManager.GetCharacterClassText(info.s_class));
             mu_swprintf(Text, L"%d", info.s_addexp);
             row.addedExp = StringUtils::WideToNarrow(Text);
             mu_swprintf(Text, L"%d", info.s_point);
             row.point = StringUtils::WideToNarrow(Text);
-            row.hero = wcscmp(info.s_characterId, Hero->ID) == 0;
+            row.hero = Hero && wcscmp(info.s_characterId, Hero->ID) == 0;
             rows.push_back(std::move(row));
         }
     };

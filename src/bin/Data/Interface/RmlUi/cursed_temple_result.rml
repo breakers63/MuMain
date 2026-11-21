@@ -13,7 +13,9 @@
 	     counter-scaled out of the panel. C++ keeps the result packet, Escape and
 	     the reward request; a click is queued with result_close. -->
 	<div id="panel" data-model="cursed_temple_result">
-		<div id="back"></div>
+		<div id="paris_results_art"></div>
+        <div id="paris_result_x" data-event-click="result_close"></div>
+        <div id="back"></div>
 		<div id="frame_top"></div>
 		<div class="frame-middles"><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div></div>
 		<div id="frame_bottom"></div>
@@ -43,21 +45,21 @@
 		<div class="result-rows rows-allied">
 			<div class="result-row" data-for="r : allied_rows" data-class-hero="r.hero">
 				<div class="hero-row" data-if="r.hero" data-style---line-height="line_height_px + 'px'"></div>
-				<span class="sharp-text marquee result-cell cell-team" data-style-font-size="text_px + 'px'">{{r.team}}</span>
-				<span class="sharp-text marquee result-cell cell-name" data-style-font-size="text_px + 'px'">{{r.name}}</span>
-				<span class="sharp-text marquee result-cell cell-class-name" data-style-font-size="text_px + 'px'">{{r.class_name}}</span>
-				<span class="sharp-text marquee result-cell cell-added-exp" data-style-font-size="text_px + 'px'">{{r.added_exp}}</span>
-				<span class="sharp-text marquee result-cell cell-point" data-style-font-size="text_px + 'px'">{{r.point}}</span>
+				<span class="marquee result-cell cell-team">{{r.team}}</span>
+				<span class="marquee result-cell cell-name">{{r.name}}</span>
+				<span class="marquee result-cell cell-class-name">{{r.class_name}}</span>
+				<span class="marquee result-cell cell-added-exp">{{r.added_exp}}</span>
+				<span class="marquee result-cell cell-point">{{r.point}}</span>
 			</div>
 		</div>
 		<div class="result-rows rows-illusion">
 			<div class="result-row" data-for="r : illusion_rows" data-class-hero="r.hero">
 				<div class="hero-row" data-if="r.hero" data-style---line-height="line_height_px + 'px'"></div>
-				<span class="sharp-text marquee result-cell cell-team" data-style-font-size="text_px + 'px'">{{r.team}}</span>
-				<span class="sharp-text marquee result-cell cell-name" data-style-font-size="text_px + 'px'">{{r.name}}</span>
-				<span class="sharp-text marquee result-cell cell-class-name" data-style-font-size="text_px + 'px'">{{r.class_name}}</span>
-				<span class="sharp-text marquee result-cell cell-added-exp" data-style-font-size="text_px + 'px'">{{r.added_exp}}</span>
-				<span class="sharp-text marquee result-cell cell-point" data-style-font-size="text_px + 'px'">{{r.point}}</span>
+				<span class="marquee result-cell cell-team">{{r.team}}</span>
+				<span class="marquee result-cell cell-name">{{r.name}}</span>
+				<span class="marquee result-cell cell-class-name">{{r.class_name}}</span>
+				<span class="marquee result-cell cell-added-exp">{{r.added_exp}}</span>
+				<span class="marquee result-cell cell-point">{{r.point}}</span>
 			</div>
 		</div>
 

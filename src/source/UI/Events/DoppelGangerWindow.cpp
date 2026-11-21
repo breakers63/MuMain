@@ -1,4 +1,4 @@
-﻿
+
 #include "stdafx.h"
 #include "UI/Events/DoppelGangerWindow.h"
 #include "UI/Core/WindowSystem.h"
@@ -162,7 +162,7 @@ void CDoppelGangerWindow::OpeningProcess()
 
 void CDoppelGangerWindow::ClosingProcess()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    // WindowSystem::Hide releases the NPC dialog once, while this window is visible.
 }
 
 float CDoppelGangerWindow::GetLayerDepth()

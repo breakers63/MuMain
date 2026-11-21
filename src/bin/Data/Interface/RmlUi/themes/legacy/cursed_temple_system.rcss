@@ -154,3 +154,83 @@ body { pointer-events: none; }
 
 /* The data-for template row has no index of its own; it inherits this one. */
 .ct-run { --i: 0; }
+
+/* Paris event art. Live map, markers, skill data and scores retain their existing bindings. */
+@spritesheet paris-ct-hud-sheet { src:"../../../IllusionTemple/paris-hud.tga"; paris-ct-hud:0px 0px 887px 1774px; }
+@spritesheet paris-ct-guide-sheet { src:"../../../IllusionTemple/paris-guide.tga"; paris-ct-guide:0px 0px 1254px 1254px; }
+#paris_hud_art { position:absolute; left:480px; top:65px; width:154px; height:308px; decorator:image(paris-ct-hud); pointer-events:none; }
+#game_time_frame, #game_time_dot, #skill_frame, #mini_map_frame, .tutorial { display:none; }
+#mini_map { left:502px; top:187px; width:110px; height:110px; }
+#mini_map_markers { left:460.75px; top:217.9375px; transform-origin:left top; transform:scale(0.859375); }
+.ct-time-minutes .ct-digit, .ct-time-seconds .ct-digit { top:141px; width:9.6px; height:12.8px; }
+.ct-time-minutes .ct-digit { left:calc(549px - var(--n) * 4.8px + var(--i) * 7.68px); }
+.ct-time-seconds .ct-digit { left:calc(571px - var(--n) * 4.8px + var(--i) * 7.68px); }
+#ct_allied .ct-digit, #ct_illusion .ct-digit { top:124px; }
+#ct_allied .ct-digit { left:calc(550px - var(--n) * 4px + var(--i) * 5.6px); }
+#ct_illusion .ct-digit { left:calc(623px - var(--n) * 4px + var(--i) * 5.6px); }
+#ct_alpha { display:none; }
+#ct_kills_needed .ct-digit, #ct_kills .ct-digit { top:167px; }
+#ct_kills_needed .ct-digit { left:calc(550px - var(--n) * 4.2px + var(--i) * 6.72px); }
+#ct_kills .ct-digit { left:calc(614px - var(--n) * 4.2px + var(--i) * 6.72px); }
+#skill_icon { left:498px; top:160px; width:20px; height:22px; }
+#ct_hud_area { left:480px; top:65px; width:154px; height:308px; }
+.ct-hint { top:160px; height:22px; }
+#ct_hint_skill { left:498px; } #ct_hint_kills_needed { left:550px; } #ct_hint_kills { left:610px; }
+#ct_btn_alpha { left:502px; top:187px; width:110px; height:110px; decorator:none; opacity:0; }
+#ct_btn_skill_up { left:522px; top:160px; width:12px; height:10px; decorator:none; }
+#ct_btn_skill_down { left:522px; top:172px; width:12px; height:10px; decorator:none; }
+#ct_btn_skill_up:hover, #ct_btn_skill_down:hover { decorator:none; background-color:#ffdd5533; }
+#paris_relic_text { position:absolute; left:563px; top:309px; width:64px; text-align:center; font-size:6px; color:#ffe4a8; }
+.paris-footer-run { --n:0; --i:0; }
+.paris-footer-run .ct-digit { top:341px; width:10px; height:12px; }
+#paris_footer_allied .ct-digit { left:calc(521px - var(--n) * 5px + var(--i) * 7px); }
+#paris_footer_rival .ct-digit { left:calc(603px - var(--n) * 5px + var(--i) * 7px); }
+#paris_guide_modal { position:absolute; left:0; top:0; width:640px; height:480px; pointer-events:auto; }
+#paris_guide_art { position:absolute; left:110px; top:15px; width:400px; height:400px; decorator:image(paris-ct-guide); pointer-events:none; }
+#paris_guide_ok { position:absolute; left:230px; top:334px; width:166px; height:32px; pointer-events:auto; cursor:pointer; }
+#paris_guide_ok:hover { background-color:#ffe06322; }
+
+#paris_help { position:absolute; left:492px; top:99px; width:130px; height:20px; pointer-events:auto; cursor:pointer; }
+
+#paris_time_colon { position:absolute; left:557px; top:141px; width:4px; color:#ffe8c4; text-align:center; font-size:8px; }
+
+/* Centre each live value in its own art slot; use text rather than oversized number sprites. */
+.ct-time-minutes, .ct-time-seconds, #ct_allied, #ct_illusion, #ct_kills_needed, #ct_kills, .paris-footer-run, #paris_time_colon { display:none; }
+.paris-value { position:absolute; text-align:center; font-size:7px; line-height:10px; color:#ffe8be; pointer-events:none; }
+#paris_clock_value { left:530px; top:141px; width:54px; font-weight:bold; }
+#paris_allied_value { left:540px; top:124px; width:17px; }
+#paris_rival_value { left:613px; top:124px; width:17px; }
+#paris_cost_value { left:541px; top:165px; width:24px; font-weight:bold; }
+#paris_points_value { left:604px; top:165px; width:24px; font-weight:bold; }
+#paris_allied_footer { left:500px; top:338px; width:40px; font-weight:bold; }
+#paris_rival_footer { left:582px; top:338px; width:40px; font-weight:bold; }
+
+/* The common draggable keeps this local-sized panel on screen. */
+#corner { left:480px; top:65px; width:154px; height:308px; overflow:hidden; pointer-events:none; }
+#corner.collapsed { height:54px; }
+#paris_hud_contents { position:absolute; left:-480px; top:-65px; width:640px; height:480px; }
+#paris_drag { position:absolute; left:492px; top:99px; width:98px; height:20px; pointer-events:auto; cursor:move; }
+#paris_help { left:592px; top:99px; width:15px; height:18px; text-align:center; font-size:9px; color:#ffe8be; }
+#paris_collapse { position:absolute; left:609px; top:99px; width:18px; height:18px; text-align:center; font-size:10px; color:#ffe8be; pointer-events:auto; cursor:pointer; }
+#paris_help:hover, #paris_collapse:hover { background-color:#ffcc4433; }
+
+/* Visible collapse control and a compact movable timer when folded. */
+#paris_collapse { width:20px; height:16px; border:1px #d3a244; background-color:#241b09; font-weight:bold; z-index:5; }
+#corner.collapsed { height:28px; }
+#corner.collapsed #paris_hud_contents { display:none; }
+#paris_mini { position:absolute; left:0; top:0; width:152px; height:26px; background-color:#100e09ed; border:1px #d3a244; pointer-events:auto; }
+#paris_mini_drag { position:absolute; left:3px; top:6px; width:120px; height:18px; color:#ffe8be; font-size:9px; text-align:center; cursor:move; pointer-events:auto; }
+#paris_expand { position:absolute; left:128px; top:5px; width:20px; height:16px; color:#ffe8be; font-size:10px; text-align:center; border:1px #d3a244; background-color:#241b09; cursor:pointer; pointer-events:auto; }
+
+@spritesheet paris-mini-sheet { src:"../../../IllusionTemple/paris-mini.tga"; paris-mini:0px 0px 1536px 512px; }
+#corner.collapsed { height:52px; }
+#paris_mini { width:154px; height:51.333px; background-color:transparent; border:0px; decorator:image(paris-mini); }
+#paris_mini_drag { left:55px; top:31.5px; width:51px; height:12px; line-height:12px; font-size:8px; font-weight:bold; text-align:center; }
+#paris_expand { left:119px; top:31px; width:20px; height:18px; background-color:transparent; border:0px; }
+#paris_collapse { width:15px; height:15px; font-size:10px; line-height:13px; border:1px #a77c31; }
+
+/* Keep scores inside the banners, clear of arrow tips and frame edges. */
+#paris_allied_value { left:533px; top:122px; width:20px; line-height:10px; text-align:center; }
+#paris_rival_value { left:604px; top:122px; width:20px; line-height:10px; text-align:center; }
+#paris_allied_footer { left:496px; top:333px; width:49px; height:20px; line-height:20px; font-size:9px; text-align:center; }
+#paris_rival_footer { left:579px; top:333px; width:49px; height:20px; line-height:20px; font-size:9px; text-align:center; }

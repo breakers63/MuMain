@@ -1,0 +1,114 @@
+{
+  "status": "VISTA LOCAL · DATOS DE PRUEBA",
+  "events": [
+    {
+      "key": "timer-7",
+      "name": "Erohim Invasion",
+      "value": "Disponible",
+      "state": 1,
+      "selected": false,
+      "portrait": -1
+    },
+    {
+      "key": "timer-16",
+      "name": "Gaion Boss",
+      "value": "Disponible",
+      "state": 1,
+      "selected": false,
+      "portrait": -1
+    },
+    {
+      "key": "timer-8",
+      "name": "Kundun Invasion",
+      "value": "Disponible",
+      "state": 1,
+      "selected": false,
+      "portrait": -1
+    },
+    {
+      "key": "timer-15",
+      "name": "Medusa Boss",
+      "value": "Disponible",
+      "state": 1,
+      "selected": false,
+      "portrait": -1
+    },
+    {
+      "key": "raklion",
+      "name": "Raklion",
+      "value": "Disponible",
+      "state": 1,
+      "selected": true,
+      "portrait": -1
+    }
+  ],
+  "title": "Raklion",
+  "phase": "Disponible",
+  "countdown": "00:04:59",
+  "players": "-- / --",
+  "boss": "JEFE: Selupan",
+  "page": 1,
+  "pages": 1,
+  "monster_page": 1,
+  "monster_pages": 1,
+  "empty": false,
+  "has_detail": true,
+  "can_join": false,
+  "requirements": [
+    {
+      "name": "Acceso",
+      "value": "Portal de Raklion; sin objeto de entrada",
+      "state": -1
+    },
+    {
+      "name": "Nivel requerido",
+      "value": "400",
+      "state": 1
+    },
+    {
+      "name": "Tu nivel",
+      "value": "400",
+      "state": -1
+    },
+    {
+      "name": "Entrada necesaria",
+      "value": "Sin objeto de entrada",
+      "state": -1
+    },
+    {
+      "name": "Mapa",
+      "value": "Hatchery",
+      "state": -1
+    },
+    {
+      "name": "Portal",
+      "value": "Abierto",
+      "state": -1
+    },
+    {
+      "name": "Ejemplo largo",
+      "value": "Requisitos configurados por el servidor",
+      "state": 0
+    }
+  ],
+  "monsters": [
+    {
+      "key": "459",
+      "name": "Selupan",
+      "state": 1
+    },
+    {
+      "key": "460",
+      "name": "Coolutin",
+      "state": -1
+    }
+  ],
+  "rewards": [
+    {
+      "name": "Datos de prueba visual"
+    }
+  ],
+  "category": "JEFES",
+  "entries": "--",
+  "requirement_split": 4
+}

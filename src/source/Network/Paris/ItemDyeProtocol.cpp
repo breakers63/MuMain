@@ -37,6 +37,15 @@ void Send(BYTE action,const Entry* item,const int* slots,int color)
         std::memcpy(packet+10,&color,4);std::memcpy(packet+18,item->Id.data(),32);
     }
     SocketClient->Send(packet,sizeof(packet));
+    if (action == 3)
+    {
+        static bool reportedSelectionRequest = false;
+        if (!reportedSelectionRequest)
+        {
+            g_ErrorReport.Write(L"[RGB selection] Appearance request sent.\r\n");
+            reportedSelectionRequest = true;
+        }
+    }
     if(action==1||action==2){Pending=true;pendingRequest=request;pendingSince=timeGetTime();}
 }
 std::wstring Wide(const std::string& value)
@@ -109,6 +118,15 @@ void Apply(const Entry& item,const int* reagentSlots,int color){Send(1,&item,rea
 void RestoreOriginal(const Entry& item){const int slots[3]={0,0,0};Send(2,&item,slots,0);}
 bool Receive(const BYTE* bytes,int size)
 {
+    if (SceneFlag == CHARACTER_SCENE)
+    {
+        static bool reportedSelectionResponse = false;
+        if (!reportedSelectionResponse)
+        {
+            g_ErrorReport.Write(L"[RGB selection] Appearance response received (%d bytes).\r\n", size);
+            reportedSelectionResponse = true;
+        }
+    }
     // A delayed snapshot may arrive while returning to login and destroying inventory windows.
     if(!bytes||size<6||size>60006||bytes[5]!=1||(SceneFlag!=MAIN_SCENE&&SceneFlag!=CHARACTER_SCENE))return false;
     try
@@ -208,6 +226,18 @@ bool Receive(const BYTE* bytes,int size)
             }
             Render::ItemDye::Remember(character->ID,equipped.Colors);
             worldColors[&character->Object]=std::move(equipped);
+        }
+        if (selection)
+        {
+            int coloredParts = 0;
+            for (const auto& [object, equipped] : worldColors) coloredParts += static_cast<int>(equipped.Colors.size());
+            static int lastSelectionParts = -1;
+            if (lastSelectionParts != coloredParts)
+            {
+                lastSelectionParts = coloredParts;
+                g_ErrorReport.Write(L"[RGB selection] Received %u character appearances, %d dyed equipment parts.\r\n",
+                    static_cast<unsigned>(worldColors.size()), coloredParts);
+            }
         }
         // The owner's live inventory is authoritative even before the appearance cache rebuilds.
         if(Hero && !selection)

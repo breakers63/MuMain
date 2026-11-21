@@ -217,7 +217,8 @@ void Load()
 }
 void Unload()
 {
-    PutAway();CloseOutput();
+    // Teardown may run after the character storage is destroyed. Never animate Hero here.
+    Stop();instrument=-1;CloseOutput();
     if(pendingOutput.valid()){auto device=pendingOutput.get();if(device)midiOutClose(device);}
     for(auto& id:emojiTextures){if(id!=BITMAP_UNKNOWN)DeleteBitmap(id);id=BITMAP_UNKNOWN;}
     for(auto& mesh:meshes){if(mesh.texture!=BITMAP_UNKNOWN)DeleteBitmap(mesh.texture);mesh={};}
@@ -279,7 +280,7 @@ void Pause()
     position=timeGetTime()-start;playing=false;paused=true;Silence();status=L"Pausado";
 }
 void Stop(){wantPlay=false;playing=paused=false;position=0;nextEvent=0;Silence();}
-void PutAway(){Stop();instrument=-1;if(Hero)SetPlayerStop(Hero);}
+void PutAway(){const bool equipped=instrument>=0;Stop();instrument=-1;if(equipped&&Hero&&SceneFlag==MAIN_SCENE)SetPlayerStop(Hero);}
 void ToggleLoop(){loop=!loop;}
 bool HasInstrument(){return instrument>=0;}
 bool HasSong(){return !song.events.empty();}

@@ -474,3 +474,19 @@ RML and RCSS files must use UTF-8 without BOM. A BOM in the Paris workspace styl
 
 The Paris Gold theme uses the same dark gold frame for dungeon progress and the final result. Progress shows the dungeon, stage, monsters, players and countdown. The leader can start the run with INICIAR AHORA; SALIR leaves it. Drag the title to move the progress panel. The gold minus button collapses it to its header, and the plus button expands it again while the server countdown keeps running. The result shows the dungeon, elapsed time and experience rate with one ACEPTAR button.
 
+
+
+### Paris right shortcuts
+
+
+
+Four gold icons at the right edge open Menu, Missions, Events and Reset. Labels appear only on hover. Opening a Paris custom panel or a main character/inventory/dialog window hides the shortcuts until it closes. The redundant bottom Menu button is hidden. Missions opens Vulkan’s existing quest window; Reset opens its preview panel and never submits a reset automatically. The shared stylesheet keeps icon size uniform and right anchored across themes and resolutions.
+
+
+
+### Paris event guide
+
+
+
+Press H to view live event information. The bottom arrows cycle through Classics, Invasions, Bosses, Bonuses, Dungeons (custom) and Customs; long categories continue on the next page. The left heading identifies the current category. Within each category, active events appear first, followed by open registrations, the nearest scheduled starts, permanent availability and inactive events. Equal priorities keep their previous server order. Page arrows react immediately while the detail request is queued. The outer gold frame is transparent outside its silhouette, leaving the game visible around it. Selecting an event shows its larger scene, original monster previews, access requirements in two balanced columns, rewards and the server-authorized entry action. Long map names, entry items and access instructions wrap onto additional lines; each column and the reward list can scroll when needed. The left category cards use the approved portrait illustrations with a dark background and gold selection border. Classics and custom PvP/events have distinct character portraits; King of MU retains its existing portrait. The panel is ten percent smaller to fit above the HUD, with its approved background and central artwork preserved. The selected event keeps its original live monster models in the main scene and monster cards, including the larger boss view below them.
+

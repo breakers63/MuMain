@@ -1,5 +1,6 @@
 ﻿
 #include "stdafx.h"
+#include "UI/RmlBridge/RmlDraggable.h"
 #include "UI/RmlBridge/RmlElementBox.h"
 #include "UI/RmlBridge/RmlPointer.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
@@ -52,6 +53,10 @@ using namespace mu::ui::window;
 
 namespace
 {
+    bool parisGuideVisible = false;
+    bool parisPanelCollapsed = false;
+    Rml::String parisRelicStatus;
+    Rml::String parisClockText, parisAlliedText, parisRivalText, parisCostText, parisPointsText;
     const int HolyItemNpc = 380;
     const int AlliedNpc = 381;
     const int IllusionNpc = 382;
@@ -391,6 +396,7 @@ void mu::ui::window::CCursedTempleSystem::UnloadImages()
 
 void mu::ui::window::CCursedTempleSystem::ResetCursedTempleSystemInfo()
 {
+    parisGuideVisible = false;
     m_EventMapTime = 0;
     m_HolyItemPlayerIndex = 0xffff;
     m_HolyItemPlayerPosX = 0;
@@ -435,6 +441,7 @@ void mu::ui::window::CCursedTempleSystem::EndScoreEffect()
 
 void mu::ui::window::CCursedTempleSystem::StartTutorialStep()
 {
+    parisGuideVisible = true;
     m_IsTutorialStep = true;
     m_TutorialStepState = 0;
     m_TutorialStepTime = timeGetTime();
@@ -454,6 +461,8 @@ SEASON3A::eCursedTempleTeam mu::ui::window::CCursedTempleSystem::GetMyTeam()
 
 bool mu::ui::window::CCursedTempleSystem::CheckInventoryHolyItem(CHARACTER* c)
 {
+    if (!gMapManager.IsCursedTemple()) return false;
+
     CPickedItem* pPickedItem = CInventoryCtrl::GetPickedItem();
 
     if (pPickedItem)
@@ -553,10 +562,10 @@ bool mu::ui::window::CCursedTempleSystem::CheckTalkProgressNpc(DWORD npcindex, D
         if (g_MessageBox->IsEmpty())
         {
             if (npcindex == AlliedNpc)
-                mu::ui::window::CreateOkMessageBox(I18N::Game::WeHaveEnteredTheHeartOf);
+                parisGuideVisible = true;
 
             if (npcindex == IllusionNpc)
-                mu::ui::window::CreateOkMessageBox(I18N::Game::ListenToThisTheAlliesHave);
+                parisGuideVisible = true;
         }
 
         return true;
@@ -601,6 +610,7 @@ bool mu::ui::window::CCursedTempleSystem::IsCursedTempleSkillKey(DWORD selectcha
 
 bool mu::ui::window::CCursedTempleSystem::UpdateMouseEvent()
 {
+    if (parisGuideVisible) return false;
     // The wheel steps the skill wherever the pointer is; the buttons are the document's
     // (ct_alpha_click, ct_skill_up_click, ct_skill_down_click).
     if (MouseWheel >= 1)
@@ -620,7 +630,7 @@ bool mu::ui::window::CCursedTempleSystem::UpdateMouseEvent()
 
     // The panels hold the pointer by their drawn area.
     Rml::ElementDocument* document = m_RmlView.Document();
-    if (document != nullptr && UI::RmlBridge::IsPointerWithin(document->GetElementById("ct_hud_area")))
+    if (document != nullptr && UI::RmlBridge::IsPointerWithin(document->GetElementById("corner")))
         return false;
 
     return true;
@@ -747,6 +757,14 @@ void mu::ui::window::CCursedTempleSystem::BindRmlModel(Rml::DataModelConstructor
     line.RegisterMember("title", &CursedTempleTextEntry::title);
     c.RegisterArray<std::vector<CursedTempleTextEntry>>();
 
+    c.Bind("paris_guide", &parisGuideVisible);
+    c.Bind("paris_collapsed", &parisPanelCollapsed);
+    c.BindEventCallback("paris_collapse", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { parisPanelCollapsed = !parisPanelCollapsed; });
+    c.BindEventCallback("paris_guide_open", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { parisGuideVisible = true; });
+    c.Bind("paris_relic", &parisRelicStatus);
+    c.Bind("paris_clock", &parisClockText); c.Bind("paris_allied", &parisAlliedText); c.Bind("paris_rival", &parisRivalText);
+    c.Bind("paris_cost", &parisCostText); c.Bind("paris_points", &parisPointsText);
+    c.BindEventCallback("paris_guide_close", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { parisGuideVisible = false; });
     c.Bind("panels_shown", &model.panelsShown);
     c.Bind("score_shown", &model.scoreShown);
     c.Bind("skill_icon_src", &model.skillIconSrc);
@@ -786,6 +804,17 @@ void mu::ui::window::CCursedTempleSystem::BindRmlModel(Rml::DataModelConstructor
 void mu::ui::window::CCursedTempleSystem::BuildRmlUi()
 {
     m_RmlView.Ensure();
+    auto* document = m_RmlView.Document();
+    if (document != nullptr && !document->HasAttribute("paris-drag-ready"))
+    {
+        auto* handle = document->GetElementById("paris_drag"); auto* miniHandle = document->GetElementById("paris_mini_drag"); auto* panel = document->GetElementById("corner");
+        if (handle != nullptr && panel != nullptr)
+        {
+            UI::RmlBridge::MakeDraggable(handle, panel, nullptr, [panel]() { UI::RmlBridge::KeepInsideWindow(panel); });
+            if (miniHandle) UI::RmlBridge::MakeDraggable(miniHandle, panel, nullptr, [panel]() { UI::RmlBridge::KeepInsideWindow(panel); });
+            document->SetAttribute("paris-drag-ready", true);
+        }
+    }
 }
 
 // The original RenderSkill(): the current skill's icon (grey until enough kill points), the kill
@@ -1041,6 +1070,17 @@ void mu::ui::window::CCursedTempleSystem::SyncView()
         return;
     }
 
+    const auto syncParisText = [&](const char* field, Rml::String& current, const Rml::String& value) { if (current != value) { current = value; m_RmlView.MarkDirty(field); } };
+    char clock[24]{}; sprintf_s(clock, "%02d:%02d", m_EventMapTime / 60, m_EventMapTime % 60);
+    syncParisText("paris_clock", parisClockText, clock);
+    syncParisText("paris_allied", parisAlliedText, std::to_string(m_MyTeam == SEASON3A::eTeam_Illusion ? m_IllusionPoint : m_AlliedPoint));
+    syncParisText("paris_rival", parisRivalText, std::to_string(m_MyTeam == SEASON3A::eTeam_Illusion ? m_AlliedPoint : m_IllusionPoint));
+    syncParisText("paris_cost", parisCostText, std::to_string(SkillAttribute[Hero->m_CursedTempleCurSkill].KillCount));
+    syncParisText("paris_points", parisPointsText, std::to_string(m_SkillPoint));
+    m_RmlView.MarkDirty("paris_guide");
+    m_RmlView.MarkDirty("paris_collapsed");
+    const Rml::String relic = m_HolyItemPlayerIndex == 0xffff ? "EN LA ESTATUA" : m_HolyItemPlayerIndex == Hero->Key ? "LA LLEVAS TÚ" : "EN MOVIMIENTO";
+    if (parisRelicStatus != relic) { parisRelicStatus = relic; m_RmlView.MarkDirty("paris_relic"); }
     std::vector<CursedTempleSpriteEntry> sprites;
     // The original's condition: drawn unless every one of these windows is open.
     const bool panelsShown = !g_pCharacterInfoWindow->IsVisible() || !g_pMyInventory->IsVisible() ||

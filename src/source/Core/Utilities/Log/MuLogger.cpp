@@ -24,12 +24,16 @@ struct LoggerState
     std::shared_ptr<spdlog::sinks::dist_sink_mt> sink = std::make_shared<spdlog::sinks::dist_sink_mt>();
     bool sinksInitialized = false;
     bool explicitlyInitialized = false;
+    bool shuttingDown = false;
+    std::shared_ptr<spdlog::logger> shutdownLogger = std::make_shared<spdlog::logger>("shutdown", sink);
 };
 
 LoggerState& State()
 {
-    static LoggerState state;
-    return state;
+    // Global destructors may still log after Shutdown and after function-local
+    // static destruction. Keep this small registry alive until process exit.
+    static LoggerState* state = new LoggerState();
+    return *state;
 }
 
 std::shared_ptr<spdlog::logger> CreateLogger(LoggerState& state, const std::string& name)
@@ -60,6 +64,8 @@ void Init(const std::filesystem::path& logDirectory)
     if (state.explicitlyInitialized)
         return;
 
+    state.shuttingDown = false;
+
     const std::filesystem::path directory = logDirectory.empty() ? std::filesystem::current_path() : logDirectory;
     std::error_code error;
     std::filesystem::create_directories(directory, error);
@@ -79,6 +85,7 @@ void Shutdown()
 {
     LoggerState& state = State();
     std::lock_guard lock(state.mutex);
+    state.shuttingDown = true;
     for (auto& entry : state.loggers)
         entry.second->flush();
     state.loggers.clear();
@@ -92,6 +99,8 @@ std::shared_ptr<spdlog::logger> Get(const std::string& name)
 {
     LoggerState& state = State();
     std::lock_guard lock(state.mutex);
+    if (state.shuttingDown)
+        return state.shutdownLogger;
     if (!state.sinksInitialized)
         ConfigureSinks(state, std::filesystem::current_path());
 

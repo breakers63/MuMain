@@ -19,9 +19,11 @@
 		<!-- The panel chrome, hidden together when every window the original checked is open. The
 		     theme may move the corner part with #corner's left and top, in the screen's 640x480
 		     units; everything in it moves along. -->
-		<div id="corner">
+		<div id="corner" data-class-collapsed="paris_collapsed"><div id="paris_mini" data-if="paris_collapsed"><div id="paris_mini_drag">{{paris_clock}}</div><div id="paris_expand" data-event-click="paris_collapse"></div></div><div id="paris_hud_contents">
 		<div class="panels" data-if="panels_shown">
-			<div id="game_time_frame"></div>
+			<div id="paris_hud_art"></div><div class="paris-value" id="paris_clock_value">{{paris_clock}}</div><div class="paris-value" id="paris_allied_value">{{paris_allied}}</div><div class="paris-value" id="paris_rival_value">{{paris_rival}}</div><div class="paris-value" id="paris_cost_value">{{paris_cost}}</div><div class="paris-value" id="paris_points_value">{{paris_points}}</div><div class="paris-value" id="paris_allied_footer">{{paris_allied}}</div><div class="paris-value" id="paris_rival_footer">{{paris_rival}}</div><div id="paris_drag"></div><div id="paris_help" data-event-click="paris_guide_open">?</div><div id="paris_collapse" data-event-click="paris_collapse"><span data-if="!paris_collapsed">&#9662;</span><span data-if="paris_collapsed">+</span></div>
+<div id="paris_time_colon">:</div><div id="paris_relic_text">{{paris_relic}}</div>
+<div id="game_time_frame"></div>
 			<div id="game_time_dot"></div>
 			<div id="skill_frame"></div>
 			<div id="mini_map"></div>
@@ -84,6 +86,7 @@
 		</div>
 		</div>
 
+		</div>
 		<!-- The score effect: each team's points in big digits between their banners. A team past
 		     nine points shows a tens digit and its ones digit moves out of the centre. -->
 		<div class="score" data-if="score_shown">
@@ -99,6 +102,9 @@
 			<div id="score_right_banner"></div>
 		</div>
 
+        <div class="paris-footer-run" id="paris_footer_allied" data-style---n="allied_digits.size"><img class="ct-digit" src="../../../FontTest.tga" data-for="cell, i : allied_digits" data-attr-rect="cell" data-class-blank="cell == ''" data-style---i="i"></img></div>
+        <div class="paris-footer-run" id="paris_footer_rival" data-style---n="illusion_digits.size"><img class="ct-digit" src="../../../FontTest.tga" data-for="cell, i : illusion_digits" data-attr-rect="cell" data-class-blank="cell == ''" data-style---i="i"></img></div>
+        <div id="paris_guide_modal" data-if="paris_guide"><div id="paris_guide_art"></div><div id="paris_guide_ok" data-event-click="paris_guide_close"></div></div>
 		<div class="tutorial">
 			<span class="tutorial-line counter-scaled" data-for="l : tutorial_lines" data-class-title="l.title"
 			      data-style-font-size="l.text_px + 'px'">{{l.text}}</span>

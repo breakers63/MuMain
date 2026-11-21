@@ -1,0 +1,18 @@
+@spritesheet paris-temple-entry-sheet { src: "../../../IllusionTemple/paris-entry.tga"; paris-temple-entry: 0px 0px 1024px 1536px; }
+#panel { position:absolute; transform-origin:left top; width:280px; height:420px; font-family:"token(font-body)"; pointer-events:auto; color:#f6dc96; }
+#art { position:absolute; left:0; top:0; width:280px; height:420px; decorator:image(paris-temple-entry); pointer-events:none; }
+.sharp-text { display:block; position:absolute; text-align:center; pointer-events:none; }
+#status { position:absolute; left:55px; top:138px; width:170px; text-align:center; font-size:7px; line-height:10px; color:#eddf98; font-weight:bold; }
+#ct_members { left:53px; top:156px; width:calc(78px * var(--root-scale)); }
+#clock { left:165px; top:156px; width:calc(70px * var(--root-scale)); }
+.temple-band { position:absolute; left:40px; top:187px; width:200px; height:13px; }
+.temple-band:nth-child(2) { top:202.5px; }.temple-band:nth-child(3) { top:218px; }.temple-band:nth-child(4) { top:233.5px; }.temple-band:nth-child(5) { top:249px; }.temple-band:nth-child(6) { top:264.5px; }
+.temple-band.selected { background-color:#70501899; color:#ffe492; }
+.band-label { top:1px; left:0; width:calc(200px * var(--root-scale)); white-space:nowrap; }
+#requirement-title { position:absolute; left:106px; top:287px; width:132px; text-align:center; font-size:8px; font-weight:bold; }
+#ct_temple { left:106px; top:300px; width:calc(132px * var(--root-scale)); white-space:pre-wrap; color:#b8e6ac; }
+#ct_notice { position:absolute; left:40px; top:200px; width:200px; }
+#btn_enter { position:absolute; left:40px; top:356px; width:112px; height:26px; pointer-events:auto; }
+#btn_close { position:absolute; left:164px; top:357px; width:72px; height:24px; pointer-events:auto; }
+#btn_x { position:absolute; left:239px; top:37px; width:18px; height:18px; pointer-events:auto; }
+#btn_enter:hover, #btn_close:hover, #btn_x:hover { background-color:#ffda6b22; }

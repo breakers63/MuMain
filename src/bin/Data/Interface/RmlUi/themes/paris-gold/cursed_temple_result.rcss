@@ -1,0 +1,21 @@
+
+/* Approved MU Paris result art, shared with OpenGL. Live rows are never baked in. */
+@spritesheet paris-results-sheet { src: "../../../IllusionTemple/paris-results.tga"; paris-results: 0px 0px 1254px 1254px; }
+#panel { width: 420px; height: 420px; font-family: "token(font-body)"; }
+#paris_results_art { position: absolute; left: 0; top: 0; width: 420px; height: 420px; decorator: image(paris-results); }
+#back, #frame_top, .frame-middles, #frame_bottom, .line, .result-banner, .result-line, .column-label { display: none; }
+.result-rows { position: relative; left: 57px; top: 164px; width: 305px; }
+.result-row { position: relative; height: 15.5px; width: 305px; color: #ffffff; }
+.result-row.hero { color: #ffffff; background-color: #9c724848; }
+.hero-row { display: none; }
+.result-cell { position: absolute; top: 1px; font-size: 9px; font-weight: normal; text-align: center; height: 14px; line-height: 14px; overflow: hidden; white-space: nowrap; }
+.cell-team { left: 0; width: 57px; color: #ffffff; }
+.cell-name { left: 59px; width: 78px; }
+.cell-class-name { left: 138px; width: 66px; }
+.cell-added-exp { left: 205px; width: 44px; }
+.cell-point { left: 250px; width: 55px; }
+.result-cell.sharp-text { transform: none; }
+#btn_close { position: absolute; left: 120px; top: 350px; width: 180px; height: 32px; decorator: none; background: transparent; }
+#btn_close:hover { background-color: #ffd76b16; }
+#btn_close .result-label { display: none; }
+#paris_result_x { position: absolute; left: 350px; top: 68px; width: 20px; height: 18px; }

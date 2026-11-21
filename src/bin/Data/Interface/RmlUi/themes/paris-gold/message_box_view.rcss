@@ -177,3 +177,9 @@
 .box-btn.ok-art .box-label { display:block; color:#f1d680; }
 
 .blood-result-caption { position:absolute; left:14px; right:14px; top:12px; text-align:center; color:#efd17e; font-weight:bold; }
+
+@spritesheet paris-capture-sheet { src: "../../../IllusionTemple/paris-capture.tga"; paris-capture: 0px 0px 1752px 897px; }
+#panel[data-kind="paris-relic"] { left: 100px; top: 95px; width: 440px; height: 225.27px; decorator: image(paris-capture); }
+#panel[data-kind="paris-relic"] #frame, #panel[data-kind="paris-relic"] #back, #panel[data-kind="paris-relic"] #lines,
+#panel[data-kind="paris-relic"] #buttons, #panel[data-kind="paris-relic"] #separators, #panel[data-kind="paris-relic"] #progress_back { display: none; }
+#panel[data-kind="paris-relic"] #progress_bar { left: 125px; top: 142px; height: 14px; transform-origin: left top; transform: scaleX(1.733333); decorator: image(box-progress-bar); }

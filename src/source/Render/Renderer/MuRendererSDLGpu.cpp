@@ -1,4 +1,4 @@
-// MuRendererSDLGpu.cpp: SDL_gpu backend implementation of IMuRenderer.
+﻿// MuRendererSDLGpu.cpp: SDL_gpu backend implementation of IMuRenderer.
 //
 // MuRendererSDLGpu replaces the OpenGL immediate-mode backend (MuRendererGL)
 // with SDL_gpu — selecting Metal on macOS, Vulkan on Linux, D3D12 on Windows.
@@ -2109,6 +2109,16 @@ public:
             return;
         }
 
+        // Do not apply GPU-idle operations or acquire a command buffer for an iconic
+        // window. The application loop still drains packets and advances its timers.
+        if ((SDL_GetWindowFlags(s_window) & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN)) != 0)
+        {
+            s_swapchainTexture = nullptr;
+            s_swapW = s_swapH = 0u;
+            s_frameActive = false;
+            return;
+        }
+
         if (!s_frameTimingInitialized)
         {
             s_frameTimingEnabled = std::getenv("MU_RENDER_TIMING") != nullptr;
@@ -2198,9 +2208,12 @@ public:
         s_swapH = 0u;
         s_swapchainTexture = nullptr;
 
-        if (!SDL_AcquireGPUSwapchainTexture(s_cmdBuf, s_window, &s_swapchainTexture, &s_swapW, &s_swapH))
+        // Apply back-pressure instead of repeatedly acquiring/cancelling command buffers
+        // while the presentation queue is full. SDL explicitly warns that the non-waiting
+        // variant can grow command-buffer memory when the GPU falls behind.
+        if (!SDL_WaitAndAcquireGPUSwapchainTexture(s_cmdBuf, s_window, &s_swapchainTexture, &s_swapW, &s_swapH))
         {
-            mu::log::Get("render")->error("SDL_gpu -- SDL_AcquireGPUSwapchainTexture failed: {}", SDL_GetError());
+            mu::log::Get("render")->error("SDL_gpu -- SDL_WaitAndAcquireGPUSwapchainTexture failed: {}", SDL_GetError());
             SDL_CancelGPUCommandBuffer(s_cmdBuf);
             s_cmdBuf = nullptr;
             FailPendingFrameReadback();

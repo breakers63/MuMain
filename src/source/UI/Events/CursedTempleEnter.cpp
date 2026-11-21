@@ -1,4 +1,4 @@
-﻿
+
 #include "stdafx.h"
 #include "I18N/All.h"
 
@@ -40,6 +40,7 @@ using namespace mu::ui::window;
 
 namespace
 {
+    DWORD lastEntryScheduleRequest = 0;
     const int EnterLevelCount = 5;
     const int EnterMinLevel[EnterLevelCount] = { 220, 271, 321, 351, 381 };
     const int EnterMaxLevel[EnterLevelCount] = { 270, 320, 350, 380, 400 };
@@ -179,6 +180,17 @@ bool mu::ui::window::CCursedTempleEnter::UpdateKeyEvent()
 
 bool mu::ui::window::CCursedTempleEnter::Update()
 {
+    const DWORD now = GetTickCount();
+    if (IsVisible() && (lastEntryScheduleRequest == 0 || now - lastEntryScheduleRequest >= 15000))
+    {
+        int level = -1;
+        if (CheckEnterLevel(level))
+        {
+            lastEntryScheduleRequest = now;
+            SocketClient->ToGameServer()->SendMiniGameOpeningStateRequest(MiniGameType::CursedTemple, static_cast<BYTE>(level));
+        }
+    }
+
     SyncRmlModel();
 
     // Clicks RmlUi reported (the original's button handling in UpdateMouseEvent()).
@@ -227,6 +239,10 @@ void mu::ui::window::CCursedTempleEnter::SetEntryCounts(std::span<const std::uin
         m_EnterCount = counts[enterlevel - 1];
 }
 
+// rml-contract-unused: bold_text_px: The title is part of the Paris artwork.
+// rml-contract-unused: close_text: The Spanish close caption is part of the Paris artwork.
+// rml-contract-unused: label_line_px: Button captions are baked into the artwork.
+// rml-contract-unused: line_height_px: Rows use the artwork slot height.
 void mu::ui::window::CCursedTempleEnter::BindRmlModel(Rml::DataModelConstructor& c, CursedTempleEnterRmlModel& model)
 {
     c.Bind("text_px", &model.textPx);
@@ -281,9 +297,14 @@ void mu::ui::window::CCursedTempleEnter::SyncLines()
     updated.boldTextPx = UI::RmlBridge::NativeTextPx(UI::Scaling::FontRole::Bold);
     updated.lineHeightPx = CUIRenderTextSDLTtf::LineHeightPx(UI::Scaling::FontRole::Normal);
     updated.labelLinePx = updated.lineHeightPx;
-    updated.title = StringUtils::WideToNarrow(I18N::Game::DoYouWishToGoToTheIllusionTemple);
+    wchar_t clock[32]{};
+    if (m_EnterTime == 0) wcscpy_s(clock, L"ABIERTO");
+    else if (m_EnterTime == 255) wcscpy_s(clock, L"SIN HORARIO");
+    else swprintf_s(clock, L"%02dh %02dm", m_EnterTime / 60, m_EnterTime % 60);
+    updated.title = StringUtils::WideToNarrow(clock);
     updated.enterText = StringUtils::WideToNarrow(I18N::Game::Enter);
     updated.closeText = StringUtils::WideToNarrow(I18N::Game::Close388);
+    updated.enterText = m_EnterTime == 0 ? "INSCRIPCIONES ABIERTAS" : "INSCRIPCIONES CERRADAS";
 
     // The original's RenderText(): with a level band, the temple, the six bands (the hero's on a
     // red text box) and the members; else the minimum-level notice. The window's box is 220 units
@@ -300,7 +321,9 @@ void mu::ui::window::CCursedTempleEnter::SyncLines()
     updated.eligible = CheckEnterLevel(enterlevel);
     if (updated.eligible)
     {
-        mu_swprintf(Text, I18N::Game::TheDIllusionTemple, enterlevel);
+        BYTE ticketSlot = 0;
+        const bool hasTicket = CheckInventory(ticketSlot, enterlevel);
+        swprintf_s(Text, L"Scroll of Blood +%d\n%ls", enterlevel, hasTicket ? L"Disponible en tu inventario" : L"Falta la entrada requerida");
         updated.templeLine = makeLine(Text, lineBox);
         for (int i = 0; i < EnterLevelCount + 1; ++i)
         {
@@ -310,11 +333,11 @@ void mu::ui::window::CCursedTempleEnter::SyncLines()
             else
                 mu_swprintf(band, I18N::Game::LevelDD, EnterMinLevel[i], EnterMaxLevel[i]);
             const bool heroBand = enterlevel == i + 1;
-            mu_swprintf(Text, L"%ls %ls", band, heroBand ? I18N::Game::EntranceEnabled : I18N::Game::EntranceDisabled);
+            swprintf_s(Text, L"Templo %d    %ls", i + 1, band);
             const CursedTempleEnterLine line = makeLine(Text, lineBox);
             updated.bands.push_back({line.text, line.textPx, heroBand});
         }
-        mu_swprintf(Text, I18N::Game::CurrentMembersD, m_EnterCount);
+        swprintf_s(Text, L"JUGADORES %d / 10", m_EnterCount);
         updated.membersLine = makeLine(Text, lineBox);
     }
     else

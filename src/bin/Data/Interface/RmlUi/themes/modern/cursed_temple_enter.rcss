@@ -1,78 +1,18 @@
-/* Modern theme for CCursedTempleEnter: the modern panel surface instead of the message-box art,
-   modern buttons, the hero's band in the steel accent. Geometry is the legacy one (reference px
-   under the Dialog transform). */
-
-#panel {
-	position: absolute;
-	transform-origin: left top;
-	width: 230px;
-	height: 252px;
-	font-family: "token(font-body)";
-	background-color: token(surface-panel);
-	border: 1px token(border-frame);
-	pointer-events: auto;
-}
-
-#back, #frame_top, .frame-middle, #frame_bottom { display: none; }
-#line { position: absolute; left: 10px; top: 185px; width: 210px; height: 1px; background-color: token(border-frame); }
-
-.sharp-text { display: block; position: absolute; white-space: nowrap; text-align: center; pointer-events: none; }
-#title { left: 0; top: 13px; font-weight: bold; color: token(text-warm); }
-.temple-line { color: #ffffff; }
-.temple-line.red { color: #ff0000; }
-/* The frame tiles and the level bands are containers so each piece can be counted; the containers
-   themselves take no space. */
-.frame-middles, .temple-bands { position: static; }
-.frame-middles .frame-middle:nth-child(1) { top: 67px; }
-.frame-middles .frame-middle:nth-child(2) { top: 82px; }
-.frame-middles .frame-middle:nth-child(3) { top: 97px; }
-.frame-middles .frame-middle:nth-child(4) { top: 112px; }
-.frame-middles .frame-middle:nth-child(5) { top: 127px; }
-.frame-middles .frame-middle:nth-child(6) { top: 142px; }
-.frame-middles .frame-middle:nth-child(7) { top: 157px; }
-.frame-middles .frame-middle:nth-child(8) { top: 172px; }
-.frame-middles .frame-middle:nth-child(9) { top: 187px; }
-
-/* RenderText()'s own rows: the temple at y 42, the six bands 15 units apart from y 67, the members
-   count under them, and -- without a level band -- the minimum-level notice on its own. */
-#ct_temple { left: 3px; top: 42px; }
-#ct_members { left: 3px; top: 160px; }
-#ct_notice { left: 0; top: 52px; }
-.temple-band { position: absolute; left: 3px; width: 220px; height: 15px; margin-top: 67px; }
-.temple-band:nth-child(1) { top: 0px; }
-.temple-band:nth-child(2) { top: 15px; }
-.temple-band:nth-child(3) { top: 30px; }
-.temple-band:nth-child(4) { top: 45px; }
-.temple-band:nth-child(5) { top: 60px; }
-.temple-band:nth-child(6) { top: 75px; }
-.temple-band .temple-line { left: 0; top: 0; }
-.band-hero { position: absolute; left: 0; top: 0; width: 220px;
-             background-color: token(accent-steel); pointer-events: none; }
-
-.temple-btn {
-	display: block;
-	position: absolute;
-	top: 203px;
-	width: 54px;
-	height: 22px;
-	background-color: token(surface-raised);
-	border: 1px token(border-frame);
-	border-radius: token(radius-sm)px;
-	pointer-events: auto;
-}
-.temple-btn:hover { border-color: token(accent-steel-hover); }
-.temple-btn:active { background-color: token(surface-recessed); }
-#btn_enter { left: 30px; }
-#btn_close { left: 145px; }
-.temple-label { left: 0; color: token(text-primary); }
-
-/* Lengths inside counter-scaled layers: reference px times the panel's --root-scale. */
-#title { width: calc(230px * var(--root-scale)); }
-#ct_temple { width: calc(220px * var(--root-scale)); }
-.temple-line { width: calc(220px * var(--root-scale)); }
-#ct_members { width: calc(220px * var(--root-scale)); }
-#ct_notice { width: calc(230px * var(--root-scale)); }
-.temple-label { width: calc(54px * var(--root-scale)); }
-
-/* The native line height, counter-scaled out of the panel. */
-.band-hero { height: calc(var(--line-height) / var(--root-scale)); }
+@spritesheet paris-temple-entry-sheet { src: "../../../IllusionTemple/paris-entry.tga"; paris-temple-entry: 0px 0px 1024px 1536px; }
+#panel { position:absolute; transform-origin:left top; width:280px; height:420px; font-family:"token(font-body)"; pointer-events:auto; color:#f6dc96; }
+#art { position:absolute; left:0; top:0; width:280px; height:420px; decorator:image(paris-temple-entry); pointer-events:none; }
+.sharp-text { display:block; position:absolute; text-align:center; pointer-events:none; }
+#status { position:absolute; left:55px; top:138px; width:170px; text-align:center; font-size:7px; line-height:10px; color:#eddf98; font-weight:bold; }
+#ct_members { left:53px; top:156px; width:calc(78px * var(--root-scale)); }
+#clock { left:165px; top:156px; width:calc(70px * var(--root-scale)); }
+.temple-band { position:absolute; left:40px; top:187px; width:200px; height:13px; }
+.temple-band:nth-child(2) { top:202.5px; }.temple-band:nth-child(3) { top:218px; }.temple-band:nth-child(4) { top:233.5px; }.temple-band:nth-child(5) { top:249px; }.temple-band:nth-child(6) { top:264.5px; }
+.temple-band.selected { background-color:#70501899; color:#ffe492; }
+.band-label { top:1px; left:0; width:calc(200px * var(--root-scale)); white-space:nowrap; }
+#requirement-title { position:absolute; left:106px; top:287px; width:132px; text-align:center; font-size:8px; font-weight:bold; }
+#ct_temple { left:106px; top:300px; width:calc(132px * var(--root-scale)); white-space:pre-wrap; color:#b8e6ac; }
+#ct_notice { position:absolute; left:40px; top:200px; width:200px; }
+#btn_enter { position:absolute; left:40px; top:356px; width:112px; height:26px; pointer-events:auto; }
+#btn_close { position:absolute; left:164px; top:357px; width:72px; height:24px; pointer-events:auto; }
+#btn_x { position:absolute; left:239px; top:37px; width:18px; height:18px; pointer-events:auto; }
+#btn_enter:hover, #btn_close:hover, #btn_x:hover { background-color:#ffda6b22; }

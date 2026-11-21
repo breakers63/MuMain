@@ -1,4 +1,4 @@
-
+﻿
 #include "stdafx.h"
 #include "Render/Sprites/GlobalBitmap.h"
 #include "Core/Platform/PathResolve.h"
@@ -381,6 +381,22 @@ size_t CGlobalBitmap::GetNumberOfTexture() const
 
 void CGlobalBitmap::Manage()
 {
+    // Sample at a low rate on the owning render thread, without keeping texture pixels alive.
+    static unsigned long long nextMemorySample = 0;
+    const auto nowMemorySample = static_cast<unsigned long long>(timeGetTime());
+    if (nowMemorySample >= nextMemorySample)
+    {
+        nextMemorySample = nowMemorySample + 30000;
+        size_t retainedPixels = 0;
+        for (const auto& entry : m_mapBitmap)
+            if (entry.second) retainedPixels += entry.second->BufferStorage.capacity();
+        if (FILE* report = fopen("ParisTextureMemory.csv", "a"))
+        {
+            fprintf(report, "%llu,%zu,%zu,%u\n", nowMemorySample, m_mapBitmap.size(), retainedPixels, GetUsedTextureMemory());
+            fclose(report);
+        }
+    }
+
 #ifdef DEBUG_BITMAP_CACHE
     m_DebugOutputTimer.UpdateTime();
     if (m_DebugOutputTimer.IsTime())

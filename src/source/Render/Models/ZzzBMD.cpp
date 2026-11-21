@@ -270,48 +270,6 @@ bool CanGpuSkinMesh(int finalRenderFlags, int renderFlags, const float (*boneMat
 
 
 
-bool UseDungeonCpuSkinningDiagnostic(int modelIndex)
-
-{
-
-    static const bool enabled = [] {
-
-        const char* value = std::getenv("MU_DUNGEON_CPU_SKINNING");
-
-        return value && std::strcmp(value, "1") == 0;
-
-    }();
-
-    if (!enabled || modelIndex < MODEL_WORLD_OBJECT || modelIndex >= MAX_WORLD_OBJECTS)
-
-        return false;
-
-
-
-    switch (gMapManager.WorldActive)
-
-    {
-
-    case 137:
-
-    case 142:
-
-    case 143:
-
-    case 145:
-
-        return true;
-
-    default:
-
-        return false;
-
-    }
-
-}
-
-
-
 std::pair<int, int> ResolveMeshRange(int meshCount, int requestedStart, int requestedEnd)
 
 {
@@ -3468,9 +3426,7 @@ void BMD::RenderMesh(int meshIndex, int renderFlags, float alpha, int blendMeshI
 
     const std::size_t maxVertexCount = static_cast<std::size_t>(m->NumTriangles) * 3;
 
-    const bool gpuSkinningEligible = !UseDungeonCpuSkinningDiagnostic(m_iBMDSeqID) &&
-
-                                    CanGpuSkinMesh(finalRenderFlags, renderFlags, m_pCurrentBoneTransform);
+    const bool gpuSkinningEligible = CanGpuSkinMesh(finalRenderFlags, renderFlags, m_pCurrentBoneTransform);
 
     bool gpuSkinningSubmitted = false;
 

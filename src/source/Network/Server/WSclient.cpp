@@ -17912,6 +17912,16 @@ void ReceiveEventZoneOpenTime(const BYTE* ReceiveBuffer)
 
     {
 
+        if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_CURSEDTEMPLE_NPC))
+
+        {
+
+            UI::CursedTemple::OpenEntryOffer(Data->KeyH, Data->KeyM);
+
+            return;
+
+        }
+
         wchar_t strText[256];
 
         if (0 == Data->KeyH)

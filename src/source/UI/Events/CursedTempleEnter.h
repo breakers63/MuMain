@@ -23,8 +23,8 @@ namespace mu::ui::window
 class CCursedTempleEnter : public CObject
 {
 public:
-    static constexpr float CURSEDTEMPLE_ENTER_WINDOW_WIDTH = 230.0f;
-    static constexpr float CURSEDTEMPLE_ENTER_WINDOW_HEIGHT = 252.0f;
+    static constexpr float CURSEDTEMPLE_ENTER_WINDOW_WIDTH = 280.0f;
+    static constexpr float CURSEDTEMPLE_ENTER_WINDOW_HEIGHT = 420.0f;
 
     enum
     {

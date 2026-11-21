@@ -1,4 +1,4 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 
 #include "UI/Dialogs/ParisItemDyeWindow.h"
 
@@ -2496,7 +2496,7 @@ bool mu::ui::window::CCursedTempleProgressMsgBox::Create(DWORD dwElapseTime, flo
 
     SetAddCallbackFunc();
 
-    m_View.Create(0, "progress");
+    m_View.Create(0, "paris-relic");
 
 
 
@@ -2616,23 +2616,19 @@ bool mu::ui::window::CCursedTempleProgressMsgBox::Update()
 
     DWORD dwTime = timeGetTime();
 
-    if (dwTime >= m_dwEndTime)
-
-    {
-
-        g_MessageBox->SendEvent(this, MSGBOX_EVENT_USER_CUSTOM_PROGRESS_COMPLETEPROCESS);
-
-    }
-
-
-
     if (CheckHeroAction() == false || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CURSEDTEMPLE_GAMESYSTEM) == false)
 
     {
 
         g_MessageBox->SendEvent(this, MSGBOX_EVENT_USER_CUSTOM_PROGRESS_CLOSINGPROCESS);
 
+        return true;
+
     }
+
+    if (static_cast<DWORD>(dwTime - m_dwStartTime) >= m_dwElapseTime)
+
+        g_MessageBox->SendEvent(this, MSGBOX_EVENT_USER_CUSTOM_PROGRESS_COMPLETEPROCESS);
 
 
 
