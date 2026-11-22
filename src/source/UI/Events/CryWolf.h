@@ -50,9 +50,16 @@ public:
     void ClosingProcess();
     void SetTime(int iHour, int iMinute);
     void InitTime();
+    void ShowContractPrompt(bool confirmation = true);
+    bool BlocksSidebar() const;
 
 
 private:
+    bool m_ParisResultsVisible = false;
+    bool m_Minimized = false;
+    bool m_ContractVisible = false;
+    bool m_ContractConfirmation = true;
+    void AcceptContract();
     void BuildRmlUi();
     // Advances the result's animation and the time, like the original's Render() did each
     // frame, and syncs crywolf.rml.

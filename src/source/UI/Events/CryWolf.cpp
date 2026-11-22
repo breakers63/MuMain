@@ -7,6 +7,7 @@
 #include "UI/Dialogs/CommonMessageBox.h"
 #include "UI/Dialogs/CustomMessageBox.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
+#include "UI/Dialogs/ConfirmRequest.h"
 #include "Character/CharacterManager.h"
 #include "Audio/DSPlaySound.h"
 #include "Guild/GuildTypes.h"
@@ -134,6 +135,13 @@ bool mu::ui::window::CCryWolf::UpdateMouseEvent()
 }
 bool mu::ui::window::CCryWolf::UpdateKeyEvent()
 {
+    if (m_ContractVisible && IsPress(VK_ESCAPE)) { m_ContractVisible = false; return false; }
+    if (m_ContractVisible && IsPress(VK_RETURN)) { AcceptContract(); return false; }
+    if (m_ParisResultsVisible && IsPress(VK_ESCAPE))
+    {
+        m_ParisResultsVisible = false;
+        return false;
+    }
     return true;
 }
 
@@ -150,72 +158,69 @@ bool mu::ui::window::CCryWolf::Update()
     return true;
 }
 
-namespace
-{
-// A file of Data/Interface, relative to crywolf.rml.
-Rml::String InterfaceImage(const char* file)
-{
-    return Rml::String("../../../") + file;
-}
-
-Rml::String TexelRect(float x, float y, float width, float height)
-{
-    return Rml::CreateString("%g %g %g %g", x, y, width, height);
-}
-
-// RenderNumber2D(x, y, number, 14, 14)'s FontTest cells: the clock's minutes or seconds with the
-// leading zero the original drew below ten.
-void SetClock(CryWolfRmlModel& model, int minute, int second)
-{
-    model.minutePad = minute < 10;
-    model.minuteDigits = UI::RmlBridge::DigitCells(std::max(minute, 0), 16.f, 16.f);
-    model.secondPad = second < 10;
-    model.secondDigits = UI::RmlBridge::DigitCells(std::max(second, 0), 16.f, 16.f);
-}
-
-} // namespace
-
 void mu::ui::window::CCryWolf::BindRmlModel(Rml::DataModelConstructor& c, CryWolfRmlModel& model)
 {
-    c.RegisterArray<std::vector<Rml::String>>();
-    auto image = c.RegisterStruct<CryWolfImageEntry>();
-    image.RegisterMember("shown", &CryWolfImageEntry::shown);
-    image.RegisterMember("src", &CryWolfImageEntry::src);
-    image.RegisterMember("rect", &CryWolfImageEntry::rect);
-    c.RegisterArray<std::vector<CryWolfImageEntry>>();
-    auto notice = c.RegisterStruct<CryWolfNoticeEntry>();
-    notice.RegisterMember("text", &CryWolfNoticeEntry::text);
-    notice.RegisterMember("heading", &CryWolfNoticeEntry::heading);
-    c.RegisterArray<std::vector<CryWolfNoticeEntry>>();
-
-    c.Bind("normal_text_px", &model.normalTextPx);
-    c.Bind("bold_text_px", &model.boldTextPx);
-    c.Bind("bold_line_px", &model.boldLinePx);
+    c.Bind("minimized", &model.minimized);
+    c.Bind("contract_visible", &model.contractVisible);
+    c.Bind("contract_confirmation", &model.contractConfirmation);
+    c.BindEventCallback("crywolf_toggle", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { m_Minimized = !m_Minimized; });
+    c.BindEventCallback("crywolf_confirm", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { AcceptContract(); });
+    c.BindEventCallback("crywolf_cancel", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { m_ContractVisible = false; });
+    auto altar = c.RegisterStruct<ParisCrywolfAltar>();
+    altar.RegisterMember("number", &ParisCrywolfAltar::number);
+    altar.RegisterMember("contracted", &ParisCrywolfAltar::contracted);
+    altar.RegisterMember("available", &ParisCrywolfAltar::available);
+    c.RegisterArray<std::vector<ParisCrywolfAltar>>();
+    auto hero = c.RegisterStruct<ParisCrywolfHero>();
+    hero.RegisterMember("name", &ParisCrywolfHero::name);
+    hero.RegisterMember("score", &ParisCrywolfHero::score);
+    c.RegisterArray<std::vector<ParisCrywolfHero>>();
     c.Bind("result_visible", &model.resultVisible);
-    c.Bind("banner_left", &model.bannerLeft);
-    c.Bind("banner_src", &model.bannerSrc);
-    c.Bind("banner_opacity", &model.bannerOpacity);
-    c.Bind("rank_label_left", &model.rankLabelLeft);
-    c.Bind("rank_details_visible", &model.rankDetailsVisible);
-    c.Bind("rank_letter_src", &model.rankLetterSrc);
-    c.Bind("exp_digits", &model.expDigits);
     c.Bind("hud_visible", &model.hudVisible);
-    c.Bind("altars", &model.altars);
-    c.Bind("dark_elf_icon_src", &model.darkElfIconSrc);
-    c.Bind("dark_elf_text", &model.darkElfText);
-    c.Bind("balgass_visible", &model.balgassVisible);
-    c.Bind("balgass_text", &model.balgassText);
-    c.Bind("balgass_bar_width", &model.balgassBarWidth);
-    c.Bind("balgass_bar_rect", &model.balgassBarRect);
-    c.Bind("minute_pad", &model.minutePad);
-    c.Bind("minute_digits", &model.minuteDigits);
-    c.Bind("second_pad", &model.secondPad);
-    c.Bind("second_digits", &model.secondDigits);
+    c.Bind("victory", &model.victory);
     c.Bind("timer_urgent", &model.timerUrgent);
-    c.Bind("statue_bar_left", &model.statueBarLeft);
-    c.Bind("statue_bar_width", &model.statueBarWidth);
-    c.Bind("statue_bar_rect", &model.statueBarRect);
-    c.Bind("notices", &model.notices);
+    c.Bind("shield_percent", &model.shieldPercent);
+    c.Bind("clock_text", &model.clockText);
+    c.Bind("shield_text", &model.shieldText);
+    c.Bind("balgass_health", &model.balgassHealth);
+    c.Bind("dark_elf_text", &model.darkElfText);
+    c.Bind("grade_text", &model.gradeText);
+    c.Bind("experience_text", &model.experienceText);
+    c.Bind("altar_states", &model.altarStates);
+    c.Bind("heroes", &model.heroes);
+    c.BindEventCallback("crywolf_close_result", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { m_ParisResultsVisible = false; });
+}
+
+bool mu::ui::window::CCryWolf::BlocksSidebar() const
+{
+    return IsVisible() && M34CryWolf1st::IsCyrWolf1st()
+        && (m_ParisResultsVisible || m_ContractVisible || (!m_Minimized && M34CryWolf1st::Get_State_Only_Elf()));
+}
+
+void mu::ui::window::CCryWolf::ShowContractPrompt(bool confirmation)
+{
+    if (!M34CryWolf1st::IsCyrWolf1st() || !M34CryWolf1st::Get_State_Only_Elf()) return;
+    m_ContractVisible = true;
+    m_ContractConfirmation = confirmation;
+    m_ParisResultsVisible = false;
+    if (confirmation && TargetNpc >= 0 && TargetNpc < MAX_CHARACTERS_CLIENT) BackUp_Key = CharactersClient[TargetNpc].Key;
+    g_pNewUISystem->Show(INTERFACE_CRYWOLF);
+}
+
+void mu::ui::window::CCryWolf::AcceptContract()
+{
+    if (!m_ContractConfirmation || !M34CryWolf1st::Get_State_Only_Elf()) { m_ContractVisible = false; return; }
+    if (Hero->Helper.Type == MODEL_HORN_OF_UNIRIA || Hero->Helper.Type == MODEL_HORN_OF_DINORANT || Hero->Helper.Type == MODEL_HORN_OF_FENRIR)
+    {
+        UI::Dialogs::ConfirmRequest prompt;
+        prompt.lines.push_back({I18N::Game::ContractCanTBeMadeWhenYouAreOnAMount, false});
+        UI::Dialogs::ShowConfirm(std::move(prompt));
+        m_ContractVisible = false;
+        return;
+    }
+    SocketClient->ToGameServer()->SendCrywolfContractRequest(BackUp_Key);
+    m_ContractVisible = false;
 }
 
 void mu::ui::window::CCryWolf::BuildRmlUi()
@@ -223,227 +228,56 @@ void mu::ui::window::CCryWolf::BuildRmlUi()
     m_RmlView.Ensure();
 }
 
-// The original Render()'s first part: the result banner slides in from the left, holds for 400
-// frames, slides out to the right and then opens the result dialog; the rank table stays, its
-// label slides in, then the rank letter and the experience show. Frame-counted like the original.
 void mu::ui::window::CCryWolf::SyncResult(CryWolfRmlModel& updated)
 {
-    constexpr int TotDelay = 400;
-
-    if (Suc_Or_Fail == 1)
+    if (Suc_Or_Fail >= 0)
     {
-        Delay++;
-        if (Delay >= TotDelay)
-        {
-            Delay = 0;
-            Suc_Or_Fail = 0;
-        }
+        m_ParisResultsVisible = true;
+        m_ContractVisible = false;
+        Suc_Or_Fail = -1;
     }
-
-    if (Suc_Or_Fail < 0)
-        return;
-
-    float A_Value = 0.f;
-    const int aa = (Delay * 2) % 140;
-    if (aa > 70)
-        A_Value = 1.f - (static_cast<float>(aa - 70) * 0.01f);
-    else
-        A_Value = 0.3f + (static_cast<float>(aa) * 0.01f);
-
-    if (Delay_Add_inter <= 0)
-        Delay_Add_inter = 0;
-    else
-        Delay_Add_inter -= 15;
-
-    updated.resultVisible = true;
-    updated.bannerSrc = InterfaceImage(Add_Num == 11 ? "icon_success.tga" : "icon_failure.tga");
-    updated.bannerOpacity = std::clamp(A_Value, 0.f, 1.f);
-    if ((Delay * 15) > 479)
+    updated.resultVisible = m_ParisResultsVisible;
+    if (!updated.resultVisible) return;
+    updated.victory = View_Suc_Or_Fail == 1;
+    updated.gradeText = Rank < 5 ? Rml::String(1, "DCBAS"[Rank]) : "-";
+    updated.experienceText = std::to_string(std::max(Exp, 0));
+    for (int i = 0; i < 5; ++i)
     {
-        updated.bannerLeft = 150.f;
-    }
-    else if (Suc_Or_Fail == 0)
-    {
-        updated.bannerLeft = static_cast<float>(150 + (Delay * 15));
-
-        Delay++;
-        if ((Delay * 15) > 479)
-        {
-            Delay = 0;
-            Suc_Or_Fail = -1;
-
-            Delay_Add_inter = 390;
-            View_End_Result = true;
-
-            mu::ui::window::GenericDialogConfig cfg;
-            wchar_t szResultText[300];
-            mu_swprintf(szResultText, L"%ls    %ls    %ls    %ls", I18N::Game::Rank, I18N::Game::Character,
-                        I18N::Game::Class, I18N::Game::Score);
-            cfg.lines.push_back({szResultText, false});
-            for (int i = 0; i < 5; i++)
-            {
-                if (HeroScore[i] == -1)
-                    continue;
-                mu_swprintf(szResultText, L"%d      %ls      %ls      %d", i + 1, HeroName[i],
-                            gCharacterManager.GetCharacterClassText(HeroClass[i]), HeroScore[i]);
-                cfg.lines.push_back({szResultText, false});
-            }
-            cfg.lines.push_back({L"    ", false});
-            cfg.lines.push_back({L"    ", false});
-            cfg.lines.push_back({L"    ", false});
-            cfg.lines.push_back({L"    ", false});
-            if (View_Suc_Or_Fail == 1)
-            {
-                cfg.lines.push_back({I18N::Game::MonsterStrengthDecreased10, false});
-                cfg.lines.push_back({I18N::Game::_5IncreaseInCastleAndArenaInvitationCombineRate, false});
-            }
-            else
-            {
-                cfg.lines.push_back({I18N::Game::AllNPCsInCrywolfHaveBeenDeleted, false});
-            }
-            mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
-        }
-    }
-    else
-    {
-        updated.bannerLeft = static_cast<float>(-329 + (Delay * 15));
-    }
-
-    updated.rankLabelLeft = static_cast<float>(250 + Delay_Add_inter);
-    updated.rankDetailsVisible = Delay_Add_inter == 0;
-    if (!updated.rankDetailsVisible)
-        return;
-
-    // icon_Rank_D, C, B, A, S for ranks 0 to 4. The original drew whatever image followed for any
-    // other rank (a digit); the port draws no letter then.
-    static const char* const RankLetters[] = {"icon_Rank_D.tga", "icon_Rank_C.tga", "icon_Rank_B.tga",
-                                              "icon_Rank_A.tga", "icon_Rank_S.tga"};
-    updated.rankLetterSrc = Rank < 5 ? InterfaceImage(RankLetters[Rank]) : Rml::String();
-
-    // Nine digits, zero-padded: the experience's last nine digits (none for a negative value).
-    int Exp_val[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-    int Val = 0;
-    for (int i = 0; i < 9; i++)
-    {
-        if (Exp < Val)
-            break;
-        if (Val > 0)
-            Exp_val[8 - i] = (Exp / Val) % 10;
-        else
-        {
-            Exp_val[8 - i] = Exp % 10;
-            Val = 1;
-        }
-        Val *= 10;
-    }
-    for (int i = 0; i < 9; i++)
-    {
-        const Rml::String file = "icon_Rank_" + std::to_string(Exp_val[i]) + ".tga";
-        updated.expDigits.push_back({true, InterfaceImage(file.c_str()), TexelRect(0.f, 0.f, 15.f, 19.f)});
+        if (HeroScore[i] < 0) continue;
+        updated.heroes.push_back({StringUtils::WideToNarrow(HeroName[i]), std::to_string(HeroScore[i])});
     }
 }
 
-// The original Render()'s battle HUD, for the ready and start states.
 void mu::ui::window::CCryWolf::SyncHud(CryWolfRmlModel& updated)
 {
-    if (M34CryWolf1st::Get_State_Only_Elf() == false)
-        return;
-
+    if (!M34CryWolf1st::Get_State_Only_Elf()) return;
     updated.hudVisible = true;
-
-    // All five altars travel, shown or not, so each stays on its own place in the theme's row
-    // whatever the others are doing.
-    for (int ia = 0; ia < 5; ia++)
+    for (int i = 0; i < 5; ++i)
     {
-        const BYTE Use = (m_AltarState[ia] & 0xf0) >> 4;
-        const BYTE State = (m_AltarState[ia] & 0x0f);
-        const char* file = nullptr;
-        if (Use == CRYWOLF_ALTAR_STATE_CONTRACTED)
-            file = State == 1   ? "in_main_number1_1.tga"
-                   : State == 2 ? "in_main_number2_1.tga"
-                                : "in_main_number0_2.tga";
-        else if (State == 1)
-            file = "in_main_number1.tga";
-        else if (State == 2)
-            file = "in_main_number2.tga";
-        updated.altars.push_back({file != nullptr, file != nullptr ? InterfaceImage(file) : Rml::String(),
-                                  TexelRect(0.f, 0.f, 12.f, 12.f)});
+        updated.altarStates.push_back({std::to_string(i + 1), ((m_AltarState[i] & 0xf0) >> 4) == CRYWOLF_ALTAR_STATE_CONTRACTED,
+                                      (m_AltarState[i] & 0x0f) != 0});
     }
-
-    updated.darkElfIconSrc = InterfaceImage(Dark_elf_Num == 0 ? "in_main_icon_dl2.tga" : "in_main_icon_dl1.tga");
-    wchar_t Text[300];
-    mu_swprintf(Text, I18N::Game::DarkElfD12, Dark_elf_Num);
-    updated.darkElfText = StringUtils::WideToNarrow(Text);
-
-    // Balgass shows 21 frames after he appears, and leaves at once.
-    if (View_Bal == true)
+    updated.shieldPercent = static_cast<float>(std::clamp(m_StatueHP, 0, 100));
+    updated.shieldText = std::to_string(static_cast<int>(updated.shieldPercent)) + "%";
+    updated.balgassHealth = View_Bal ? std::to_string(std::clamp(Val_Hp, 0, 100)) + "%" : "Esperando";
+    wchar_t text[80]; mu_swprintf(text, I18N::Game::DarkElfD12, std::max(Dark_elf_Num, 0));
+    updated.darkElfText = StringUtils::WideToNarrow(text);
+    updated.timerUrgent = View_Bal;
+    if (m_bTimeStart && m_CrywolfState == CRYWOLF_STATE_START)
     {
-        if (Deco_Insert < 21.f)
-        {
-            Deco_Insert += 1.f;
-        }
-        else
-        {
-            updated.balgassVisible = true;
-            updated.balgassText = StringUtils::WideToNarrow(I18N::Game::Balgass);
-            const float Hp = ((67.f / 100.f) * (float)Val_Hp);
-            updated.balgassBarWidth = (68.f / 100.f) * (float)Val_Hp;
-            updated.balgassBarRect = TexelRect(0.f, 0.f, Hp, 8.f);
-        }
+        const DWORD now = GetTickCount();
+        m_iSecond = std::max(0, m_iSecond - static_cast<int>(now - m_dwSyncTime));
+        m_dwSyncTime = now;
     }
-    else if (Deco_Insert > 0.f)
-    {
-        Deco_Insert -= 1.f;
-    }
+    updated.clockText = Rml::CreateString("%02d:%02d", m_bTimeStart ? std::max(m_iMinute, 0) : 0,
+                                          m_bTimeStart ? std::max(m_iSecond, 0) / 1000 : 0);
 
-    if (m_bTimeStart == true && m_CrywolfState == CRYWOLF_STATE_START)
-    {
-        updated.timerUrgent = View_Bal;
-        m_iSecond = m_iSecond - static_cast<int>(GetTickCount() - m_dwSyncTime);
-        m_dwSyncTime = GetTickCount();
-
-        // The original drew a negative second count (a minus sign's garbage cell) when no new time
-        // arrived in time; the seconds stop at 0 here.
-        const int seconds = std::max(m_iSecond, 0) / 1000;
-        SetClock(updated, m_iMinute, seconds);
-
-        if (m_iMinute <= 0 && m_iSecond <= 0)
-        {
-            m_bTimeStart = false;
-            m_iSecond = 0;
-            m_icntTime = 0;
-        }
-    }
-    else
-    {
-        updated.timerUrgent = false;
-        SetClock(updated, 0, 0);
-    }
-
-    // The statue's shield: the bar's right part, shortened from the left as the shield drops.
-    const int HpS = 100 - m_StatueHP;
-    const float Hp = ((88.f / 100.f) * (float)HpS);
-    const float nx = ((89.f / 100.f) * (float)HpS);
-    updated.statueBarLeft = 548.f + nx;
-    updated.statueBarWidth = 89.f - nx;
-    updated.statueBarRect = TexelRect(Hp, 0.f, (88.f / 100.f) * (float)(100 - HpS), 29.f);
-
-    std::wstring texts[4];
-    if (M34CryWolf1st::AdvanceNoticeTexts(texts))
-    {
-        for (int i = 0; i < 4; i++)
-        {
-            updated.notices.push_back({StringUtils::WideToNarrow(texts[i].c_str()), i == 0});
-        }
-    }
 }
 
 void mu::ui::window::CCryWolf::SyncView()
 {
     BuildRmlUi();
-    if (!m_RmlView.Document())
-        return;
-
+    if (!m_RmlView.Document()) return;
     CryWolfRmlModel updated;
     const bool onMap = IsVisible() && (M34CryWolf1st::IsCyrWolf1st() ||
                                        UI::EventPreview::IsShowing(UI::EventPreview::Event::CryWolf) ||
@@ -453,57 +287,39 @@ void mu::ui::window::CCryWolf::SyncView()
         SyncResult(updated);
         SyncHud(updated);
     }
-
-    const bool visible = updated.resultVisible || updated.hudVisible;
-    UI::RmlBridge::SyncDocumentVisibilityInFront(m_RmlView.Document(), visible);
-    if (!visible)
-        return;
-
-    updated.normalTextPx = UI::RmlBridge::NativeTextPx(UI::Scaling::FontRole::Normal);
-    updated.boldTextPx = UI::RmlBridge::NativeTextPx(UI::Scaling::FontRole::Bold);
-    updated.boldLinePx = CUIRenderTextSDLTtf::LineHeightPx(UI::Scaling::FontRole::Bold);
-
+    else { m_ParisResultsVisible = false; m_ContractVisible = false; m_Minimized = false; }
+    updated.minimized = m_Minimized;
+    updated.contractVisible = onMap && m_ContractVisible;
+    updated.contractConfirmation = m_ContractConfirmation;
+    UI::RmlBridge::SyncDocumentVisibilityInFront(m_RmlView.Document(), updated.resultVisible || updated.hudVisible || updated.contractVisible);
     CryWolfRmlModel& model = m_RmlView.GetModel();
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::normalTextPx, "normal_text_px", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::boldTextPx, "bold_text_px", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::boldLinePx, "bold_line_px", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::minimized, "minimized", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::contractVisible, "contract_visible", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::contractConfirmation, "contract_confirmation", updated);
     SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::resultVisible, "result_visible", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::bannerLeft, "banner_left", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::bannerSrc, "banner_src", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::bannerOpacity, "banner_opacity", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::rankLabelLeft, "rank_label_left", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::rankDetailsVisible, "rank_details_visible", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::rankLetterSrc, "rank_letter_src", updated);
     SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::hudVisible, "hud_visible", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::darkElfIconSrc, "dark_elf_icon_src", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::darkElfText, "dark_elf_text", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::balgassVisible, "balgass_visible", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::balgassText, "balgass_text", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::balgassBarWidth, "balgass_bar_width", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::balgassBarRect, "balgass_bar_rect", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::victory, "victory", updated);
     SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::timerUrgent, "timer_urgent", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::statueBarLeft, "statue_bar_left", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::statueBarWidth, "statue_bar_width", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::statueBarRect, "statue_bar_rect", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::minutePad, "minute_pad", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::minuteDigits, "minute_digits", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::secondPad, "second_pad", updated);
-    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::secondDigits, "second_digits", updated);
-    auto syncImages = [&](std::vector<CryWolfImageEntry> CryWolfRmlModel::* field, const char* name)
+    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::shieldPercent, "shield_percent", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::clockText, "clock_text", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::shieldText, "shield_text", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::balgassHealth, "balgass_health", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::darkElfText, "dark_elf_text", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::gradeText, "grade_text", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CryWolfRmlModel::experienceText, "experience_text", updated);
+    if (model.altarStates != updated.altarStates)
     {
-        if (model.*field == updated.*field)
-            return;
-        model.*field = std::move(updated.*field);
-        m_RmlView.MarkDirty(name);
-    };
-    syncImages(&CryWolfRmlModel::expDigits, "exp_digits");
-    syncImages(&CryWolfRmlModel::altars, "altars");
-    if (model.notices != updated.notices)
-    {
-        model.notices = std::move(updated.notices);
-        m_RmlView.MarkDirty("notices");
+        model.altarStates = std::move(updated.altarStates);
+        m_RmlView.Binder().MarkDirty("altar_states");
     }
+    if (model.heroes != updated.heroes)
+    {
+        model.heroes = std::move(updated.heroes);
+        m_RmlView.Binder().MarkDirty("heroes");
+    }
+
 }
+
 
 void mu::ui::window::CCryWolf::SetTime(int iHour, int iMinute)
 {

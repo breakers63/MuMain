@@ -24060,65 +24060,7 @@ void ReceiveCrywolfAltarContract(const BYTE* ReceiveBuffer)
 
     {
 
-        //		M34CryWolf1st::Set_Message_Box(3,0,0);
-
-        //		M34CryWolf1st::Set_Message_Box(4,1,0);
-
-        {
-
-            extern int Button_Down;
-
-            extern int BackUp_Key;
-
-            BackUp_Key = CharactersClient[TargetNpc].Key;
-
-
-
-            UI::Dialogs::ConfirmRequest cfg;
-
-            cfg.lines = {
-
-                { I18N::Game::YouHaveBeenRegisteredToBeAGuardianToProtectTheWolf, false },
-
-                { I18N::Game::YourRoleAsAGuardianWillBeCancelledWhenYouWarp, false },
-
-            };
-
-            // Matches the original's own wiring: this dialog's OK button was registered to
-
-            // CCry_Wolf_Get_Temple::OkBtnDown, not its own handler -- preserved here verbatim.
-
-            cfg.onAccept = []
-
-            {
-
-                if (GameLogic::Items::IsHornMountModel(Hero->Helper.Type))
-
-                {
-
-                    UI::Dialogs::ConfirmRequest dontCfg;
-
-                    dontCfg.lines.push_back({ I18N::Game::ContractCanTBeMadeWhenYouAreOnAMount, false });
-
-                    UI::Dialogs::ShowConfirm(std::move(dontCfg));
-
-                }
-
-                else
-
-                {
-
-                    Button_Down = 2;
-
-                    SocketClient->ToGameServer()->SendCrywolfContractRequest(BackUp_Key);
-
-                }
-
-            };
-
-            UI::Dialogs::ShowConfirm(std::move(cfg));
-
-        }
+        UI::CryWolf::ShowContractPrompt(false);
 
 
 

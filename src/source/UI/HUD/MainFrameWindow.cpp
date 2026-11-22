@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "UI/Events/CryWolf.h"
 #include "Network/Paris/VoiceProtocol.h"
 #include "Network/Paris/TvtHud.h"
 #include "UI/RmlBridge/RmlDraggable.h"
@@ -324,6 +325,7 @@ void mu::ui::window::CMainFrameWindow::BindRmlModel(Rml::DataModelConstructor& c
 
 bool mu::ui::window::CMainFrameWindow::ParisShortcutsVisible() const
 {
+    if (g_pCryWolfInterface && g_pCryWolfInterface->BlocksSidebar()) return false;
     if (!g_pNewUISystem || HasOpenParisWindow() || gMapManager.IsCursedTemple()) return false;
     constexpr DWORD blockers[] = {INTERFACE_CHARACTER, INTERFACE_INVENTORY,
         INTERFACE_STORAGE, INTERFACE_TRADE, INTERFACE_MYQUEST, INTERFACE_NPCQUEST,

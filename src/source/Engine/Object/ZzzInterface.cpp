@@ -2,6 +2,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "UI/Events/CryWolf.h"
 #include "GameLogic/Items/ParisScreenMessages.h"
 #include "GameLogic/Social/PartyFollow.h"
 #include "Guild/GuildTypes.h"
@@ -1602,41 +1603,8 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
 						{
 							if (state > 0)
 							{
-								extern int Button_Down;
-								extern int BackUp_Key;
-								BackUp_Key = CharactersClient[TargetNpc].Key;
-
-								wchar_t szCryWolfText[256];
-								mu_swprintf(szCryWolfText, I18N::Game::ContractCanBeMadeForDTimes, state);
-								mu::ui::window::GenericDialogConfig cfg;
-								cfg.showCancel = true;
-								cfg.lines = {
-									{ szCryWolfText, false },
-									{ I18N::Game::WouldYouLikeToProceedWithTheContract, false },
-								};
-								cfg.onPrimary = []
-								{
-									if (Hero->Helper.Type == MODEL_HORN_OF_UNIRIA || Hero->Helper.Type == MODEL_HORN_OF_DINORANT || Hero->Helper.Type == MODEL_HORN_OF_FENRIR)
-									{
-										mu::ui::window::GenericDialogConfig dontCfg;
-										dontCfg.lines.push_back({ I18N::Game::ContractCanTBeMadeWhenYouAreOnAMount, false });
-										mu::ui::window::g_pGenericConfirmDialog->Show(std::move(dontCfg));
-									}
-									else
-									{
-										Button_Down = 2;
-										SocketClient->ToGameServer()->SendCrywolfContractRequest(BackUp_Key);
-									}
-								};
-								cfg.onCancel = []
-								{
-									Button_Down = 1;
-									mu::ui::window::GenericDialogConfig needGuardianCfg;
-									needGuardianCfg.lines.push_back({ I18N::Game::WeNeedAGuardianToProtectTheWolf, false });
-									mu::ui::window::g_pGenericConfirmDialog->Show(std::move(needGuardianCfg));
-								};
-								mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
-							}
+                                g_pCryWolfInterface->ShowContractPrompt(true);
+                            }
 							else
 							{
 								mu::ui::window::GenericDialogConfig cfg;
