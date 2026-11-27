@@ -2,6 +2,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Character/SelectionPages.h"
 #include "UI/Events/CryWolf.h"
 #include "GameLogic/Items/ParisScreenMessages.h"
 #include "GameLogic/Social/PartyFollow.h"
@@ -1630,7 +1631,13 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
 				}
 				else if (M34CryWolf1st::IsCyrWolf1st())
 				{
-					if (!(objectType >= MODEL_CRYWOLF_ALTAR1 && objectType <= MODEL_CRYWOLF_ALTAR5))
+					if (objectType >= MODEL_CRYWOLF_ALTAR1 && objectType <= MODEL_CRYWOLF_ALTAR5)
+                    {
+                        mu::ui::window::GenericDialogConfig cfg;
+                        cfg.lines.push_back({L"Los contratos se habilitan al terminar la cinematica, durante la preparacion de Crywolf.", false});
+                        mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
+                    }
+                    else if (!(objectType >= MODEL_CRYWOLF_ALTAR1 && objectType <= MODEL_CRYWOLF_ALTAR5))
 					{
 						if (objectType == MODEL_NPC_QUARREL)
 						{

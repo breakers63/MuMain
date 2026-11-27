@@ -13,3 +13,24 @@
 #account_block_message { position:absolute; left:0; right:0; top:330rem; pointer-events:none; }
 .line-row { line-height:18rem; text-align:center; }
 .line { display:inline-block; color:#000000; background-color:rgba(255,255,0,128); white-space:nowrap; padding:0 2rem; }
+
+/* Two account pages share the same five stage positions; decorations do not intercept model clicks. */
+#selection_logo { position:absolute; left:50%; top:1%; width:23%; height:auto; transform:translateX(-50%); pointer-events:none; }
+#character_pager { font-family:"token(font-login-display)"; position:absolute; left:50%; bottom:22rem; width:200rem; transform:translateX(-50%); text-align:center; color:#e9c77e; pointer-events:none; }
+#page_caption { font-size:11rem; line-height:20rem; }
+#pager_buttons { display:flex; align-items:center; justify-content:center; }
+#page_label { width:72rem; font-size:15rem; line-height:28rem; background-color:#100e0b; border:1rem #a77c29; }
+#page_previous, #page_next { width:36rem; height:28rem; padding:0; margin:0 2rem; font-size:19rem; line-height:28rem; color:#f8d98e; background-color:#100e0b; border:1rem #a77c29; cursor:pointer; pointer-events:auto; }
+#page_previous:hover, #page_next:hover { background-color:#3a2c13; border-color:#ffdc7f; }
+#page_previous.disabled, #page_next.disabled { opacity:0.45; pointer-events:none; }
+
+/* Gold beveled pager shares its authored vector artwork with OpenGL. */
+#page_previous, #page_next { width:40rem; height:30rem; margin:0; border-width:0; background-color:transparent; }
+#page_previous { decorator:image("../../../ParisLogin/page-prev.tga"); }
+#page_next { decorator:image("../../../ParisLogin/page-next.tga"); }
+#page_label { width:90rem; height:30rem; line-height:30rem; border-width:0; background-color:transparent; decorator:image("../../../ParisLogin/page-center.tga"); }
+#page_previous:hover, #page_next:hover { background-color:transparent; image-color:#fff0bb; }
+
+/* The light belongs below the control and never intercepts character selection. */
+#page_glow { position:absolute; left:50%; bottom:-15rem; width:210rem; height:38rem; transform:translateX(-50%); decorator:image("../../../ParisLogin/page-glow.tga"); pointer-events:none; }
+#page_caption { white-space:nowrap; }

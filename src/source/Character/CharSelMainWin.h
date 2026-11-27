@@ -246,6 +246,9 @@ private:
 
     struct CharSelMainRmlModel
     {
+        Rml::String pageLabel;
+        bool previousDisabled = true;
+        bool nextDisabled = false;
         bool createDisabled = false;
         bool connectDisabled = false;
         bool deleteDisabled = false;
@@ -263,6 +266,7 @@ private:
     bool m_bConnectEnabled = false;
     bool m_bDeleteEnabled = false;
 
+    int m_pageStep = 0;
     bool m_bRmlCreateClicked = false;
     bool m_bRmlMenuClicked = false;
     bool m_bRmlConnectClicked = false;

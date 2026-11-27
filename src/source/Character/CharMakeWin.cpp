@@ -323,15 +323,7 @@ void CCharMakeWin::UpdateDisplay()
     for (auto& state : m_aJobState)
         state.enabled = true;
 
-#ifdef PBG_ADD_CHARACTERCARD
-    for (int i = 0; i < CLASS_CHARACTERCARD_TOTALCNT; ++i)
-    {
-        if (!g_CharCardEnable.bCharacterEnable[i])
-            m_aJobState[i + CLASS_DARK].enabled = false;
-    }
-#else //PBG_ADD_CHARACTERCARD
-    m_aJobState[CLASS_SUMMONER].enabled = true;
-#endif //PBG_ADD_CHARACTERCARD
+    // Paris offers every base class from level one. Creation remains server-authorized.
 
     const bool isDarkLord = (m_nSelJob == CLASS_DARK_LORD);
     m_asprBack[CMW_SPR_STAT].SetSize(0, isDarkLord ? kDarkLordStatHeight : kDefaultStatHeight, Y);
@@ -463,7 +455,7 @@ void CCharMakeWin::SyncRmlModel()
         if (entry.checked != checked) { entry.checked = checked; jobsDirty = true; }
         if (entry.disabled != disabled) { entry.disabled = disabled; jobsDirty = true; }
 
-        const std::string label = StringUtils::WideToNarrow(I18N::Game::Lookup(kClassButtonTextIds[classIndex]));
+        const std::string label = StringUtils::WideToNarrow(classIndex == CLASS_SUMMONER ? L"Summoner" : classIndex == CLASS_RAGEFIGHTER ? L"Rage Fighter" : I18N::Game::Lookup(kClassButtonTextIds[classIndex]));
         if (entry.label != label) { entry.label = label; jobsDirty = true; }
     }
     if (jobsDirty)

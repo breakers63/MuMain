@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="180" viewBox="0 0 1000 180">
+<defs>
+ <radialGradient id="halo"><stop stop-color="#ffbe3a" stop-opacity=".50"/><stop offset=".28" stop-color="#f0a118" stop-opacity=".23"/><stop offset="1" stop-color="#d78808" stop-opacity="0"/></radialGradient>
+ <linearGradient id="line"><stop stop-color="#c88a18" stop-opacity="0"/><stop offset=".35" stop-color="#e8ad35" stop-opacity=".6"/><stop offset=".5" stop-color="#fff2b0"/><stop offset=".65" stop-color="#e8ad35" stop-opacity=".6"/><stop offset="1" stop-color="#c88a18" stop-opacity="0"/></linearGradient>
+ <radialGradient id="spark"><stop stop-color="#fff8d4" stop-opacity=".95"/><stop offset=".3" stop-color="#ffd971" stop-opacity=".65"/><stop offset="1" stop-color="#fcb32a" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="500" cy="116" rx="460" ry="57" fill="url(#halo)"/>
+<ellipse cx="500" cy="116" rx="355" ry="13" fill="url(#halo)"/>
+<path d="M55 116 H945" fill="none" stroke="url(#line)" stroke-width="2"/>
+<ellipse cx="500" cy="116" rx="48" ry="22" fill="url(#spark)"/>
+<path d="M500 98 L503 113 L529 116 L503 119 L500 134 L497 119 L471 116 L497 113 Z" fill="#ffedab" fill-opacity=".85"/>
+</svg>

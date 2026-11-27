@@ -8,6 +8,17 @@
 <body class="scene-bar-scale" data-model="char_sel_main">
 	<!-- Compact Paris buttons retain the character-select actions and disabled states. -->
 	<div id="panel">
+        <img id="selection_logo" src="../../../ParisLogin/logo.tga"/>
+        <div id="character_pager">
+            <div id="page_glow"></div>
+            <div id="page_caption">5 personajes por pagina</div>
+            <div id="pager_buttons">
+                <button id="page_previous" data-class-disabled="previous_disabled" data-event-click="charsel_previous"></button>
+                <span id="page_label">{{page_label}}</span>
+                <button id="page_next" data-class-disabled="next_disabled" data-event-click="charsel_next"></button>
+            </div>
+        </div>
+
 		<div id="deco" class="deco anchor-bottom-right"></div>
 		<div id="info_bar" class="info-bar stretch-x"></div>
 		<div id="btn_create_item" class="btn-icon-item">
@@ -15,7 +26,7 @@
 			<span class="btn-icon-caption">Create</span>
 		</div>
 		<div id="btn_menu_item" class="btn-icon-item">
-			<div id="btn_menu" class="btn-icon btn-icon-primary paris-small-button" data-event-click="charsel_menu_click"><span class="btn-icon-label">MENÚ</span></div>
+			<div id="btn_menu" class="btn-icon btn-icon-primary paris-small-button" data-event-click="charsel_menu_click"><span class="btn-icon-label">MENU</span></div>
 			<span class="btn-icon-caption">Menu</span>
 		</div>
 		<div id="btn_connect_item" class="btn-icon-item">

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Character/SelectionPages.h"
 #include "Core/Input/KeyState.h"
 #include "Input/Selection.h"
 #include "Character/CharacterManager.h" // gCharacterManager
@@ -99,6 +100,7 @@ int SelectCharacter(BYTE Kind)
 
     for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
     {
+        if (!Main && !CharacterSelection::Pages::IsVisible(i)) continue;
         CHARACTER* c = &CharactersClient[i];
         OBJECT* o = &c->Object;
         if ((Kind & o->Kind) == o->Kind && o->Live && o->Visible && o->Alpha > 0.f)
@@ -124,6 +126,7 @@ int SelectCharacter(BYTE Kind)
     float fNearestDist = 1000000000000.0f;
     for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
     {
+        if (!Main && !CharacterSelection::Pages::IsVisible(i)) continue;
         CHARACTER* c = &CharactersClient[i];
         OBJECT* o = &c->Object;
 

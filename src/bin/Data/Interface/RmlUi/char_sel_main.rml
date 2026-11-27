@@ -13,6 +13,16 @@
 	     Labels use DejaVu Sans Unicode glyphs (base.rcss's .btn-icon-label) except Create's "+",
 	     which is plain ASCII since DejaVu lacks the reference's fullwidth U+FF0B glyph. -->
 	<div id="panel">
+        <img id="selection_logo" src="../ParisLogin/logo.tga"/>
+        <div id="character_pager">
+            <div id="page_glow"></div>
+            <div id="page_caption">5 personajes por pagina</div>
+            <div id="pager_buttons">
+                <button id="page_previous" data-class-disabled="previous_disabled" data-event-click="charsel_previous"></button>
+                <span id="page_label">{{page_label}}</span>
+                <button id="page_next" data-class-disabled="next_disabled" data-event-click="charsel_next"></button>
+            </div>
+        </div>
 		<div id="deco" class="deco anchor-bottom-right"></div>
 		<div id="info_bar" class="info-bar stretch-x"></div>
 		<div id="btn_create_item" class="btn-icon-item">

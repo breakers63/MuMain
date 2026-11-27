@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Character/SelectionPages.h"
 #include "Character/SelectionGreeting.h"
 #include "Character/CharacterManager.h"
 #include "Engine/Object/ZzzCharacter.h"
@@ -19,7 +20,7 @@ int selected = -1, lastClip = -1, playing = -1;
 DWORD started = 0;
 bool Valid(int slot)
 {
-    return slot >= 0 && slot < MAX_CHARACTERS_PER_ACCOUNT && CharactersClient[slot].Object.Live
+    return slot >= 0 && slot < MAX_CHARACTERS_PER_ACCOUNT && CharacterSelection::Pages::IsVisible(slot) && CharactersClient[slot].Object.Live
         && CharactersClient[slot].ID[0] != L'\0';
 }
 void Stop()

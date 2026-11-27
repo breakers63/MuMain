@@ -3,6 +3,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Character/SelectionPages.h"
 #include "Network/Paris/ItemDyeProtocol.h"
 #include "Character/SelectionGreeting.h"
 #include "CharacterScene.h"
@@ -138,6 +139,7 @@ bool StartGameWithSlot(int slot)
 
 void CreateCharacterScene()
 {
+    CharacterSelection::Pages::Set(0);
     CharacterSelection::Greeting::Reset();
     g_pNewUIMng->ResetActiveUIObj();
 

@@ -624,6 +624,13 @@ void CSPetDarkSpirit::CalcPetInformation(const PET_INFO& Petinfo) {}
 
 void CSPetDarkSpirit::RenderPet(int PetState)
 {
+    if (SceneFlag == CHARACTER_SCENE
+        && (m_PetOwner == nullptr || !m_PetOwner->Object.Live || !m_PetOwner->Object.Visible))
+    {
+        m_PetCharacter.Object.Visible = false;
+        return;
+    }
+
     CHARACTER* c = &m_PetCharacter;
     OBJECT* o = &c->Object;
 

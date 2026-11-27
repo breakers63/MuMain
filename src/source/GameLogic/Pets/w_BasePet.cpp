@@ -149,6 +149,13 @@ void PetObject::Update(bool bForceRender)
 
 void PetObject::Render(bool bForceRender)
 {
+    if (!bForceRender && SceneFlag == CHARACTER_SCENE
+        && (m_obj == nullptr || m_obj->Owner == nullptr || !m_obj->Owner->Live || !m_obj->Owner->Visible))
+    {
+        if (m_obj != nullptr) m_obj->Visible = false;
+        return;
+    }
+
     if (m_obj->Live)
     {
         m_obj->Visible =

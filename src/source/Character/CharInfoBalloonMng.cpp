@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "Character/SelectionPages.h"
 #include "CharInfoBalloonMng.h"
 
 #include "CharInfoBalloon.h"
@@ -144,7 +145,7 @@ void CCharInfoBalloonMng::SyncRmlModel()
         CCharInfoBalloon& balloon = m_charInfoBalloons[i];
         BalloonEntry& entry = balloons[i];
 
-        entry.hidden = !balloon.IsShow();
+        entry.hidden = !balloon.IsShow() || !CharacterSelection::Pages::IsVisible(static_cast<int>(i));
         // CSprite::SetPosition() already subtracts the (59, 54) anchor offset internally when
         // computing what GetXPos()/GetYPos() return (Sprite.cpp: m_aScrCoord[LT].fX = nXCoord -
         // m_fDatumX) -- GetXPos()/GetYPos() already ARE the anchor-adjusted top-left corner, the

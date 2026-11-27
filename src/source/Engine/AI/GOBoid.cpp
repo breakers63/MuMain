@@ -689,6 +689,15 @@ void MoveMounts()
 
 bool RenderMount(OBJECT* o, bool bForceRender)
 {
+    // Account pages keep all riders alive; hide the mount with its off-page owner.
+    // Forced preview renders are independent of character-selection pages.
+    if (!bForceRender && SceneFlag == CHARACTER_SCENE
+        && (o->Owner == nullptr || !o->Owner->Live || !o->Owner->Visible))
+    {
+        o->Visible = false;
+        return TRUE;
+    }
+
     if (o->Live)
     {
         o->Visible = (bForceRender == FALSE ? TestFrustrum2D(o->Position[0] * 0.01f, o->Position[1] * 0.01f, -20.f) : true);

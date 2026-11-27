@@ -3,6 +3,8 @@
 //*****************************************************************************
 
 #include "stdafx.h"
+#include "Character/SelectionPages.h"
+#include "Character/SelectionGreeting.h"
 #include "CharSelMainWin.h"
 #include "Core/Input/Input.h"
 #include "UI/Core/SceneUICoordinator.h"
@@ -35,7 +37,17 @@ extern unsigned int WindowWidth, WindowHeight;
 
 namespace
 {
-    constexpr int kCharacterSlotCount = 5;
+    void ChangeCharacterPage(int page)
+    {
+        if (page < 0 || page >= CharacterSelection::Pages::PageCount) return;
+        CharacterSelection::Greeting::Reset();
+        CharacterSelection::Pages::Set(page);
+        SelectedHero = SelectedCharacter = -1;
+        for (int i = 0; i < CharacterSelection::Pages::SlotCount; ++i)
+            CharactersClient[i].Object.Visible = CharacterSelection::Pages::IsVisible(i);
+    }
+
+    constexpr int kCharacterSlotCount = CharacterSelection::Pages::SlotCount;
     constexpr int kWindowAlpha = 143;
 
     template <typename Predicate>
@@ -152,6 +164,11 @@ void CCharSelMainWin::Create()
 
 void CCharSelMainWin::BindRmlModel(Rml::DataModelConstructor& c, CharSelMainRmlModel& model)
 {
+    c.Bind("page_label", &model.pageLabel);
+    c.Bind("previous_disabled", &model.previousDisabled);
+    c.Bind("next_disabled", &model.nextDisabled);
+    c.BindEventCallback("charsel_previous", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { m_pageStep = -1; });
+    c.BindEventCallback("charsel_next", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { m_pageStep = 1; });
     c.Bind("create_disabled", &model.createDisabled);
     c.Bind("connect_disabled", &model.connectDisabled);
     c.Bind("delete_disabled", &model.deleteDisabled);
@@ -257,7 +274,7 @@ void CCharSelMainWin::UpdateDisplay()
 {
     m_bCreateEnabled = HasEmptyCharacterSlot();
 
-    const bool hasSelection = (SelectedHero > -1);
+    const bool hasSelection = CharacterSelection::Pages::IsVisible(SelectedHero);
     m_bConnectEnabled = hasSelection;
     m_bDeleteEnabled = hasSelection;
 
@@ -292,6 +309,12 @@ bool CCharSelMainWin::Update()
     if (IsCharacterSceneModalOpen())
         return true;
 
+    if (m_pageStep != 0)
+    {
+        ChangeCharacterPage(CharacterSelection::Pages::Current + m_pageStep);
+        m_pageStep = 0;
+        UpdateDisplay();
+    }
     if (m_bRmlConnectClicked)
     {
         m_bRmlConnectClicked = false;
@@ -338,6 +361,10 @@ void CCharSelMainWin::SyncRmlModel()
             m_RmlView.MarkDirty(boundName);
         }
     };
+    syncBool(&CharSelMainRmlModel::previousDisabled, "previous_disabled", CharacterSelection::Pages::Current == 0);
+    syncBool(&CharSelMainRmlModel::nextDisabled, "next_disabled", CharacterSelection::Pages::Current + 1 == CharacterSelection::Pages::PageCount);
+    const Rml::String label = CharacterSelection::Pages::Current == 0 ? "1 / 2" : "2 / 2";
+    if (m_RmlView.GetModel().pageLabel != label) { m_RmlView.GetModel().pageLabel = label; m_RmlView.MarkDirty("page_label"); }
     syncBool(&CharSelMainRmlModel::createDisabled, "create_disabled", !m_bCreateEnabled);
     syncBool(&CharSelMainRmlModel::connectDisabled, "connect_disabled", !m_bConnectEnabled);
     syncBool(&CharSelMainRmlModel::deleteDisabled, "delete_disabled", !m_bDeleteEnabled);
