@@ -14,6 +14,32 @@
 	     native size in one counter-scaled .sharp-flow. -->
 	<div id="stage" class="stage" data-model="message_box_view">
 		<div id="panel" data-attr-data-kind="kind">
+
+            <div id="guild_appointment" data-if="kind == 'guild-appoint'">
+                <img class="guild-appointment-art" src="/Data/Interface/ParisTower/guild-rank.tga"/>
+                <div class="guild-appointment-title">ASIGNAR RANGO</div>
+                <div class="guild-appointment-subtitle">Administracion del clan</div>
+                <div class="guild-appointment-mark"><div data-for="c : guild_mark" data-style-background-color="c"></div></div>
+                <div class="guild-appointment-clan">{{guild_name}}</div>
+                <div class="guild-appointment-member">{{guild_member}}</div>
+                <div class="guild-rank-choice guild-rank-assistant" data-class-selected="guild_assistant" data-event-click="message_box_button(0)">
+                    <div class="guild-rank-dot" data-if="guild_assistant"></div>
+                    <div class="guild-rank-title">ASISTENTE DEL CLAN</div>
+                    <div class="guild-rank-description">Apoyo al maestro del clan</div>
+                </div>
+                <div class="guild-rank-choice guild-rank-battle" data-class-selected="!guild_assistant" data-event-click="message_box_button(1)">
+                    <div class="guild-rank-dot" data-if="!guild_assistant"></div>
+                    <div class="guild-rank-title">MAESTRO DE BATALLA</div>
+                    <div class="guild-rank-description">Liderazgo en combate</div>
+                </div>
+                <div class="guild-appointment-question">Asignar este rango a {{guild_member}}?</div>
+                <div class="guild-appointment-role" data-if="guild_assistant">Asistente del clan</div>
+                <div class="guild-appointment-role" data-if="!guild_assistant">Maestro de batalla</div>
+                <div class="guild-appointment-confirm" data-event-click="message_box_button(2)">CONFIRMAR</div>
+                <div class="guild-appointment-cancel" data-event-click="message_box_button(3)">CANCELAR</div>
+                <div class="guild-appointment-close" data-event-click="message_box_button(3)"></div>
+            </div>
+
 			<div id="back"></div>
 			<!-- The frame's strips stack in flow inside #frame, which gives the box its height; only
 			     their order comes from C++. -->

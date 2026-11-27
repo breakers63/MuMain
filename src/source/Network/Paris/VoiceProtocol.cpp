@@ -7,6 +7,8 @@
 #include <array>
 #include <cstring>
 
+extern bool LogOut;
+
 namespace Network::Paris::Voice
 {
 #ifdef _WIN32
@@ -23,13 +25,24 @@ constexpr wchar_t HelperName[] = L"ParisVoice\\ParisVoice.exe";
 HANDLE mapping = nullptr;
 volatile LONG* control = nullptr;
 HANDLE process = nullptr;
+DWORD panelThread = 0;
+HWND panelWindow = nullptr;
 DWORD requestedAt = 0;
 DWORD nextAutomaticLaunch = 0;
 
 
+BOOL CALLBACK FindPanelWindow(HWND window, LPARAM)
+{
+    if (GetWindow(window, GW_OWNER) != g_hWnd) return TRUE;
+    panelWindow = window;
+    return FALSE;
+}
+
 void SendAction(BYTE action)
 {
-    if (!SocketClient) return;
+    // Voice control belongs to an active character. The login scene has a
+    // different connection and its server rejects game packets.
+    if (SceneFlag != MAIN_SCENE || LogOut || !SocketClient || !SocketClient->IsConnected()) return;
     BYTE packet[] = {0xC1, 6, 0xFA, RequestCode, 1, action};
     SocketClient->Send(packet, sizeof(packet));
 }
@@ -105,10 +118,22 @@ bool Launch(bool showPanel = true)
         return false;
     }
     SetHandleInformation(mapping, HANDLE_FLAG_INHERIT, 0);
+    panelThread = child.dwThreadId;
+    panelWindow = nullptr;
     CloseHandle(child.hThread);
     process = child.hProcess;
     return true;
 }
+}
+
+bool IsPanelVisible()
+{
+    if (!process) return false;
+    if (!panelWindow || !IsWindow(panelWindow))
+    {
+        EnumThreadWindows(panelThread, FindPanelWindow, 0);
+    }
+    return panelWindow && IsWindowVisible(panelWindow);
 }
 
 bool IsMicrophoneEnabled()
@@ -199,6 +224,7 @@ void Update()
     }
 }
 #else
+bool IsPanelVisible() { return false; }
 bool IsMicrophoneEnabled() { return false; }
 void Toggle() {}
 void Receive(const BYTE*, int) {}

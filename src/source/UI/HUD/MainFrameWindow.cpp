@@ -1,7 +1,9 @@
+#include "Guild/GuildEmblem.h"
 
 #include "stdafx.h"
 #include "UI/Events/CryWolf.h"
 #include "Network/Paris/VoiceProtocol.h"
+#include "UI/Dialogs/ConfirmRequest.h"
 #include "Network/Paris/TvtHud.h"
 #include "UI/RmlBridge/RmlDraggable.h"
 #include "Network/Paris/BloodPvpNotice.h"
@@ -14,6 +16,8 @@
 #include <algorithm>
 #include "I18N/All.h"
 
+#include "Network/Paris/TowerStatus.h"
+#include "Guild/GuildMarkPalette.h"
 #include "UI/HUD/MainFrameWindow.h"	// self
 #include "UI/HUD/PerformanceQuality.h"
 #include "UI/HUD/ResourceGauge.h"
@@ -132,6 +136,16 @@ SlotBox SlotBoxInReference(Rml::Element* element)
 
 void mu::ui::window::CMainFrameWindow::BindRmlModel(Rml::DataModelConstructor& c, MainFrameRmlModel& model)
 {
+    c.Bind("tower_compact", &model.towerCompact);
+    c.BindEventCallback("tower_toggle", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        if (ParisShortcutsVisible()) m_towerMinimized = !m_towerMinimized;
+    });
+    c.Bind("tower_owner_visible", &model.towerOwnerVisible);
+    c.Bind("tower_guild_name", &model.towerGuildName);
+    c.Bind("tower_access_time", &model.towerAccessTime);
+    c.RegisterArray<std::vector<Rml::String>>();
+    c.Bind("tower_emblem", &model.towerEmblem);
+    c.Bind("tower_mark_cells", &model.towerMarkCells);
     c.Bind("fps_color", &model.fpsColor);
     c.Bind("ping_color", &model.pingColor);
     c.Bind("fps_tooltip", &model.fpsTooltip);
@@ -327,17 +341,14 @@ bool mu::ui::window::CMainFrameWindow::ParisShortcutsVisible() const
 {
     if (g_pCryWolfInterface && g_pCryWolfInterface->BlocksSidebar()) return false;
     if (!g_pNewUISystem || HasOpenParisWindow() || gMapManager.IsCursedTemple()) return false;
-    constexpr DWORD blockers[] = {INTERFACE_CHARACTER, INTERFACE_INVENTORY,
-        INTERFACE_STORAGE, INTERFACE_TRADE, INTERFACE_MYQUEST, INTERFACE_NPCQUEST,
-        INTERFACE_HELP, INTERFACE_DUNGEON, INTERFACE_GENERIC_CONFIRM_DIALOG,
-        INTERFACE_OPTION, INTERFACE_SYS_MENU, INTERFACE_NPCSHOP,
-        INTERFACE_NPC_DIALOGUE, INTERFACE_QUEST_PROGRESS, INTERFACE_QUEST_PROGRESS_ETC,
-        INTERFACE_DEVILSQUARE, INTERFACE_BLOODCASTLE, INTERFACE_CURSEDTEMPLE_NPC,
-        INTERFACE_DOPPELGANGER_NPC, INTERFACE_EMPIREGUARDIAN_NPC,
-        INTERFACE_NPCGUILDMASTER, INTERFACE_GUARDSMAN, INTERFACE_SENATUS,
-        INTERFACE_GATEKEEPER, INTERFACE_REFINERY, INTERFACE_KANTURU2ND_ENTERNPC};
-    for (const auto key : blockers)
-        if (g_pNewUISystem->IsVisible(key)) return false;
+    if (UI::Dialogs::IsMessageBoxOpen() || Network::Paris::Voice::IsPanelVisible()) return false;
+    for (DWORD key = INTERFACE_BEGIN + 1; key < INTERFACE_END; ++key)
+    {
+        if (key == INTERFACE_CHAR_INFO_BALLOON) continue;
+        const bool menu = !g_pNewUISystem->IsImpossibleHideInterface(key)
+            || key == INTERFACE_GOLD_BOWMAN || key == INTERFACE_GOLD_BOWMAN_LENA;
+        if (menu && g_pNewUISystem->IsVisible(key)) return false;
+    }
     return true;
 }
 
@@ -535,9 +546,64 @@ bool mu::ui::window::CMainFrameWindow::Update()
 
     Core::Input::UpdatePvpShortcut();
     SyncPvpNotice();
+    SyncTowerOwner();
     SyncRmlModel();
 
     return true;
+}
+
+void mu::ui::window::CMainFrameWindow::SyncTowerOwner()
+{
+    namespace Tower = Network::Paris::TowerStatus;
+    auto& model = m_RmlView.GetModel();
+    const bool visible = Tower::Visible();
+    if (model.towerOwnerVisible != visible)
+    {
+        model.towerOwnerVisible = visible;
+        m_RmlView.MarkDirty("tower_owner_visible");
+    }
+    if (!visible) return;
+    if (auto* document = m_RmlView.Document())
+    {
+        auto* card = document->GetElementById("tower_owner");
+        auto* header = document->GetElementById("tower_drag");
+        if (card && header && !header->GetAttribute<bool>("data-draggable", false))
+        {
+            UI::RmlBridge::MakeDraggable(header, card, nullptr, [card] { UI::RmlBridge::KeepInsideWindow(card); });
+            header->SetAttribute("data-draggable", true);
+        }
+        const bool compact = m_towerMinimized;
+        if (compact != model.towerCompact)
+        {
+            model.towerCompact = compact;
+            m_RmlView.MarkDirty("tower_compact");
+            if (card && !compact && card->GetLocalProperty("left"))
+            {
+                document->UpdateDocument();
+                UI::RmlBridge::KeepInsideWindow(card);
+            }
+        }
+    }
+    const auto time = Tower::TimeLeft();
+    if (model.towerAccessTime != time)
+    {
+        model.towerAccessTime = time;
+        m_RmlView.MarkDirty("tower_access_time");
+    }
+    auto crest = Guild::Emblem::Path(std::wstring(Tower::GuildName.begin(),Tower::GuildName.end()));
+    if (!crest.empty()) crest.insert(0, "/");
+    if (model.towerEmblem != crest) {
+        model.towerEmblem = std::move(crest);
+        m_RmlView.MarkDirty("tower_emblem");
+    }
+    if (m_towerRevision == Tower::Revision) return;
+    m_towerRevision = Tower::Revision;
+    model.towerGuildName = Tower::GuildName;
+    model.towerMarkCells.clear();
+    model.towerMarkCells.reserve(Tower::Mark.size());
+    for (const auto cell : Tower::Mark) model.towerMarkCells.push_back(Guild::MarkPalette::CellColor(cell));
+    m_RmlView.MarkDirty("tower_guild_name");
+    m_RmlView.MarkDirty("tower_mark_cells");
 }
 
 void mu::ui::window::CMainFrameWindow::SyncPerformanceModel()

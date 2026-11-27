@@ -10,6 +10,18 @@
 	<link type="text/rcss" href="paris_shortcuts.rcss"/>
 </head>
 <body data-model="main_frame">
+    <div id="tower_owner" data-if="tower_owner_visible &amp;&amp; paris_shortcuts_visible" data-class-compact="tower_compact">
+        <div class="tower-owner-frame"></div>
+        <div class="tower-strip tower-cap"></div>
+        <div class="tower-strip tower-sides"></div>
+        <div class="tower-strip tower-base"></div>
+        <div id="tower_drag" class="tower-owner-title">CLAN DOMINANTE<span class="tower-title-art"></span></div>
+        <div class="tower-toggle" data-event-click="tower_toggle"><span class="tower-sign"></span></div>
+        <div class="tower-owner-mark"><img data-if="tower_emblem != ''" data-attr-src="tower_emblem" style="width:100%; height:100%" /><div data-if="tower_emblem == ''" style="width:100%; height:100%; display:flex; flex-wrap:wrap"><div class="tower-mark-cell" data-for="cell : tower_mark_cells" data-style-background-color="cell"></div></div></div>
+        <div class="tower-owner-name">{{tower_guild_name}}</div>
+        <div class="tower-owner-clock">{{tower_access_time}}</div>
+    </div>
+
     <div id="tvt_hud" data-if="tvt_visible" data-class-minimized="tvt_minimized"><div id="tvt_drag"></div><div class="tvt-data" data-rml="event_timer_text"></div><div class="tvt-toggle" data-event-click="tvt_minimize">âˆ’ / +</div></div>
     <div id="event_timer" data-if="event_timer_visible" data-rml="event_timer_text"></div>
     <div id="pvp_notice" data-if="pvp_notice_visible" data-class-enabled="pvp_notice_active"

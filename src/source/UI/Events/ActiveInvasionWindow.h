@@ -9,12 +9,14 @@
 namespace mu::ui::window
 {
 class CManager;
+bool IsInvasionMenuOpen();
 class CActiveInvasionWindow : public CObject
 {
 public:
     ~CActiveInvasionWindow();
     bool Create(CManager* manager);
     void Release();
+    bool IsPanelOpen() const { return m_view.GetModel().active && m_view.GetModel().open; }
     bool Update() override;
     bool Render() override;
     bool UpdateMouseEvent() override

@@ -7,6 +7,7 @@
 #include "Render/Models/ItemDyeAppearance.h"
 #include "UI/Chat/ParisChatStyle.h"
 #include "Network/Paris/TvtHud.h"
+#include "Network/Paris/TowerStatus.h"
 #include "Network/Paris/EventEntry.h"
 #include "Network/Paris/BloodPvpNotice.h"
 #include "Network/Paris/EventTimer.h"
@@ -2029,6 +2030,7 @@ void ReceiveNotice(const BYTE* ReceiveBuffer)
     wchar_t Text[256]{};
     CMultiLanguage::ConvertFromUtf8(Text, Data->Notice);
     if (Network::Paris::Entry::Receive(Text)) { if (Network::Paris::Entry::Complete) { Network::Paris::Entry::Complete=false; UI::Windows::Show(mu::ui::window::INTERFACE_DEVILSQUARE); } return; }
+    if (Network::Paris::TowerStatus::Receive(Text)) return;
     if(ParisTvtHud::Receive(Text))return;
     if (Network::Paris::EventTimer::Receive(Text)) return;
     if (Network::Paris::BloodPvpNotice::Receive(Text)) return;

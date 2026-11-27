@@ -77,6 +77,8 @@ struct GuildInfoRmlModel
 
     // The header every tab shares.
     GuildLine title;
+    Rml::String crest, crestPreview, crestFeedback;
+    bool editCrest = false;
     GuildLine guildName;
     GuildLine tabInfo;
     GuildLine tabMembers;

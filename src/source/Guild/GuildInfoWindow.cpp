@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "GuildCapacity.h"
 #include "GuildInfoWindow.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/RmlBridge/RmlPanelGeometry.h"
@@ -20,6 +21,9 @@
 
 #include "Core/Utilities/StringUtils.h"
 #include "Guild/GuildMarkPalette.h"
+#include "Guild/GuildEmblem.h"
+#include "Guild/GuildEmblemEdit.h"
+#include "UI/HUD/CommandWindow.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "Render/Text/CUIRenderTextSDLTtf.h"
 #include "UI/RmlBridge/RmlSyncField.h"
@@ -81,6 +85,11 @@ namespace
 
 namespace
 {
+bool HasGuildMark()
+{
+    return Hero && Hero->GuildStatus != G_NONE && Hero->GuildMarkIndex >= 0 && Hero->GuildMarkIndex < MAX_MARKS;
+}
+
 // The mark cells of a 64-byte guild mark, as CreateGuildMark() builds the texture.
 std::vector<Rml::String> MarkCells(const BYTE* mark)
 {
@@ -143,6 +152,8 @@ void mu::ui::window::CGuildInfoWindow::OpenningProcess()
 void mu::ui::window::CGuildInfoWindow::ClosingProcess()
 {
     m_bRequestUnionList = false;
+    m_PendingButton = -1;
+    UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), false);
 }
 
 void mu::ui::window::CGuildInfoWindow::Release()
@@ -167,8 +178,27 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
 {
     if (button == BUTTON_EXIT)
     {
-        g_pNewUISystem->Hide(mu::ui::window::INTERFACE_GUILDINFO);
+        g_pNewUISystem->Hide(INTERFACE_GUILDINFO);
         m_EventState = EVENT_NONE;
+        return false;
+    }
+    if (!HasGuildMark()) return false;
+
+    const auto tab = static_cast<GuildConstants::GuildTab>(m_nCurrentTab);
+    const auto& mark = GuildMark[Hero->GuildMarkIndex];
+    if (button >= 7 && button <= 9)
+    {
+        if (Hero->GuildStatus != G_MASTER) return false;
+        if (button == 7 && tab == GuildConstants::GuildTab::UNION && !mark.UnionName[0])
+        {
+            g_pNewUISystem->Hide(INTERFACE_GUILDINFO);
+            g_pNewUISystem->Show(INTERFACE_COMMAND);
+            g_pCommandWindow->ChooseAllianceTarget();
+        }
+        else if (button == 8 && tab == GuildConstants::GuildTab::INFO)
+            ::Guild::Emblem::Choose(mark.GuildName);
+        else if (button == 9 && tab == GuildConstants::GuildTab::INFO)
+            ::Guild::Emblem::Publish(mark.GuildName, Hero->ID);
         return false;
     }
 
@@ -333,6 +363,8 @@ bool mu::ui::window::CGuildInfoWindow::Check_Btn(int button)
 
 void mu::ui::window::CGuildInfoWindow::SelectTab(int tab)
 {
+    if (!IsVisible() || !HasGuildMark() || m_nCurrentTab == tab) return;
+    m_PendingButton = -1;
     m_nCurrentTab = tab;
     switch (m_nCurrentTab)
     {
@@ -394,6 +426,10 @@ void mu::ui::window::CGuildInfoWindow::BindRmlModel(Rml::DataModelConstructor& c
     c.Bind("tab", &model.tab);
     c.Bind("union_shown", &model.unionShown);
     c.RegisterArray<std::vector<Rml::String>>();
+    c.Bind("crest_feedback", &model.crestFeedback);
+    c.Bind("crest", &model.crest);
+    c.Bind("crest_preview", &model.crestPreview);
+    c.Bind("edit_crest", &model.editCrest);
     c.Bind("mark_cells", &model.markCells);
 
     auto lineType = c.RegisterStruct<GuildLine>();
@@ -455,8 +491,14 @@ void mu::ui::window::CGuildInfoWindow::BindRmlModel(Rml::DataModelConstructor& c
     c.BindEventCallback("guild_info_button",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
                         {
-                            if (arguments.size() == 1)
-                                m_PendingButton = arguments[0].Get<int>(-1);
+                            if (!IsVisible() || arguments.size() != 1) return;
+                            const int button = arguments[0].Get<int>(-1);
+                            if (button == BUTTON_EXIT)
+                            {
+                                PlayBuffer(SOUND_CLICK01);
+                                Check_Btn(BUTTON_EXIT);
+                            }
+                            else m_PendingButton = button;
                         });
     c.BindEventCallback("guild_info_tab",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
@@ -524,7 +566,7 @@ void mu::ui::window::CGuildInfoWindow::SyncContent()
                                         : UI::RmlBridge::NativeTextPx(role);
         return {StringUtils::WideToNarrow(text), px};
     };
-    const bool noGuild = Hero->GuildStatus == G_NONE;
+    const bool noGuild = !HasGuildMark();
     std::vector<Rml::String> markCells;
     std::vector<GuildLine> allianceLines;
     GuildLine hintTitle, hintLine1, hintLine2, hintLine3;
@@ -549,8 +591,7 @@ void mu::ui::window::CGuildInfoWindow::SyncContent()
         // The original's Render_Text() and each tab's Render_*().
         const float tabWidth = static_cast<float>(GuildConstants::UILayout::TAB_WIDTH);
         title = line(I18N::Game::Guild, false, 190.f);
-        mu_swprintf(Text, L"%ls ( Score:%d )", GuildMark[Hero->GuildMarkIndex].GuildName, GuildTotalScore);
-        guildName = line(Text, false, 120.f);
+        guildName = line(GuildMark[Hero->GuildMarkIndex].GuildName, false, 120.f);
         tabInfo = line(I18N::Game::Guild, false, tabWidth);
         tabMembers = line(I18N::Game::Members, false, tabWidth);
         tabUnion = line(I18N::Game::Alliance, false, tabWidth);
@@ -567,25 +608,7 @@ void mu::ui::window::CGuildInfoWindow::SyncContent()
             created = line(Text, false, 40.f);
             mu_swprintf(Text, I18N::Game::GuildScoreD, GuildTotalScore);
             score = line(Text, false, 80.f);
-            if (Hero->GuildStatus == G_MASTER)
-            {
-                const int Class = gCharacterManager.GetBaseClass(CharacterAttribute->Class);
-                if (Class == CLASS_DARK_LORD)
-                {
-                    int nCount = CharacterAttribute->Level / 10 + CharacterAttribute->Charisma / 10;
-                    if (nCount > 80)
-                        nCount = 80;
-                    mu_swprintf(Text, I18N::Game::GuildMembersDD, g_nGuildMemberCount, nCount);
-                }
-                else
-                {
-                    mu_swprintf(Text, I18N::Game::GuildMembersDD, g_nGuildMemberCount, CharacterAttribute->Level / 10);
-                }
-            }
-            else
-            {
-                mu_swprintf(Text, I18N::Game::GuildMemberD, g_nGuildMemberCount);
-            }
+            mu_swprintf(Text, I18N::Game::GuildMembersDD, g_nGuildMemberCount, GuildConstants::MaximumMembers);
             memberCount = line(Text, false, 80.f);
             mu_swprintf(Text, L"%ls : %ls", I18N::Game::HostilityGuild,
                         m_RivalGuildName[0] ? m_RivalGuildName : I18N::Game::None);
@@ -642,6 +665,21 @@ void mu::ui::window::CGuildInfoWindow::SyncContent()
     SyncField(m_RmlView.Binder(), &GuildInfoRmlModel::tab, "tab", m_nCurrentTab);
     SyncField(m_RmlView.Binder(), &GuildInfoRmlModel::unionShown, "union_shown", unionShown);
     SyncField(m_RmlView.Binder(), &GuildInfoRmlModel::markCells, "mark_cells", std::move(markCells));
+    const bool canEdit = !noGuild && Hero->GuildStatus==G_MASTER;
+    Rml::String crest, preview;
+    auto feedback = canEdit && m_nCurrentTab==0 && Hero->GuildMarkIndex>=0 && Hero->GuildMarkIndex<MAX_MARKS
+        ? ::Guild::Emblem::Feedback(GuildMark[Hero->GuildMarkIndex].GuildName) : std::string{};
+    SyncField(m_RmlView.Binder(), &GuildInfoRmlModel::crestFeedback,"crest_feedback",std::move(feedback));
+    if (!noGuild && m_nCurrentTab==0 && Hero->GuildMarkIndex>=0 && Hero->GuildMarkIndex<MAX_MARKS) {
+        const auto& name=GuildMark[Hero->GuildMarkIndex].GuildName;
+        crest=::Guild::Emblem::Path(name);
+        preview=::Guild::Emblem::Path(name,canEdit);
+        if (!crest.empty()) crest.insert(0,"/");
+        if (!preview.empty()) preview.insert(0,"/");
+    }
+    SyncField(m_RmlView.Binder(), &GuildInfoRmlModel::crest,"crest",std::move(crest));
+    SyncField(m_RmlView.Binder(), &GuildInfoRmlModel::crestPreview,"crest_preview",std::move(preview));
+    SyncField(m_RmlView.Binder(), &GuildInfoRmlModel::editCrest,"edit_crest",canEdit);
     SyncField(m_RmlView.Binder(), &GuildInfoRmlModel::hintTitle, "hint_title", std::move(hintTitle));
     SyncField(m_RmlView.Binder(), &GuildInfoRmlModel::hintLine1, "hint_line1", std::move(hintLine1));
     SyncField(m_RmlView.Binder(), &GuildInfoRmlModel::hintLine2, "hint_line2", std::move(hintLine2));

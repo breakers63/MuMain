@@ -155,3 +155,6 @@
 .col-level { left:48%; width:15%; }
 .col-zen { left:63%; width:19%; }
 .col-resets { left:82%; width:18%; }
+
+/* A blocked destination marks every cell with the shared error color. */
+.mc-row:not(.can-move), .mc-row:not(.can-move) .col { color: token(semantic-danger); }

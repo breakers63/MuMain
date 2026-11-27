@@ -71,6 +71,7 @@ namespace mu::ui::window
         void ClosingProcess();
 
         int	GetCurCommandType();
+        void ChooseAllianceTarget();
 
         void SetMouseCursor(int iCursorType);
         int	 GetMouseCursor();

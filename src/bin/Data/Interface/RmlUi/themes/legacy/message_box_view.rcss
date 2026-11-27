@@ -165,3 +165,33 @@
 #panel[data-kind="paris-relic"] #frame, #panel[data-kind="paris-relic"] #back, #panel[data-kind="paris-relic"] #lines,
 #panel[data-kind="paris-relic"] #buttons, #panel[data-kind="paris-relic"] #separators, #panel[data-kind="paris-relic"] #progress_back { display: none; }
 #panel[data-kind="paris-relic"] #progress_bar { left: 125px; top: 142px; height: 14px; transform-origin: left top; transform: scaleX(1.733333); decorator: image(box-progress-bar); }
+
+/* Paris guild assignment: centered modal; every option preserves the existing role action. */
+#panel[data-kind="guild-appoint"] { left: 50%; top: 50%; margin-left: -240px; margin-top: -207px; width: 480px; height: 414px; background-color: transparent; decorator: none; }
+#panel[data-kind="guild-appoint"] #back, #panel[data-kind="guild-appoint"] #frame,
+#panel[data-kind="guild-appoint"] #lines, #panel[data-kind="guild-appoint"] #buttons,
+#panel[data-kind="guild-appoint"] #separators { display: none; }
+#guild_appointment { position: absolute; left: 0; top: 0; width: 100%; height: 100%; font-family: "token(font-body)"; color: #f9edc8; text-align: center; }
+.guild-appointment-art { position: absolute; left: 0; top: 0; width: 480px; height: 414px; pointer-events: none; }
+.guild-appointment-title { position: absolute; left: 20px; right: 20px; top: 44px; height: 35px; font-family: "Cinzel"; font-size: 26px; color: #ffdc77; }
+.guild-appointment-subtitle { position: absolute; left: 84px; right: 84px; top: 82px; height: 18px; font-size: 13px; }
+.guild-appointment-mark { position: absolute; left: 148px; top: 108px; width: 29px; height: 29px; display: flex; flex-wrap: wrap; }
+.guild-appointment-mark div { width: 12.5%; height: 12.5%; }
+.guild-appointment-clan, .guild-appointment-member { position: absolute; left: 204px; width: 122px; height: 20px; font-family: "Cinzel"; font-size: 16px; }
+.guild-appointment-clan { top: 108px; color: white; }
+.guild-appointment-member { top: 126px; color: #ffe2a0; }
+.guild-rank-choice { position: absolute; left: 55px; width: 367px; height: 47px; box-sizing: border-box; pointer-events: auto; }
+.guild-rank-assistant { top: 157px; }
+.guild-rank-battle { top: 212px; }
+.guild-rank-choice.selected { border: 1px #ffd45e; background-color: #c67d1220; }
+.guild-rank-choice:hover { background-color: #bd8e1920; }
+.guild-rank-title { position: absolute; left: 141px; right: 5px; top: 6px; height: 20px; text-align: left; font-family: "Cinzel"; font-size: 15px; color: #ffdb73; }
+.guild-rank-description { position: absolute; left: 141px; right: 5px; top: 26px; height: 18px; text-align: left; font-size: 13px; }
+.guild-rank-dot { position: absolute; left: 28px; top: 20px; width: 8px; height: 8px; border-radius: 50%; background-color: #ffdb5b; }
+.guild-appointment-question { position: absolute; left: 30px; right: 30px; top: 284px; height: 22px; font-size: 17px; }
+.guild-appointment-role { position: absolute; left: 30px; right: 30px; top: 305px; height: 23px; font-family: "Cinzel"; font-size: 17px; color: #ffdb73; }
+.guild-appointment-confirm, .guild-appointment-cancel { position: absolute; top: 345px; height: 25px; padding-top: 4px; font-family: "Cinzel"; font-size: 16px; pointer-events: auto; }
+.guild-appointment-confirm { left: 112px; width: 125px; color: #120c02; font-weight: bold; }
+.guild-appointment-cancel { left: 264px; width: 133px; color: #ffe9b3; }
+.guild-appointment-confirm:hover, .guild-appointment-cancel:hover { color: white; }
+.guild-appointment-close { position: absolute; left: 423px; top: 30px; width: 22px; height: 23px; pointer-events: auto; }

@@ -95,6 +95,9 @@ namespace mu::ui::window
         void BindParisShortcuts(Rml::DataModelConstructor& constructor);
         bool ParisShortcutsVisible() const;
         void SyncPvpNotice();
+        void SyncTowerOwner();
+        bool m_towerMinimized = false;
+        unsigned m_towerRevision = ~0u;
         bool m_lastPvpState = false;
         std::uint64_t m_pvpNoticeStarted = 0;
         std::uint64_t m_nextPerformanceSample = 0;
@@ -122,6 +125,11 @@ namespace mu::ui::window
             Rml::String fpsColor, pingColor, fpsTooltip, pingTooltip;
             bool pvpNoticeVisible = false, pvpNoticeActive = false;
             Rml::String pvpNoticeText;
+            bool towerOwnerVisible = false;
+            bool towerCompact = false;
+            Rml::String towerGuildName, towerAccessTime;
+            std::vector<Rml::String> towerMarkCells;
+            Rml::String towerEmblem;
             Rml::String eventTimerText;
             bool eventTimerVisible = false;
             bool tvtVisible=false,tvtMinimized=false;

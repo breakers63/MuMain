@@ -3,6 +3,7 @@
 #include "UI/Dialogs/MessageBoxView.h"
 
 #include "Core/Utilities/StringUtils.h"
+#include "Guild/GuildMarkPalette.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "Render/Text/CUIRenderTextSDLTtf.h"
 #include "UI/RmlBridge/RmlSyncField.h"
@@ -70,6 +71,11 @@ void mu::ui::window::MessageBoxView::BindModel(Rml::DataModelConstructor& c, Mes
     c.RegisterArray<std::vector<MessageBoxViewButtonEntry>>();
     c.Bind("buttons", &model.buttons);
 
+    c.Bind("guild_name", &model.guildName);
+    c.Bind("guild_member", &model.guildMember);
+    c.Bind("guild_assistant", &model.guildAssistant);
+    c.RegisterArray<std::vector<Rml::String>>();
+    c.Bind("guild_mark", &model.guildMark);
     BindList(c, model);
 
     c.BindEventCallback("message_box_button",
@@ -135,6 +141,7 @@ void mu::ui::window::MessageBoxView::Destroy()
 {
     m_PressedButton = -1;
     m_PressedListRow = -1;
+    m_GuildMarkValid = false;
     m_View.Release();
 }
 
@@ -222,4 +229,23 @@ int mu::ui::window::MessageBoxView::TakePressedButton()
     const int pressed = m_PressedButton;
     m_PressedButton = -1;
     return pressed;
+}
+
+void mu::ui::window::MessageBoxView::SyncGuildAppointment(
+    const wchar_t* guild, const wchar_t* member, const unsigned char* mark, bool assistant)
+{
+    Sync({}, {});
+    SyncField(m_View.Binder(), &MessageBoxViewRmlModel::guildName, "guild_name", StringUtils::WideToNarrow(guild));
+    SyncField(m_View.Binder(), &MessageBoxViewRmlModel::guildMember, "guild_member", StringUtils::WideToNarrow(member));
+    SyncField(m_View.Binder(), &MessageBoxViewRmlModel::guildAssistant, "guild_assistant", assistant);
+    if (!mark || (m_GuildMarkValid && std::equal(m_GuildMark.begin(), m_GuildMark.end(), mark)))
+        return;
+    std::copy_n(mark, m_GuildMark.size(), m_GuildMark.begin());
+    m_GuildMarkValid = true;
+    auto& cells = m_View.GetModel().guildMark;
+    cells.clear();
+    cells.reserve(Guild::MarkPalette::CellCount);
+    for (const auto index : m_GuildMark)
+        cells.push_back(Guild::MarkPalette::CellColor(index));
+    m_View.MarkDirty("guild_mark");
 }

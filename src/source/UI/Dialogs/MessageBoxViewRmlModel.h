@@ -75,6 +75,11 @@ struct MessageBoxViewRmlModel
     float progressWidth = 0.f;
     std::vector<MessageBoxViewButtonEntry> buttons;
 
+    Rml::String guildName;
+    Rml::String guildMember;
+    bool guildAssistant = true;
+    std::vector<Rml::String> guildMark;
+
     bool listShown = false;
     std::vector<MessageBoxViewListRowEntry> listRows;
 };

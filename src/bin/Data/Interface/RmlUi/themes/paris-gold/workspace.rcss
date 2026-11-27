@@ -45,6 +45,14 @@ body {
 	display: block;
 }
 
+/* The dragon HUD reserves 61.629630 units. Its raised ornament extends above the
+   51-unit bottom bar. Seat the guild frame behind the bar, as in the classic client. */
+.dock-right .slot[data-window="guild_info"] {
+	align-self: flex-end;
+	position: relative;
+	top: min(10.629630px * var(--hud-scale), 100vh - var(--workspace-bottom, 0px));
+}
+
 /* The original's left-docked warp list, sitting on the HUD. */
 .dock-left {
 	left: 0;

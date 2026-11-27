@@ -1,0 +1,98 @@
+@spritesheet paris-clan-sheet {
+    src: "/Data/Interface/ParisGuild/clan-skin.tga";
+    pg-sideleft: 1px 1px 18px 427px;
+    pg-sideright: 21px 1px 19px 427px;
+    pg-leather: 42px 1px 311px 300px;
+    pg-banner: 355px 1px 200px 215px;
+    pg-allianceinstructions: 557px 1px 370px 170px;
+    pg-header: 1px 430px 458px 128px;
+    pg-noticeframe: 461px 430px 395px 127px;
+    pg-bottom-edge: 461px 545px 395px 12px;
+    pg-allianceaction: 461px 560px 287px 52px;
+    pg-save: 750px 560px 222px 50px;
+    pg-upload: 1px 633px 254px 47px;
+    pg-close: 257px 633px 47px 43px;
+    pg-clantabs: 306px 633px 396px 42px;
+    pg-membertabs: 1px 682px 396px 42px;
+    pg-alliancetabs: 399px 682px 401px 42px;
+    pg-roles: 802px 682px 122px 41px;
+    pg-expel: 1px 726px 125px 41px;
+    pg-dissolve: 128px 726px 118px 41px;
+    pg-memberheader: 248px 726px 392px 37px;
+}
+.pg-leather { position: absolute; left: 5px; top: 49px; width: 180px; height: 377px; decorator: image(pg-leather); pointer-events: none; }
+.pg-left { position: absolute; left: 0px; top: 50px; width: 8px; height: 376px; decorator: image(pg-sideleft); pointer-events: none; }
+.pg-right { position: absolute; left: 182px; top: 50px; width: 8px; height: 376px; decorator: image(pg-sideright); pointer-events: none; }
+.pg-foot { position: absolute; left: 0px; top: 424px; width: 190px; height: 5px; decorator: image(pg-bottom-edge); pointer-events: none; }
+.pg-header { position: absolute; left: 0px; top: 0px; width: 190px; height: 58px; decorator: image(pg-header); pointer-events: none; }
+
+#panel { background-color: transparent; }
+.frame-piece, #tab_list, #tab_point, #gi_title, #gi_tab_info, #gi_tab_members, #gi_tab_union, #frame_corner_close { display: none; }
+#gi_name { top: 57px; left: 35px; color: #ffe086; font-weight: bold; }
+.pg-tabs { position: absolute; left: 12px; top: 75px; width: 166px; height: 18px; pointer-events: none; }
+.pg-tabs.tab-0 { decorator: image(pg-clantabs); }
+.pg-tabs.tab-1 { decorator: image(pg-membertabs); }
+.pg-tabs.tab-2 { decorator: image(pg-alliancetabs); }
+.gi-tab-hit { top: 75px; height: 18px; z-index: 1; pointer-events: auto; }
+#btn_exit { left: 13px; top: 380px; width: 21px; height: 20px; z-index: 1; cursor: pointer; pointer-events: auto; decorator: image(pg-close); }
+#gi_hint_title { top: 60px; }
+#gi_hint_1 { top: 85px; } #gi_hint_2 { top: 100px; } #gi_hint_3 { top: 115px; }
+#guild_mark { left: 57px; top: 103px; width: 76px; height: 76px; }
+.pg-preview { position: absolute; left: 31px; top: 235px; width: 34px; height: 34px; display: flex; flex-wrap: wrap; border: 1px #d5ab53; }
+.pg-notice { position:absolute; left:13px; top:288px; width:164px; height:58px; decorator:image(pg-noticeframe); }
+#gi_notice_list {
+    left: 18px;
+    top: 309px;
+    width: calc(153px * var(--root-scale));
+    height: calc(32px * var(--root-scale));
+    overflow: hidden auto;
+}
+/* Share the panel's transform origin so these glyphs land on the screen pixel grid. */
+.pg-details {
+    position: absolute; left: 0; top: 0; transform-origin: left top;
+    width: calc(190px * var(--root-scale)); pointer-events: none;
+    font-family: "Liberation Sans"; font-weight: normal; color: #ffffff;
+}
+.pg-details span { position: absolute; display: block; white-space: nowrap; }
+.pg-details .pg-size {
+    left: calc(15px * var(--root-scale)); top: calc(213px * var(--root-scale));
+    width: calc(160px * var(--root-scale)); text-align: center;
+}
+.pg-details .pg-preview-label {
+    left: calc(19px * var(--root-scale)); top: calc(272px * var(--root-scale));
+    width: calc(60px * var(--root-scale)); text-align: center;
+}
+#gi_score, #gi_member_count, #gi_rival {
+    left: calc(82px * var(--root-scale)); width: calc(100px * var(--root-scale));
+}
+#gi_score { top: calc(237px * var(--root-scale)); }
+#gi_member_count { top: calc(249px * var(--root-scale)); }
+#gi_rival { top: calc(261px * var(--root-scale)); }
+#gi_created, #gi_notice_label, .mark-edge-top, .mark-edge-bottom, .mark-edge-left, .mark-edge-right,
+.mark-corner-tl, .mark-corner-tr, .mark-corner-bl, .mark-corner-br,
+.figures-edge-top, .figures-edge-bottom, .figures-edge-left, .figures-edge-right,
+.figures-corner-tl, .figures-corner-tr, .figures-corner-bl, .figures-corner-br,
+.notice-fill, .notice-edge-top, .notice-edge-bottom, .notice-edge-left, .notice-edge-right,
+.notice-corner-tl, .notice-corner-tr, .notice-corner-bl, .notice-corner-br { display:none; }
+.pg-member-head { position:absolute; left:12px; top:105px; width:165px; height:17px; decorator:image(pg-memberheader); }
+#gi_hdr_name, #gi_hdr_position, #gi_hdr_server { display:none; }
+.gi-row.selected .gi-row-back, .gi-row.officer .gi-row-back { background-color: #805440; }
+.pg-banner { position:absolute; left:52px; top:104px; width:86px; height:94px; decorator:image(pg-banner); }
+.pg-instructions { position:absolute; left:17px; top:213px; width:156px; height:77px; decorator:image(pg-allianceinstructions); }
+.pg-alliance-action { position:absolute; left:35px; top:302px; width:120px; height:24px; decorator:image(pg-allianceaction); pointer-events:auto; }
+.pg-action { pointer-events: auto; cursor: pointer; }
+.pg-action:hover, .pg-alliance-action:hover { image-color:#ffe3a3; }
+.gi-alliance-line { display:none; }
+
+.pg-cells { width:100%; height:100%; display:flex; flex-wrap:wrap; }
+#guild_mark .mark-cell, .pg-preview .mark-cell { width:12.5%; height:12.5%; }
+.pg-image { width:100%; height:100%; }
+.pg-upload { position:absolute; left:42px; top:189px; width:106px; height:20px; decorator:image(pg-upload); }
+.pg-save { position:absolute; left:49px; top:348px; width:92px; height:21px; decorator:image(pg-save); }
+#btn_guild_out { left:121px; top:375px; }
+
+#btn_get_position, #btn_get_out, #btn_free_position { top:360px; width:51px; height:18px; }
+#btn_get_position { left:12px; decorator:image(pg-roles); }
+#btn_get_out { left:70px; decorator:image(pg-expel); }
+#btn_free_position { left:127px; decorator:image(pg-dissolve); }
+#btn_get_position .gi-label, #btn_get_out .gi-label, #btn_free_position .gi-label { display:none; }

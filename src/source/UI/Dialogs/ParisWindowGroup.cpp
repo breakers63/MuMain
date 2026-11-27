@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "ParisWindowGroup.h"
+#include "UI/Events/ActiveInvasionWindow.h"
 #include "GestureWheelWindow.h"
 #include "GenericMenuDialog.h"
 #include <array>
@@ -51,7 +52,7 @@ namespace mu::ui::window
 
     bool HasOpenParisWindow()
     {
-        if (g_pGenericMenuDialog && g_pGenericMenuDialog->IsVisible()) return true;
+        if (IsInvasionMenuOpen() || (g_pGenericMenuDialog && g_pGenericMenuDialog->IsVisible())) return true;
         if (g_pParisStorePriceWindow && g_pParisStorePriceWindow->IsVisible()) return true;
         const auto panels = ParisPanels();
         return std::any_of(panels.begin(), panels.end(), [](const CObject* panel)

@@ -4,6 +4,7 @@
 	<link type="text/rcss" href="base.rcss"/>
 	<link type="text/rcss" href="docked_panel_frame.rcss"/>
 	<link type="text/rcss" href="guild_info.rcss"/>
+    <link type="text/rcss" href="paris_guild.rcss"/>
 </head>
 <body>
 	<!-- The guild window (CGuildInfoWindow), docked right: the no-guild hint, or the Guild, Members
@@ -14,13 +15,20 @@
 	     font size stay bound for the counter-scale (base.rcss). A button click is queued with
 	     guild_info_button(n). -->
 	<div id="panel" data-model="guild_info">
+        <div class="pg-leather"></div>
+        <div class="pg-left"></div>
+        <div class="pg-right"></div>
+        <div class="pg-foot"></div>
+        <div class="pg-header"></div>
+
 		<div class="frame-piece frame-top"></div>
 		<div class="frame-piece frame-left"></div>
 		<div class="frame-piece frame-right"></div>
 		<div class="frame-piece frame-bottom"></div>
 
 		<div data-if="!no_guild">
-			<div id="tab_list"></div>
+			<div class="pg-tabs" data-class-tab-0="tab == 0" data-class-tab-1="tab == 1" data-class-tab-2="tab == 2"></div>
+            <div id="tab_list"></div>
 			<div id="tab_point" data-class-tab-0="tab == 0" data-class-tab-1="tab == 1" data-class-tab-2="tab == 2"></div>
 		</div>
 
@@ -64,7 +72,11 @@
 			<div class="t-corner t-tr mark-corner-tr"></div>
 			<div class="t-corner t-bl mark-corner-bl"></div>
 			<div class="t-corner t-br mark-corner-br"></div>
-			<div id="guild_mark"><div class="mark-cell" data-for="m : mark_cells" data-style-background-color="m"></div></div>
+			<div class="pg-upload pg-action" data-if="edit_crest" data-event-click="guild_info_button(8)"></div>
+			<div class="pg-save pg-action" data-if="edit_crest" data-event-click="guild_info_button(9)"></div>
+			<div class="pg-notice"></div>
+			<div class="pg-preview"><img class="pg-image" data-if="crest_preview != ''" data-attr-src="crest_preview"/><div class="pg-cells" data-if="crest_preview == ''"><div class="mark-cell" data-for="m : mark_cells" data-style-background-color="m"></div></div></div>
+            <div id="guild_mark"><img class="pg-image" data-if="crest != ''" data-attr-src="crest"/><div class="pg-cells" data-if="crest == ''"><div class="mark-cell" data-for="m : mark_cells" data-style-background-color="m"></div></div></div>
 			<div class="t-edge-top figures-edge-top"></div>
 			<div class="t-edge-bottom figures-edge-bottom"></div>
 			<div class="t-edge-left figures-edge-left"></div>
@@ -81,17 +93,17 @@
 			<div class="t-corner t-tr notice-corner-tr"></div>
 			<div class="t-corner t-bl notice-corner-bl"></div>
 			<div class="t-corner t-br notice-corner-br"></div>
-			<div id="tab_head"></div>
 			<span id="gi_notice_label" class="sharp-text gi-line"
 			      data-style-font-size="notice_label.text_px + 'px'">{{notice_label.text}}</span>
 			<span id="gi_created" class="sharp-text gi-figure"
 			      data-style-font-size="created.text_px + 'px'">{{created.text}}</span>
-			<span id="gi_score" class="sharp-text gi-figure"
-			      data-style-font-size="score.text_px + 'px'">{{score.text}}</span>
-			<span id="gi_member_count" class="sharp-text gi-figure"
-			      data-style-font-size="member_count.text_px + 'px'">{{member_count.text}}</span>
-			<span id="gi_rival" class="sharp-text gi-figure"
-			      data-style-font-size="rival.text_px + 'px'">{{rival.text}}</span>
+			<div class="pg-details counter-scaled" data-style-font-size="text_px + 'px'">
+				<span class="pg-size" data-if="edit_crest">{{crest_feedback}}</span>
+				<span class="pg-preview-label">Vista previa</span>
+				<span id="gi_score" class="gi-figure" data-style-font-size="score.text_px + 'px'">{{score.text}}</span>
+				<span id="gi_member_count" class="gi-figure" data-style-font-size="member_count.text_px + 'px'">{{member_count.text}}</span>
+				<span id="gi_rival" class="gi-figure" data-style-font-size="rival.text_px + 'px'">{{rival.text}}</span>
+			</div>
 			<!-- base.rcss's .scroll-pane: RmlUi owns the scroll position, the wheel and the
 			     scrollbar, replacing the thumb/track tile stack and the C++ line window this
 			     list used to carry. Counter-scaled out of #panel's transform so the announcement
@@ -122,7 +134,8 @@
 			<div class="t-corner t-tr members-corner-tr"></div>
 			<div class="t-corner t-bl members-corner-bl"></div>
 			<div class="t-corner t-br members-corner-br"></div>
-			<span id="gi_hdr_name" class="sharp-text gi-header"
+			<div class="pg-member-head"></div>
+            <span id="gi_hdr_name" class="sharp-text gi-header"
 			      data-style-font-size="header_name.text_px + 'px'">{{header_name.text}}</span>
 			<span id="gi_hdr_position" class="sharp-text gi-header"
 			      data-style-font-size="header_position.text_px + 'px'">{{header_position.text}}</span>
@@ -201,7 +214,8 @@
 
 		<!-- Render_Guild_Info()'s explanation, while the hero is in no alliance. -->
 		<div class="gi-page gi-alliance-note" data-if="!no_guild &amp;&amp; tab == 2 &amp;&amp; !union_shown">
-			<span class="sharp-text gi-note gi-alliance-line" data-for="l : alliance_lines"
+			<div class="pg-banner"></div><div class="pg-instructions"></div><div class="pg-alliance-action" data-if="edit_crest" data-event-click="guild_info_button(7)"></div>
+            <span class="sharp-text gi-note gi-alliance-line" data-for="l : alliance_lines"
 			      data-style-font-size="l.text_px + 'px'">{{l.text}}</span>
 		</div>
 

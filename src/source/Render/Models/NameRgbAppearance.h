@@ -51,7 +51,7 @@ inline const std::string& Markup(const wchar_t* name)
     }
     return value.Html;
 }
-inline void DrawStyled(const wchar_t* text,int x,int y,int width,int height,const Style& style) {
+inline int DrawStyled(const wchar_t* text,int x,int y,int width,int height,const Style& style) {
     const auto saved=g_pRenderText->GetTextColor();
     const size_t length=std::wcslen(text);
     for(size_t i=0;i<length;++i) {
@@ -62,10 +62,12 @@ inline void DrawStyled(const wchar_t* text,int x,int y,int width,int height,cons
         x+=drawn.cx;
     }
     g_pRenderText->SetTextColor(saved);
+    return x;
 }
-inline bool Draw(const wchar_t* text,int x,int y,int width,int height) {
+inline bool Draw(const wchar_t* text,int x,int y,int width,int height, int& textEnd) {
     const auto found=Styles.find(text);
     if(found==Styles.end()||found->second.Mode==0)return false;
-    DrawStyled(text,x,y,width,height,found->second);return true;
+    textEnd = DrawStyled(text,x,y,width,height,found->second);
+    return true;
 }
 }

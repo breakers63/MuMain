@@ -3,6 +3,7 @@
 #include "UI/Dialogs/MessageBoxViewRmlModel.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
+#include <array>
 #include <string>
 #include <vector>
 
@@ -67,6 +68,7 @@ public:
     void Sync(const std::vector<Line>& lines, const std::vector<Button>& buttons);
     // The box's list, or none (nullptr); call with Sync().
     void SyncList(const List* list);
+    void SyncGuildAppointment(const wchar_t* guild, const wchar_t* member, const unsigned char* mark, bool assistant);
 
     // The document is loaded: the box draws nothing natively.
     bool IsShown() const
@@ -84,6 +86,8 @@ private:
     void BindModel(Rml::DataModelConstructor& c, MessageBoxViewRmlModel& model);
     void BindList(Rml::DataModelConstructor& constructor, MessageBoxViewRmlModel& model);
     UI::RmlBridge::ThemedView<MessageBoxViewRmlModel> m_View;
+    std::array<unsigned char, 64> m_GuildMark{};
+    bool m_GuildMarkValid = false;
     int m_PressedButton = -1;
     int m_PressedListRow = -1;
 };

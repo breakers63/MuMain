@@ -9,6 +9,7 @@
 #include "../../../ThirdParty/json.hpp"
 #include <cstring>
 #include "Render/Models/PlatformBadges.h"
+#include "Network/Paris/TowerStatus.h"
 namespace Network::Paris::ItemDye
 {
 std::vector<Entry> Inventory;
@@ -74,6 +75,9 @@ void ScheduleRefresh()
 
 void UpdateRefresh()
 {
+    const bool towerInWorld = SceneFlag == MAIN_SCENE && Hero && Hero->ID[0] && SocketClient && SocketClient->IsConnected();
+    if (Network::Paris::TowerStatus::ShouldRequest(towerInWorld))
+        SocketClient->ToGameServer()->SendPublicChatMessage(reinterpret_cast<const char16_t*>(Hero->ID), u"/evento tower-status");
         if (SceneFlag == CHARACTER_SCENE)
         {
             if (ParisPlatform::InWorld) ParisPlatform::Reset();

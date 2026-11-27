@@ -267,12 +267,12 @@ void RenderBoolean(int x, int y, CHAT* c)
     const int nameBlockTop = RenderPos.y;
     if (c->Union && c->Union[0])
     {
-        g_pRenderText->RenderText(RenderPos.x, RenderPos.y, c->Union, RenderBoxSize.cx, iLineHeight, RT3_SORT_LEFT);
+        g_pRenderText->RenderText(RenderPos.x, RenderPos.y, c->Union, RenderBoxSize.cx, iLineHeight, RT3_SORT_CENTER);
         RenderPos.y += iLineHeight;
     }
     if (c->Guild && c->Guild[0])
     {
-        g_pRenderText->RenderText(RenderPos.x, RenderPos.y, c->Guild, RenderBoxSize.cx, iLineHeight, RT3_SORT_LEFT);
+        g_pRenderText->RenderText(RenderPos.x, RenderPos.y, c->Guild, RenderBoxSize.cx, iLineHeight, RT3_SORT_CENTER);
         RenderPos.y += iLineHeight;
     }
 
@@ -295,23 +295,32 @@ void RenderBoolean(int x, int y, CHAT* c)
         g_pRenderText->SetTextColor(Temp);
     }
 
-    ParisPlatform::Queue(c->ID, RenderPos.x, nameBlockTop, iLineHeight,
-        RenderPos.y - nameBlockTop + iLineHeight, c->Owner == Hero);
+    g_pRenderText->SetFont(bGmMode ? g_hFontBold : g_hFont);
+    const int nameWidth = g_pRenderText->MeasureText(c->ID, lstrlen(c->ID)).cx;
+    const auto plate = UI::Character::NamePlateLayout::Arrange(RenderPos.x, RenderBoxSize.cx, nameWidth,
+        RenderPos.y, iLineHeight, nameBlockTop, c->Owner->Object.Kind == KIND_PLAYER, 1.f);
+    const int centeredNameX = plate.NameX;
+    int textEnd = centeredNameX + nameWidth;
+    const int nameTop = RenderPos.y;
+    if (c->Owner->Object.Kind == KIND_PLAYER && c->Owner->GuildMarkIndex >= 0 && c->Owner->GuildMarkIndex < MAX_MARKS)
+        ParisPlatform::QueueGuild(RenderPos.x, plate.GuildTop, plate.GuildSize,
+            GuildMark[c->Owner->GuildMarkIndex].Mark, GuildMark[c->Owner->GuildMarkIndex].GuildName, 1.f);
 
     if (bGmMode)
     {
         g_pRenderText->SetFont(g_hFontBold);
-        if (!Render::NameRgb::Draw(c->ID, RenderPos.x, RenderPos.y, RenderBoxSize.cx, iLineHeight))
-            g_pRenderText->RenderText(RenderPos.x, RenderPos.y, c->ID, RenderBoxSize.cx, iLineHeight, RT3_SORT_LEFT);
+        if (!Render::NameRgb::Draw(c->ID, centeredNameX, RenderPos.y, nameWidth, iLineHeight, textEnd))
+            g_pRenderText->RenderText(centeredNameX, RenderPos.y, c->ID, nameWidth, iLineHeight, RT3_SORT_LEFT);
         RenderPos.y += iLineHeight;
         g_pRenderText->SetFont(g_hFont);
     }
     else
     {
-        if (!Render::NameRgb::Draw(c->ID, RenderPos.x, RenderPos.y, RenderBoxSize.cx, iLineHeight))
-            g_pRenderText->RenderText(RenderPos.x, RenderPos.y, c->ID, RenderBoxSize.cx, iLineHeight, RT3_SORT_LEFT);
+        if (!Render::NameRgb::Draw(c->ID, centeredNameX, RenderPos.y, nameWidth, iLineHeight, textEnd))
+            g_pRenderText->RenderText(centeredNameX, RenderPos.y, c->ID, nameWidth, iLineHeight, RT3_SORT_LEFT);
         RenderPos.y += iLineHeight;
     }
+    ParisPlatform::Queue(c->ID, textEnd, nameTop, iLineHeight, iLineHeight, c->Owner == Hero);
 
     }
 

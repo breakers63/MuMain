@@ -622,3 +622,8 @@ int mu::ui::window::CCommandWindow::CommandDual(CHARACTER* pSelectedCha)
     }
     return 0;
 }
+
+void mu::ui::window::CCommandWindow::ChooseAllianceTarget()
+{
+    PressCommandButton(COMMAND_GUILDUNION);
+}
