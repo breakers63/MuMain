@@ -9,7 +9,8 @@ public sealed class LauncherSettings
     public string ClassicExecutable { get; set; } = "Classic/Jugar.exe";
     public string ManifestUrl { get; set; } = "https://patch.hispanogaming.com/windows/manifest.json";
     public bool DefenderPromptShown { get; set; }
-    public string ServerHost { get; set; } = "15.235.17.79";
+    public const string ProductionServerHost = "147.135.91.68";
+    public string ServerHost { get; set; } = ProductionServerHost;
     public int ServerPort { get; set; } = 44405;
     public string WebsiteUrl { get; set; } = "https://muparis.com";
     public string DiscordUrl { get; set; } = "https://discord.gg/m6DGRkRNgr";
@@ -34,6 +35,7 @@ public sealed class LauncherSettings
         if (string.IsNullOrWhiteSpace(loaded.DiscordUrl)) loaded.DiscordUrl = "https://discord.gg/m6DGRkRNgr";
         if (loaded.ManifestUrl is "https://patch.hispanogaming.com/windows/manifest-zip.json" or "https://patch.hispanogaming.com/windows/manifest-separated.json")
             loaded.ManifestUrl = "https://patch.hispanogaming.com/windows/manifest.json";
+        if (loaded.ServerHost == "15.235.17.79") loaded.ServerHost = ProductionServerHost;
         return loaded;
     }
 

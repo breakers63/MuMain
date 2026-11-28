@@ -14,7 +14,7 @@ public sealed partial class NetworkAnalyzerView : Grid
     readonly TextBox host=new(){Text="8.8.8.8",Width=180,Padding=new Thickness(12,8,12,8)},amount=new(){Text="4",Width=65,Padding=new Thickness(12,8,12,8)};
     readonly Border shade=new(){Background=new SolidColorBrush(Color.FromArgb(170,0,0,0)),Visibility=Visibility.Collapsed};
     readonly Border drawer=new(){Background=Brush("#111317"),Width=640,HorizontalAlignment=HorizontalAlignment.Right,Visibility=Visibility.Collapsed,Padding=new Thickness(26)};
-    public string ServerHost { get; set; }="15.235.17.79";
+    public string ServerHost { get; set; }= ParisLauncher.Core.LauncherSettings.ProductionServerHost;
     public int ServerPort { get; set; }=44405;
     public NetworkAnalyzerView()
     {

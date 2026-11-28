@@ -101,7 +101,7 @@ namespace CfgDefaults
     inline constexpr wchar_t CfgDefaultEncryptedUsername[] = L"";
     inline constexpr wchar_t CfgDefaultEncryptedPassword[] = L"";
 
-    inline constexpr wchar_t CfgDefaultServerIP[] = L"localhost";
+    inline constexpr wchar_t CfgDefaultServerIP[] = L"147.135.91.68";
     inline constexpr int CfgDefaultServerPort = 44405;
 
     inline constexpr int CfgDefaultZoom = 1735;  // OrbitalCamera DEFAULT_RADIUS — matches Default-cam camera-to-Hero distance
