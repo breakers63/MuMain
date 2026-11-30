@@ -60,3 +60,6 @@
 	pointer-events: none;
 }
 
+
+/* Leave room for the modern theme's top-right system buttons. */
+#performance_anchor { top: 32dp; }

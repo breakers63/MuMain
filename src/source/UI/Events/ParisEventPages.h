@@ -23,11 +23,11 @@ inline std::string_view GuideCategory(const Network::Paris::EventGuide::Event& e
 
 inline const char* GuideCategoryName(std::string_view category)
 {
-    if (category == "classic") return "CLÁSICOS";
+    if (category == "classic") return "CLASICOS";
     if (category == "invasion") return "INVASIONES";
     if (category == "boss") return "JEFES";
     if (category == "bonus") return "BONOS";
-    if (category == "dungeon") return "MAZMORRAS · CUSTOMS";
+    if (category == "dungeon") return "MAZMORRAS - CUSTOMS";
     return "CUSTOMS";
 }
 

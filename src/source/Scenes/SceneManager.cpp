@@ -16,6 +16,7 @@
 #include <cmath>
 #include <iterator>
 #include "SceneManager.h"
+#include "Core/Platform/WinIni.h"
 #include "Core/Utilities/FrameProfiler.h"
 #include "UI/Diagnostics/DiagnosticsOverlay.h"
 #include "Core/Utilities/Log/MuLogger.h"
@@ -110,7 +111,22 @@ static bool g_bShowDebugInfo =
     false;
 #endif
 
-static bool g_bShowFpsCounter = false;
+namespace
+{
+#ifdef _WIN32
+constexpr wchar_t PerformanceSettingsFile[] = L".\\Data\\VisualOptions.ini";
+#else
+constexpr wchar_t PerformanceSettingsFile[] = L"./Data/VisualOptions.ini";
+#endif
+constexpr wchar_t PerformanceSection[] = L"VisualOptions";
+constexpr wchar_t PerformanceKey[] = L"ShowFpsPing";
+
+bool& FpsPingPreference()
+{
+    static bool visible = GetPrivateProfileIntW(PerformanceSection, PerformanceKey, 1, PerformanceSettingsFile) != 0;
+    return visible;
+}
+}
 
 void SetShowDebugInfo(bool enabled)
 {
@@ -119,7 +135,7 @@ void SetShowDebugInfo(bool enabled)
     if (enabled && !g_bShowDebugInfo)
         ResetFrameStats();
     g_bShowDebugInfo = enabled;
-    if (enabled) g_bShowFpsCounter = false;
+    if (enabled) SetShowFpsCounter(false);
 }
 
 bool GetShowDebugInfo()
@@ -129,13 +145,18 @@ bool GetShowDebugInfo()
 
 void SetShowFpsCounter(bool enabled)
 {
-    g_bShowFpsCounter = enabled;
+    auto& visible = FpsPingPreference();
+    if (visible != enabled)
+    {
+        visible = enabled;
+        WritePrivateProfileStringW(PerformanceSection, PerformanceKey, enabled ? L"1" : L"0", PerformanceSettingsFile);
+    }
     if (enabled) g_bShowDebugInfo = false;
 }
 
 bool GetShowFpsCounter()
 {
-    return g_bShowFpsCounter;
+    return FpsPingPreference();
 }
 
 // The overlay has its own flag: a benchmark run counts without drawing it into its own frames.
@@ -711,7 +732,6 @@ static void UpdateDiagnostics()
     UI::Diagnostics::FrameSummary summary;
     summary.details = g_bShowDebugInfo;
     summary.counters = g_bShowGLStatsOverlay;
-    summary.fpsOnly = g_bShowFpsCounter;
     summary.fps = FPS_AVG;
     summary.averageFps = s_avgFps;
     summary.lowFps = s_onePercentLow;

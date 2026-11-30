@@ -83,7 +83,7 @@ namespace ParisPlatform
               "100001100001", "010001100010", "001001100100", "000111111000" }
         };
         static constexpr float colors[4][3] = { {0.64f,0.90f,0.22f}, {0.95f,0.95f,0.95f},
-            {0.08f,0.75f,0.94f}, {0.75f,0.50f,1.f} };
+            {0.08f,0.75f,0.94f}, {0.38f,0.78f,1.f} };
         for (size_t i = 0; i < GuildCount; ++i)
         {
             const auto& badge = GuildFrame[i];
@@ -125,9 +125,13 @@ namespace ParisPlatform
         {
             const auto& badge = Frame[i];
             if (badge.Platform == 4) {
-                SetRenderColor(191, 128, 255, 255);
-                WebMark::Draw(badge.X, badge.Y, badge.Size,
-                    [](float x, float y, float width, float height) { RenderColorQuadARGB(x, y, width, height, 0xffbf80ffu); });
+                unsigned ink = 0;
+                WebMark::Draw(badge.X, badge.Y, badge.Size, 1.f,
+                    [&](float x, float y, float w, float h) { RenderColorQuadARGB(x,y,w,h,ink); },
+                    [&](float r, float g, float b) {
+                        ink = 0xff000000u | (unsigned(r * 255.f + .5f) << 16) |
+                            (unsigned(g * 255.f + .5f) << 8) | unsigned(b * 255.f + .5f);
+                    });
                 continue;
             }
             const auto* color = colors[badge.Platform - 1];

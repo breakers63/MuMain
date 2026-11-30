@@ -122,6 +122,8 @@ namespace mu::ui::window
 
         struct MainFrameRmlModel
         {
+            bool showPerformanceBadge = false;
+            Rml::String badgeFps, badgePing;
             Rml::String fpsColor, pingColor, fpsTooltip, pingTooltip;
             bool pvpNoticeVisible = false, pvpNoticeActive = false;
             Rml::String pvpNoticeText;

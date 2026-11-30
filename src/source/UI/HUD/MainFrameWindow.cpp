@@ -20,6 +20,7 @@
 #include "Guild/GuildMarkPalette.h"
 #include "UI/HUD/MainFrameWindow.h"	// self
 #include "UI/HUD/PerformanceQuality.h"
+#include "Scenes/SceneManager.h"
 #include "UI/HUD/ResourceGauge.h"
 #include "UI/HUD/ExperienceProgress.h"
 #include "UI/Options/OptionWindow.h"
@@ -146,6 +147,9 @@ void mu::ui::window::CMainFrameWindow::BindRmlModel(Rml::DataModelConstructor& c
     c.RegisterArray<std::vector<Rml::String>>();
     c.Bind("tower_emblem", &model.towerEmblem);
     c.Bind("tower_mark_cells", &model.towerMarkCells);
+    c.Bind("show_performance_badge", &model.showPerformanceBadge);
+    c.Bind("badge_fps", &model.badgeFps);
+    c.Bind("badge_ping", &model.badgePing);
     c.Bind("fps_color", &model.fpsColor);
     c.Bind("ping_color", &model.pingColor);
     c.Bind("fps_tooltip", &model.fpsTooltip);
@@ -609,16 +613,24 @@ void mu::ui::window::CMainFrameWindow::SyncTowerOwner()
 void mu::ui::window::CMainFrameWindow::SyncPerformanceModel()
 {
     const auto now = GetTickCount64();
+    auto& model = m_RmlView.GetModel();
+    const bool showBadge = GetShowFpsCounter();
+    if (model.showPerformanceBadge != showBadge)
+    {
+        model.showPerformanceBadge = showBadge;
+        m_RmlView.MarkDirty("show_performance_badge");
+    }
     if (now < m_nextPerformanceSample) return;
     constexpr unsigned SampleMilliseconds = 1000;
     m_nextPerformanceSample = now + SampleMilliseconds;
-    const int ping = SocketClient ? SocketClient->GetTcpPingMilliseconds() : -1;
-    auto& model = m_RmlView.GetModel();
+    const int ping = SocketClient && SocketClient->IsConnected() ? SocketClient->GetTcpPingMilliseconds() : -1;
+    model.badgeFps = std::to_string(static_cast<int>(std::lround(FPS_AVG)));
+    model.badgePing = ping < 0 ? "--" : std::to_string(ping) + " ms";
     model.fpsColor = UI::HUD::Performance::FpsColor(FPS_AVG);
     model.pingColor = UI::HUD::Performance::PingColor(ping);
-    model.fpsTooltip = "FPS " + std::to_string(static_cast<int>(std::lround(FPS_AVG)));
-    model.pingTooltip = ping < 0 ? "Ping --" : "Ping " + std::to_string(ping) + " ms";
-    for (const char* name : {"fps_color", "ping_color", "fps_tooltip", "ping_tooltip"})
+    model.fpsTooltip = "FPS " + model.badgeFps;
+    model.pingTooltip = "Ping " + model.badgePing;
+    for (const char* name : {"badge_fps", "badge_ping", "fps_color", "ping_color", "fps_tooltip", "ping_tooltip"})
         m_RmlView.MarkDirty(name);
 }
 

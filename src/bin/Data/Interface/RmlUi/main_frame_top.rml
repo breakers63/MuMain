@@ -2,10 +2,17 @@
 <head>
 	<title>Main Frame Top</title>
 	<link type="text/rcss" href="base.rcss"/>
+    <link type="text/rcss" href="performance_badge.rcss"/>
 	<link type="text/rcss" href="main_frame_top.rcss"/>
 	<link type="text/rcss" href="paris_shortcuts.rcss"/>
 </head>
 <body data-model="main_frame">
+    <div id="performance_anchor" data-if="show_performance_badge">
+        <div id="performance_badge">
+            <span class="badge-fps">{{badge_fps}}</span>
+            <span class="badge-ping">{{badge_ping}}</span>
+        </div>
+    </div>
 	<!-- The corner buttons as a top-right panel, for a theme that wants them there instead of
 	     main_frame.rml's bottom #buttons row (each theme hides the one it doesn't use). A document
 	     of its own, bound to main_frame.rml's model, so it can stack under the windows docked over

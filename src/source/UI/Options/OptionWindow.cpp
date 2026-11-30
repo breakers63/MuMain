@@ -864,6 +864,8 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
 
     c.Bind("show_fps_counter", &model.showFpsCounter);
 
+    model.showFpsCounterLabel = "FPS / PING";
+
     c.Bind("show_fps_counter_label", &model.showFpsCounterLabel);
 
     c.Bind("show_debug_info", &model.showDebugInfo);
@@ -2975,8 +2977,6 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     syncLabel(model.anisotropyRowLabel, "anisotropy_row_label", I18N::Game::AnisotropicFiltering);
 
     syncLabel(model.anisotropyTooltip, "anisotropy_tooltip", I18N::Game::AnisotropicFilteringTooltip);
-
-    syncLabel(model.showFpsCounterLabel, "show_fps_counter_label", I18N::Game::ShowFPSCounter);
 
     syncLabel(model.showDebugInfoLabel, "show_debug_info_label", I18N::Game::ShowDebugInfo);
 

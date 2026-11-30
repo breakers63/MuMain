@@ -50,7 +50,7 @@ The window has five tabs:
 | Graphics | Quality: Enhanced graphics, anti-aliasing, anisotropic filtering, render level. Effects: the effect toggles. Shadows: the shadow toggles |
 | Audio | Sound and music volume, whisper sound |
 | Gameplay | Auto attack, slide help |
-| Interface | Language, font, UI theme, FPS counter, debug info |
+| Interface | Language, font, UI theme, FPS / PING badge, debug info |
 
 Each setting is a row with its name on the left and its control on the
 right, aligned in two columns. A tab's settings scroll when they don't fit,
@@ -142,3 +142,5 @@ determined attacker - which is why saving the password is opt-in.
 In Options > Interface, enable **Mostrar HP de monstruos** to display the bars above monsters and special bosses' remaining HP percentage. The top bar is reserved for protectors, Red Dragon, Kundun, Medusa, Selupan, Balgass, Erohim, Gaion, Golden Dragon and Golden Tantallos. Normal monsters only have their small overhead bar. The server supplies initial HP and refreshes it after your attacks. This setting is saved for this client.
 
 
+
+The FPS / PING switch in Interface shows the frame rate and game connection latency in the upper-right corner during play. The setting is saved on this device. A dash means the connection has not supplied a latency sample yet.

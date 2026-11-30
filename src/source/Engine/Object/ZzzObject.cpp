@@ -74,6 +74,7 @@ extern vec3_t LightTransform[MAX_MESH][MAX_VERTICES];
 
 int          g_iTotalObj = 0;
 OBJECT_BLOCK ObjectBlock[256];
+static OBJECT* s_lorenciaRing = nullptr;
 OBJECT       Boids[MAX_BOIDS];
 OBJECT       Fishs[MAX_FISHS];
 OBJECT       Mounts[MAX_MOUNTS];
@@ -3313,6 +3314,16 @@ float g_MapEditorPlacementPreviewScale = 1.0f;
 
 void RenderObjects()
 {
+    int visibleRingBlock = -1;
+    if (s_lorenciaRing && s_lorenciaRing->Live && gMapManager.WorldActive == WD_0LORENCIA)
+    {
+        // The 12-tile-wide floor and its raised rim fit inside this world-space sphere.
+        const float ringRadius = 850.0f * fabsf(s_lorenciaRing->Scale);
+        const bool inView = TestFrustrum(s_lorenciaRing->Position, ringRadius);
+        if (inView)
+            visibleRingBlock = s_lorenciaRing->Block;
+    }
+
 #ifdef _EDITOR
     s_bShowItemCullSphere = DevEditor_ShouldShowItemCullSphere();
     s_bShowItemPickBoxes = DevEditor_ShouldShowItemPickBoxes();
@@ -3340,7 +3351,7 @@ void RenderObjects()
         {
             OBJECT_BLOCK* ob = &ObjectBlock[i * 16 + j];
 
-            ob->Visible = TestFrustrum2D((float)(i * 16 + 8), (float)(j * 16 + 8), -180.f);
+            ob->Visible = (visibleRingBlock == i * 16 + j) || TestFrustrum2D((float)(i * 16 + 8), (float)(j * 16 + 8), -180.f);
             if (g_Direction.m_CKanturu.IsMayaScene()
                 || gMapManager.WorldActive == WD_51HOME_6TH_CHAR
                 || gMapManager.WorldActive == WD_73NEW_LOGIN_SCENE
@@ -3453,7 +3464,7 @@ void RenderObjects()
                     {
                         if (o->Live)
                         {
-                            o->Visible = TestFrustrum2D(o->Position[0] * 0.01f, o->Position[1] * 0.01f, o->CollisionRange + range);
+                            o->Visible = (visibleRingBlock >= 0 && o == s_lorenciaRing) || TestFrustrum2D(o->Position[0] * 0.01f, o->Position[1] * 0.01f, o->CollisionRange + range);
                             if ((gMapManager.WorldActive == WD_51HOME_6TH_CHAR
                                 ) &&
                                 ((o->Type >= 5 && o->Type <= 14) || (o->Type >= 87 && o->Type <= 88) || (o->Type == 4 || o->Type == 129)));
@@ -4582,6 +4593,8 @@ OBJECT* CreateObject(int Type, vec3_t Position, vec3_t Angle, float Scale)
     o->AnimationFrame = 0.f;
     o->PriorAnimationFrame = 0.f;
     o->Block = Block;
+    if (gMapManager.WorldActive == WD_0LORENCIA && Type == MODEL_CARRIAGE03)
+        s_lorenciaRing = o;
     o->BlendMesh = -1;
     o->BlendMeshLight = 1.f;
     o->BlendMeshTexCoordU = 0.f;
@@ -4893,6 +4906,8 @@ void DeleteObject(OBJECT* o, OBJECT_BLOCK* ob)
 {
     if (o != NULL)
     {
+        if (s_lorenciaRing == o)
+            s_lorenciaRing = nullptr;
         OBJECT* Next = o->Next;
         OBJECT* Prior = o->Prior;
         if (Next != NULL)

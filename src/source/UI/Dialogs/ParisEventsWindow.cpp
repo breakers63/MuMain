@@ -28,7 +28,7 @@ std::string Phase(const std::string& phase)
     if (phase == "prepare") return "Preparando";
     if (phase == "disabled") return "Inactivo";
     if (phase == "available") return "Disponible";
-    return phase == "idle" ? "Próximo" : "Sin información";
+    return phase == "idle" ? "Proximo" : "Sin informacion";
 }
 std::string Countdown(int seconds, DWORD at, bool fresh)
 {
@@ -204,7 +204,7 @@ void CParisEventsWindow::SyncModel()
     { std::lock_guard lock(m_mutex); if (m_received) { m_snapshot = std::move(m_received); m_received.reset(); m_pending = false; if (m_snapshot->detail && m_selected == "-") m_selected = m_snapshot->detail->key; } }
     auto& model = m_RmlView.GetModel();
     const bool fresh = m_snapshot && timeGetTime() - m_snapshot->at < StaleMilliseconds;
-    model.status = fresh ? "Datos en vivo · Requisitos de tu personaje" : "Esperando información del servidor";
+    model.status = fresh ? "Datos en vivo - Requisitos de tu personaje" : "Esperando informacion del servidor";
     const auto pages = m_snapshot ? UI::Events::BuildGuidePages(m_snapshot->events) : std::vector<UI::Events::GuidePage>{};
     model.pages = std::max(1, static_cast<int>(pages.size()));
     m_page = std::clamp(m_page, 0, model.pages - 1); model.page = m_page + 1;
@@ -215,7 +215,7 @@ void CParisEventsWindow::SyncModel()
         const auto& e = *event;
         const bool active = e.phase == "running" || e.phase == "open" || e.phase == "available" || e.phase == "registration";
         const int portrait = m_portraitCache.contains(e.key) ? m_portraitCache.at(e.key) : UI::Events::GuidePortrait(e.key);
-        model.events.push_back({e.key, UI::Events::GuideEventName(e), !fresh ? "Sin conexión" : e.seconds < 0 ? Phase(e.phase) : Countdown(e.seconds, m_snapshot->at, fresh), active ? 1 : -1, e.key == m_selected, portrait});
+        model.events.push_back({e.key, UI::Events::GuideEventName(e), !fresh ? "Sin conexion" : e.seconds < 0 ? Phase(e.phase) : Countdown(e.seconds, m_snapshot->at, fresh), active ? 1 : -1, e.key == m_selected, portrait});
     }
     SyncDetail(model, fresh);
     for (const auto* field : {"status","category","entries","requirement_split","pages","page","events","empty","has_detail","title","phase","countdown","players","boss","requirements","monsters","rewards","can_join","monster_page","monster_pages"}) m_RmlView.MarkDirty(field);
