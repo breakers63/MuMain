@@ -1027,9 +1027,9 @@ void SendCharacterMove(unsigned short Key, float Angle, unsigned char PathNum, u
     if (PathNum < 1)
         return;
 
-    if (PathNum >= MAX_PATH_FIND)
+    if (PathNum > MAX_PATH_FIND)
     {
-        PathNum = MAX_PATH_FIND - 1;
+        PathNum = MAX_PATH_FIND;
     }
 
     BYTE PathNew[8]{};

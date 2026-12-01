@@ -23,6 +23,7 @@
 #include "Network/Server/WSclient.h"
 #include "GameLogic/Items/ItemCategories.h"
 
+#include "GameLogic/Items/ShopRestrictions.h"
 #include "MuHelper.h"
 
 constexpr int MAX_ACTIONABLE_DISTANCE = 10;
@@ -172,22 +173,27 @@ namespace MUHelper
 
     void CMuHelper::Work()
     {
-        // The player's click-to-walk retains priority in stationary mode.
-        if (m_config.iHuntingRange == 0 && Hero->Movement) return;
-
         try
         {
+            // A new route starts from the next logical tile, so wait until the current step
+            // or server position correction has finished before choosing another action.
+            if (Hero->Movement || Hero->JumpTime > 0)
+            {
+                ConsumePotion();
+                return;
+            }
+
             if (!ActivatePet())
             {
                 return;
             }
 
-            if (!Buff())
+            if (!Buff() || Hero->Movement)
             {
                 return;
             }
 
-            if (!RecoverHealth())
+            if (!RecoverHealth() || Hero->Movement)
             {
                 return;
             }
@@ -707,36 +713,29 @@ namespace MUHelper
 
     int CMuHelper::RepairEquipments()
     {
-        if (m_config.bRepairItem)
+        if (!m_config.bRepairItem)
         {
-            for (int i = 0; i < MAX_EQUIPMENT; i++)
+            return 1;
+        }
+
+        for (int slot = 0; slot < MAX_EQUIPMENT; ++slot)
+        {
+            ITEM* item = &CharacterMachine->Equipment[slot];
+            if (slot == EQUIPMENT_HELPER || item->Type == -1 || GameLogic::Items::IsRepairBan(item))
             {
-                ITEM* pItem = &CharacterMachine->Equipment[i];
-                if (!pItem || pItem->Type == -1)
-                {
-                    continue;
-                }
+                continue;
+            }
 
-                ITEM_ATTRIBUTE* pAttr = &ItemAttribute[pItem->Type];
-                if (!pAttr)
-                {
-                    continue;
-                }
+            const int maximum = CalcMaxDurability(item, &ItemAttribute[item->Type], item->Level);
+            if (maximum <= 0 || item->Durability * 100 > maximum * DEFAULT_DURABILITY_THRESHOLD)
+            {
+                continue;
+            }
 
-                int iLevel = pItem->Level;
-                int iDurability = pItem->Durability;
-                int iMaxDurability = CalcMaxDurability(pItem, pAttr, iLevel);
-
-                int64_t iHealth = (iDurability * 100 + iMaxDurability - 1) / iMaxDurability;
-
-                if (iHealth <= DEFAULT_DURABILITY_THRESHOLD)
-                {
-                    int64_t iGoldCost = CalcSelfRepairCost(ItemValue(pItem, 2), iDurability, iMaxDurability, pItem->Type);
-                    if (iGoldCost <= CharacterMachine->Gold)
-                    {
-                        SocketClient->ToGameServer()->SendRepairItemRequest(i, 1);
-                    }
-                }
+            const auto cost = CalcSelfRepairCost(ItemValue(item, 2), item->Durability, maximum, item->Type);
+            if (cost <= CharacterMachine->Gold)
+            {
+                SocketClient->ToGameServer()->SendRepairItemRequest(slot, 1);
             }
         }
 
