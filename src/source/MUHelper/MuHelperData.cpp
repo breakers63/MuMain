@@ -7,6 +7,7 @@ namespace MUHelper
 	void ConfigDataSerDe::Serialize(const ConfigData& gameData, PRECEIVE_MUHELPER_DATA& netData)
 	{
 		memset(&netData, 0, sizeof(netData));
+		std::copy(gameData.aUnusedBytes.begin(), gameData.aUnusedBytes.end(), netData._UnusedPadding);
 
 		netData.HuntingRange = static_cast<BYTE>(gameData.iHuntingRange & 0x0F);
 		netData.DistanceMin = static_cast<BYTE>(gameData.iMaxSecondsAway & 0x0F);
@@ -148,6 +149,7 @@ namespace MUHelper
 
 	void ConfigDataSerDe::Deserialize(const PRECEIVE_MUHELPER_DATA& netData, ConfigData& gameData)
 	{
+		std::copy(std::begin(netData._UnusedPadding), std::end(netData._UnusedPadding), gameData.aUnusedBytes.begin());
 		gameData.iHuntingRange = static_cast<int>(netData.HuntingRange);
 
 		gameData.iMaxSecondsAway = static_cast<int>(netData.DistanceMin);

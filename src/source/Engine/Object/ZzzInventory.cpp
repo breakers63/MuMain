@@ -2,6 +2,8 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "GameLogic/Items/PendingItemUses.h"
+#include "UI/Inventory/InventoryCtrl.h"
 #include "GameLogic/Items/ParisCustomJewels.h"
 #include "Core/Input/KeyState.h"
 #include "GameLogic/Items/ParisColorPotions.h"
@@ -419,6 +421,10 @@ void SendRequestUse(int Index, int Target, bool addPoints)
     }
 
     EnableUse = 10;
+    const auto id = GameLogic::Items::HeroPendingItemUses().Add(Index, Target ? std::optional<int>(Target) : std::nullopt);
+    auto* held = mu::ui::window::CInventoryCtrl::GetPickedItem();
+    if (Target && held && held->GetSourceStorageType() == STORAGE_TYPE::INVENTORY && held->GetSourceLinealPos() == Index)
+        held->pendingUseId = id;
     SocketClient->ToGameServer()->SendConsumeItemRequest(Index, Target, addPoints ? FruitUsage::AddPoints : FruitUsage::RemovePoints);
     g_ConsoleDebug->Write(MCD_SEND, L"0x26 [SendRequestUse(%d)]", Index);
 }

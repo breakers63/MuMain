@@ -102,6 +102,7 @@ namespace mu::ui::window
         // The item's size in `grid`'s cells.
         SIZE SizeIn(const CInventoryCtrl* grid) const;
 
+        std::uint64_t pendingUseId = 0;
         int GetSourceLinealPos();
         bool GetTargetPos(CInventoryCtrl* pDest, int& iTargetColumnX, int& iTargetRowY);
         int GetTargetLinealPos(CInventoryCtrl* pDest);

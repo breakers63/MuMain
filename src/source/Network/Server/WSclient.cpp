@@ -1,6 +1,8 @@
 #include "Network/Paris/RegistrationSession.h"
 #include "UI/NPCs/ServiceDialogState.h"
 #include "stdafx.h"
+#include "GameLogic/Items/PendingItemUses.h"
+#include "UI/Inventory/InventoryCtrl.h"
 #include "Character/SelectionPages.h"
 #include "UI/Events/DungeonWindow.h"
 #include "Network/Paris/ItemTraceProtocol.h"
@@ -928,6 +930,7 @@ extern void StopMusic();
 
 void InitGame()
 {
+    GameLogic::Items::HeroPendingItemUses().Clear();
     EnableUse = 0;
     SendGetItem = -1;
     SummonLife = 0;
@@ -1661,6 +1664,14 @@ void ReceiveMuHelperStatusUpdate(std::span<const BYTE> ReceiveBuffer)
 void ReceiveDeleteInventory(const BYTE* ReceiveBuffer)
 {
     auto Data = (LPPHEADER_DEFAULT_SUBCODE)ReceiveBuffer;
+    if (Data->SubCode != 0xff)
+    {
+        if (Data->Value)
+            GameLogic::Items::HeroPendingItemUses().Answered(Data->SubCode);
+        auto* held = mu::ui::window::CInventoryCtrl::GetPickedItem();
+        if (held && held->GetSourceStorageType() == STORAGE_TYPE::INVENTORY && held->GetSourceLinealPos() == Data->SubCode)
+            mu::ui::window::CInventoryCtrl::DeletePickedItem();
+    }
     if (Data->SubCode != 0xff)
         UI::Inventory::RemoveItem(Data->SubCode);
 
@@ -6406,12 +6417,16 @@ void ReceiveModifyItemExtended(std::span<const BYTE> ReceiveBuffer)
     int length = CalcItemLength(itemData);
     itemData = itemData.subspan(0, length);
 
-    if (UI::Inventory::HasPickedItem())
-    {
-        UI::Inventory::DiscardPickedItem();
-    }
-
     int itemindex = Data->Index;
+    const auto useId = GameLogic::Items::HeroPendingItemUses().Answered(itemindex);
+    auto* held = mu::ui::window::CInventoryCtrl::GetPickedItem();
+    if (held && held->GetSourceStorageType() == STORAGE_TYPE::INVENTORY)
+    {
+        if (held->GetSourceLinealPos() == itemindex)
+            mu::ui::window::CInventoryCtrl::DeletePickedItem();
+        else if (useId && held->pendingUseId == useId)
+            mu::ui::window::CInventoryCtrl::BackupPickedItem();
+    }
     if (IsPlayerInventorySlot(itemindex) && UI::Inventory::FindPlayerItem(itemindex))
         UI::Inventory::RemoveItem(itemindex);
 
@@ -7089,8 +7104,14 @@ void ReceiveStatsExtended(const BYTE* ReceiveBuffer, int size)
 
         break;
     case 0xfd:
+    {
         EnableUse = 0;
+        const auto refused = GameLogic::Items::HeroPendingItemUses().Refused();
+        auto* held = mu::ui::window::CInventoryCtrl::GetPickedItem();
+        if (refused && held && held->pendingUseId == refused)
+            mu::ui::window::CInventoryCtrl::BackupPickedItem();
         break;
+    }
     default:
         // todo: is that ever used?
         if (ITEM* pItem = UI::Inventory::FindMainInventoryItem(Data->Index))
@@ -7186,6 +7207,7 @@ void ReceiveDurability(const BYTE* ReceiveBuffer)
 
     if (Data->KeyL)
     {
+        GameLogic::Items::HeroPendingItemUses().Answered(Data->Value);
         EnableUse = 0;
     }
 
