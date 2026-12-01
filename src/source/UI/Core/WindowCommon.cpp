@@ -1,5 +1,6 @@
 
 #include "stdafx.h"
+#include "Core/Input/CashShopKey.h"
 #include "World/MapInfra/MapManager.h"
 #include "Core/Input/KeyState.h"
 #include "Core/Input/SyntheticInput.h"
@@ -183,6 +184,7 @@ mu::ui::window::CNewKeyInput* mu::ui::window::CNewKeyInput::GetInstance()
 
 void mu::ui::window::CNewKeyInput::ScanAsyncKeyState()
 {
+    const bool cashShopPress = Core::Input::CashShopKey::TakePress();
 #ifdef ASG_FIX_ACTIVATE_APP_INPUT
     if (!g_bWndActive)
         return;
@@ -206,9 +208,14 @@ void mu::ui::window::CNewKeyInput::ScanAsyncKeyState()
 
     for (int key = 0; key < 256; key++)
     {
+        if (key == 'X' && cashShopPress)
+        {
+            m_pInputInfo[key].byKeyState = KEY_PRESS;
+            continue;
+        }
         if (Core::Input::IsKeyDown(key))
         {
-            if (m_pInputInfo[key].byKeyState == KEY_NONE || m_pInputInfo[key].byKeyState == KEY_RELEASE)
+            if (key != 'X' && (m_pInputInfo[key].byKeyState == KEY_NONE || m_pInputInfo[key].byKeyState == KEY_RELEASE))
             {
                 // press event (key was up before but down now)
                 m_pInputInfo[key].byKeyState = KEY_PRESS;

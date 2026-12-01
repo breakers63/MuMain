@@ -441,3 +441,20 @@
 #panel.sale #gcd_btn_primary {decorator:image(paris-sell-yes);border-width:0;background-color:transparent;}
 #panel.sale #gcd_btn_cancel {decorator:image(paris-sell-no);border-width:0;background-color:transparent;}
 #panel.sale #gcd_btn_primary:hover,#panel.sale #gcd_btn_cancel:hover {background-color:transparent;color:#ffffff;}
+
+/* Cash Shop information notices share their frame with the Paris shop. */
+@spritesheet paris-shop-notice-art {
+    src: "ParisCashShop.jpg";
+    paris-notice-frame: 0px 812px 432px 208px;
+    paris-notice-button: 265px 674px 87px 34px;
+    paris-notice-hover: 133px 674px 127px 38px;
+}
+#panel.shopnotice { width: 210dp; min-height: 108dp; margin-left: -105dp; top: 157dp; decorator: image(paris-notice-frame); }
+#panel.shopnotice .gcd-sprite-back, #panel.shopnotice .gcd-sprite-top,
+#panel.shopnotice .gcd-sprite-middle, #panel.shopnotice .gcd-sprite-bottom,
+#panel.shopnotice .gcd-header-rail { display: none; }
+#panel.shopnotice .gcd-header-title { top: 10dp; color: #ffd582; font-weight: bold; font-family: "token(font-login-display)"; }
+#panel.shopnotice .gcd-body { padding: 38dp 12dp 36dp 12dp; }
+#panel.shopnotice .gcd-line { text-align: center; }
+#panel.shopnotice #gcd_btn_primary { left: 50%; margin-left: -30dp; bottom: 8dp; width: 60dp; height: 19dp; line-height: 19dp; padding: 0; color: #fff0cb; decorator: image(paris-notice-button); font-weight: bold; }
+#panel.shopnotice #gcd_btn_primary:hover, #panel.shopnotice #gcd_btn_primary:active { decorator: image(paris-notice-hover); color: #fff4da; }

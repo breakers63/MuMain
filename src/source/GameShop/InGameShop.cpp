@@ -1,11 +1,13 @@
 
 #include "stdafx.h"
 #include "I18N/All.h"
+#include "ParisShopNotice.h"
 
 #ifdef PBG_ADD_INGAMESHOP_UI_ITEMSHOP
 #include "App/Platform/Windows/iexplorer.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/RmlBridge/RmlElementBox.h"
+#include "UI/Inventory/ItemGridGeometry.h"
 #include "UI/RmlBridge/RmlPointer.h"
 #include "InGameShop.h"
 #include "MsgBoxIGSBuyPackageItem.h"
@@ -39,14 +41,6 @@ namespace
 Rml::String Narrow(const wchar_t* text)
 {
     return StringUtils::WideToNarrow(text ? text : L"");
-}
-
-std::vector<Rml::String> Names(const type_listName& names)
-{
-    std::vector<Rml::String> result;
-    for (const std::wstring& name : names)
-        result.push_back(Narrow(name.c_str()));
-    return result;
 }
 
 // The banner as an <img> source: RmlUi reads a leading '/' as the working directory, which the
@@ -110,7 +104,6 @@ bool CInGameShop::Create(CManager* pNewUIMng)
 
     m_pNewUIMng = pNewUIMng;
     m_pNewUIMng->AddUIObj(mu::ui::window::INTERFACE_INGAMESHOP, this);
-    m_ItemTarget.SetFieldOfView(2.f);
     m_RmlView.Ensure();
     Show(false);
 
@@ -162,8 +155,6 @@ void CInGameShop::BindRmlModel(Rml::DataModelConstructor& c, InGameShopRmlModel&
     c.Bind("duration_label", &model.durationLabel);
     c.Bind("banner_src", &model.bannerSrc);
     c.Bind("banner_linked", &model.bannerLinked);
-    c.Bind("script_version", &model.scriptVersion);
-    c.Bind("banner_version", &model.bannerVersion);
 
     const auto queue = [this](std::function<void()> action) { m_PendingActions.push_back(std::move(action)); };
     const auto indexed = [queue](void (CInGameShop::*method)(int), CInGameShop* self)
@@ -197,12 +188,12 @@ void CInGameShop::BindRmlModel(Rml::DataModelConstructor& c, InGameShopRmlModel&
     c.BindEventCallback("igs_gift",
                         [queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         {
-                            queue([] { CreateOkMessageBoxWithTitle(I18N::Game::RestrictedFunction, I18N::Game::ThisFunctionIsNotSupportedIn); });
+                            queue([] { ShowParisShopNotice(I18N::Game::RestrictedFunction, I18N::Game::ThisFunctionIsNotSupportedIn); });
                         });
     c.BindEventCallback("igs_charge",
                         [queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         {
-                            queue([] { CreateOkMessageBoxWithTitle(I18N::Game::RestrictedFunction, I18N::Game::ThisFunctionIsNotSupportedIn); });
+                            queue([] { ShowParisShopNotice(I18N::Game::RestrictedFunction, I18N::Game::ThisFunctionIsNotSupportedIn); });
                         });
     c.BindEventCallback("igs_refresh",
                         [this, queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
@@ -257,9 +248,8 @@ void CInGameShop::SyncRmlModel()
         ConvertGold(amount, value, decimals);
         wallet.push_back({Narrow(label), Narrow(value)});
     };
-    addBalance(I18N::Game::MyWCoinS, g_InGameShopSystem->GetCashCreditCard(), 0);
-    addBalance(I18N::Game::MyWCoinPS, g_InGameShopSystem->GetCashPrepaid(), 0);
-    addBalance(I18N::Game::GoblinPointsS, g_InGameShopSystem->GetTotalMileage(), 1);
+    addBalance(L"Paris Coins", g_InGameShopSystem->GetCashCreditCard(), 0);
+    addBalance(L"Resets", g_InGameShopSystem->GetCashPrepaid(), 0);
     SyncField(binder, &InGameShopRmlModel::wallet, "wallet", std::move(wallet));
 
     const auto radio = [](const std::vector<Rml::String>& names, int selected)
@@ -269,14 +259,16 @@ void CInGameShop::SyncRmlModel()
             entries.push_back({names[i], static_cast<int>(i) == selected, i + 1 == names.size()});
         return entries;
     };
-    std::vector<Rml::String> zoneNames;
+    std::vector<Rml::String> storefront;
     if (g_InGameShopSystem->GetSizeZones() > 0)
-        zoneNames = Names(g_InGameShopSystem->GetZoneName());
-    SyncField(binder, &InGameShopRmlModel::zones, "zones", radio(zoneNames, m_SelectedZone));
-    std::vector<Rml::String> categoryNames;
-    if (g_InGameShopSystem->GetSizeCategoriesAsSelectedZone() > 0)
-        categoryNames = Names(g_InGameShopSystem->GetCategoryName());
-    SyncField(binder, &InGameShopRmlModel::categories, "categories", radio(categoryNames, m_SelectedCategory));
+        storefront.emplace_back("Shop");
+    SyncField(binder, &InGameShopRmlModel::zones, "zones", radio(storefront, 0));
+    std::vector<RadioEntry> categories;
+    for (const auto& link : g_InGameShopSystem->GetCategoryMenu())
+        categories.push_back({Narrow(link.name.c_str()), link.zone == m_SelectedZone && link.category == m_SelectedCategory, false});
+    if (!categories.empty())
+        categories.back().last = true;
+    SyncField(binder, &InGameShopRmlModel::categories, "categories", std::move(categories));
 
     std::vector<PackageEntry> packages(INGAMESHOP_DISPLAY_ITEMLIST_SIZE);
     for (int i = 0; i < g_InGameShopSystem->GetSizePackageAsDisplayPackage() && i < INGAMESHOP_DISPLAY_ITEMLIST_SIZE; ++i)
@@ -293,7 +285,7 @@ void CInGameShop::SyncRmlModel()
     SyncField(binder, &InGameShopRmlModel::totalPages, "total_pages", std::to_string(g_InGameShopSystem->GetTotalPages()));
 
     SyncField(binder, &InGameShopRmlModel::storageTabs, "storage_tabs",
-              radio({Narrow(I18N::Game::Storage), Narrow(I18N::Game::GiftInventory)}, m_StorageBox));
+              radio({Narrow(I18N::Game::Deposit), Narrow(I18N::Game::Gift)}, m_StorageBox));
     SyncStorageRows();
     SyncField(binder, &InGameShopRmlModel::storagePage, "storage_page", std::to_string(m_iStorageCurrentPage));
     SyncField(binder, &InGameShopRmlModel::storageTotalPages, "storage_total_pages", std::to_string(m_iStorageTotalPage));
@@ -304,20 +296,12 @@ void CInGameShop::SyncRmlModel()
     SyncField(binder, &InGameShopRmlModel::refreshHint, "refresh_hint", Narrow(I18N::Game::UpdateInformation));
     SyncField(binder, &InGameShopRmlModel::closeHint, "close_hint", Narrow(I18N::Game::Close388));
     SyncField(binder, &InGameShopRmlModel::useLabel, "use_label", Narrow(I18N::Game::Use));
-    SyncField(binder, &InGameShopRmlModel::itemNameLabel, "item_name_label", Narrow(I18N::Game::ItemName));
+    SyncField(binder, &InGameShopRmlModel::itemNameLabel, "item_name_label", Narrow(I18N::Game::Item));
     SyncField(binder, &InGameShopRmlModel::durationLabel, "duration_label", Narrow(I18N::Game::Duration));
     SyncField(binder, &InGameShopRmlModel::bannerSrc, "banner_src", Rml::String(m_BannerSource));
     SyncField(binder, &InGameShopRmlModel::bannerLinked, "banner_linked", m_bBannerLink);
 
-#ifdef FOR_WORK
-    wchar_t text[MAX_TEXT_LENGTH] = {};
-    CListVersionInfo version = g_InGameShopSystem->GetCurrentScriptVer();
-    mu_swprintf(text, L"Script Ver. %d.%d.%d", version.Zone, version.year, version.yearId);
-    SyncField(binder, &InGameShopRmlModel::scriptVersion, "script_version", Narrow(text));
-    version = g_InGameShopSystem->GetCurrentBannerVer();
-    mu_swprintf(text, L"Banner Ver. %d.%d.%d", version.Zone, version.year, version.yearId);
-    SyncField(binder, &InGameShopRmlModel::bannerVersion, "banner_version", Narrow(text));
-#endif // FOR_WORK
+
 }
 
 void CInGameShop::SyncStorageRows()
@@ -367,8 +351,14 @@ void CInGameShop::RenderItems()
     {
         Rml::Vector2f offset;
         Rml::Vector2f size;
-        if (UI::RmlBridge::DrawnBox(*boxes[i], Rml::BoxArea::Border, offset, size))
-            RenderItem3D(offset.x, offset.y, size.x, size.y, g_InGameShopSystem->GetPackageItemCode(i), 0, 0, 0, true);
+        const int type = g_InGameShopSystem->GetPackageItemCode(i);
+        if (type < 0 || type >= MAX_ITEM || !UI::RmlBridge::DrawnBox(*boxes[i], Rml::BoxArea::Border, offset, size))
+            continue;
+        const float pitch = UI::Items::GridGeometry::DefaultPitch * UI::RmlBridge::DrawnScale(*boxes[i]);
+        const float width = ItemAttribute[type].Width * pitch;
+        const float height = ItemAttribute[type].Height * pitch;
+        RenderItem3D(offset.x + (size.x - width) * .5f, offset.y + (size.y - height) * .5f,
+            width, height, type, 0, 0, 0, false);
     }
 }
 
@@ -379,8 +369,8 @@ bool CInGameShop::SendsRequests() const
 
 void CInGameShop::SelectZone(int index)
 {
-    if (!g_InGameShopSystem->IsRequestEventPackge() || index < 0 || index >= g_InGameShopSystem->GetSizeZones() ||
-        index == m_SelectedZone)
+    if (!g_InGameShopSystem->IsRequestEventPackge() || index != 0 || g_InGameShopSystem->GetSizeZones() == 0 ||
+        (m_SelectedZone == 0 && m_SelectedCategory == 0))
         return;
     m_SelectedZone = index;
     g_InGameShopSystem->SelectZone(index);
@@ -390,11 +380,17 @@ void CInGameShop::SelectZone(int index)
 
 void CInGameShop::SelectCategory(int index)
 {
-    if (!g_InGameShopSystem->IsRequestEventPackge() || index < 0 ||
-        index >= g_InGameShopSystem->GetSizeCategoriesAsSelectedZone() || index == m_SelectedCategory)
+    const auto& menu = g_InGameShopSystem->GetCategoryMenu();
+    if (!g_InGameShopSystem->IsRequestEventPackge() || index < 0 || static_cast<size_t>(index) >= menu.size())
         return;
-    m_SelectedCategory = index;
-    g_InGameShopSystem->SelectCategory(index);
+    const auto& link = menu[index];
+    if (m_SelectedZone == link.zone && m_SelectedCategory == link.category)
+        return;
+    if (m_SelectedZone != link.zone && !g_InGameShopSystem->SelectZone(link.zone))
+        return;
+    m_SelectedZone = link.zone;
+    m_SelectedCategory = link.category;
+    g_InGameShopSystem->SelectCategory(link.category);
 }
 
 void CInGameShop::SelectStorageBox(int index)
@@ -431,7 +427,7 @@ void CInGameShop::UseStorageItem()
 {
     if (m_StorageItems.Empty())
     {
-        CreateOkMessageBoxWithTitle(I18N::Game::Error, I18N::Game::ThereIsNoUsableItem);
+        ShowParisShopNotice(I18N::Game::Error, I18N::Game::ThereIsNoUsableItem);
         return;
     }
 
@@ -518,14 +514,14 @@ bool CInGameShop::IsInGameShopOpen()
 
     if (!(Hero->SafeZone) && !(WD_0LORENCIA == gMapManager.WorldActive && WD_3NORIA == gMapManager.WorldActive && WD_2DEVIAS == gMapManager.WorldActive && WD_51HOME_6TH_CHAR == gMapManager.WorldActive))
     {
-        CreateOkMessageBoxWithTitle(I18N::Game::Error, I18N::Game::YouCanOnlyOpenMUItemShopInATownOrSafeZone);
+        ShowParisShopNotice(I18N::Game::Error, I18N::Game::YouCanOnlyOpenMUItemShopInATownOrSafeZone);
         g_ConsoleDebug->Write(MCD_NORMAL, L"InGameShopStatue.Txt Return - false <%ls>", I18N::Game::YouCanOnlyOpenMUItemShopInATownOrSafeZone);
         return false;
     }
 
     if (g_InGameShopSystem->IsShopOpen() == false)
     {
-        CreateOkMessageBoxWithTitle(I18N::Game::Error, I18N::Game::CannotOpenMUItemShopPleaseReconnectToTheGame);
+        ShowParisShopNotice(I18N::Game::Error, I18N::Game::CannotOpenMUItemShopPleaseReconnectToTheGame);
         g_ConsoleDebug->Write(MCD_NORMAL, L"InGameShopStatue.Txt Return - false <%ls>", I18N::Game::CannotOpenMUItemShopPleaseReconnectToTheGame);
         return false;
     }

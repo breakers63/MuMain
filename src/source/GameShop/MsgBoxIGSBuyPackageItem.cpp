@@ -53,7 +53,7 @@ bool CMsgBoxIGSBuyPackageItem::Create(float fPriority)
 
 void CMsgBoxIGSBuyPackageItem::Initialize(CShopPackage* pPackage)
 {
-    int iProductSeq;
+    int iProductSeq = 0;
     int iValue = 0;
     wchar_t szText[MAX_TEXT_LENGTH] = { '\0', };
 
@@ -69,9 +69,8 @@ void CMsgBoxIGSBuyPackageItem::Initialize(CShopPackage* pPackage)
 
     // Period
     pPackage->SetProductSeqFirst();
-    pPackage->GetProductSeqNext(iProductSeq);
-
-    g_InGameShopSystem->GetProductInfoFromProductSeq(iProductSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_USE_LIMIT_PERIOD, iValue, szText);
+    if (pPackage->GetProductSeqNext(iProductSeq))
+        g_InGameShopSystem->GetProductInfoFromProductSeq(iProductSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_USE_LIMIT_PERIOD, iValue, szText);
 
     if (iValue > 0)
     {
@@ -83,6 +82,11 @@ void CMsgBoxIGSBuyPackageItem::Initialize(CShopPackage* pPackage)
     }
 
     m_wItemCode = _wtoi(pPackage->InGamePackageID);
+    if (iValue > 0)
+    {
+        mu_swprintf(szText, I18N::Game::DurationS, m_szPeriod);
+        m_DescriptionLines.emplace_back(szText);
+    }
 
     ZeroMemory(m_szDescription, sizeof(wchar_t) * UIMAX_TEXT_LINE * MAX_TEXT_LENGTH);
 

@@ -1,6 +1,7 @@
 ﻿///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 #include "stdafx.h"
+#include "Core/Input/CashShopKey.h"
 #ifdef _WIN32
 #include <shellapi.h>
 #include "resource.h"
@@ -1676,6 +1677,9 @@ bool RouteActionInput(SDL_Event& event, bool synthetic, bool& propagates)
         }
 #endif
         propagates = Core::Input::RouteToUi(event, g_sdlWindow);
+        if (propagates && !event.key.repeat && event.key.scancode == SDL_SCANCODE_X
+            && event.key.windowID == SDL_GetWindowID(g_sdlWindow))
+            Core::Input::CashShopKey::pending = true;
 #if !defined(_WIN32)
         // Physical Windows messages already handle these keys; SDL-only paths
         // (and Windows synthetic events below) must handle them here instead.
@@ -1792,6 +1796,7 @@ MSG MainLoop()
                 break;
 #endif
             case SDL_EVENT_WINDOW_FOCUS_LOST:
+                Core::Input::CashShopKey::pending = false;
                 HandleFocusChange(false);
                 break;
             case SDL_EVENT_TEXT_INPUT:

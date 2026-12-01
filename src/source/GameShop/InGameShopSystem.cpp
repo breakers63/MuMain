@@ -3,6 +3,7 @@
 
 #include "stdafx.h"
 #include "I18N/All.h"
+#include "ParisShopNotice.h"
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
 #include "InGameShopSystem.h"
 #include "Engine/Object/ZzzInventory.h"
@@ -137,7 +138,7 @@ bool CInGameShopSystem::ScriptDownload()
 
         wchar_t szText[MAX_TEXT_LENGTH] = { '\0', };
         mu_swprintf(szText, I18N::Game::MUItemShopInformationDownloadFailed, m_ScriptVerInfo.Zone, m_ScriptVerInfo.year, m_ScriptVerInfo.yearId, res.GetErrorMessage());
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::Error, szText);
+        ShowParisShopNotice(I18N::Game::Error, szText);
         return false;
     }
 
@@ -207,7 +208,7 @@ bool CInGameShopSystem::BannerDownload()
         // MessageBox
         wchar_t szText[MAX_TEXT_LENGTH] = { '\0', };
         mu_swprintf(szText, I18N::Game::BannerDownloadFailedVersionDDDS, m_BannerVerInfo.Zone, m_BannerVerInfo.year, m_BannerVerInfo.yearId, res.GetErrorMessage());
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::Error, szText);
+        ShowParisShopNotice(I18N::Game::Error, szText);
 
         return false;
     }
@@ -770,6 +771,7 @@ wchar_t* CInGameShopSystem::GetBannerURL()
 
 void CInGameShopSystem::InitZoneInfo()
 {
+    m_CategoryMenu.clear();
     m_mapZoneSeqIndex.clear();
     m_listZoneName.clear();
 
@@ -789,6 +791,14 @@ void CInGameShopSystem::InitZoneInfo()
         {
             m_mapZoneSeqIndex.insert(type_mapZoneSeq::value_type(i++, Zone.ProductDisplaySeq));
             m_listZoneName.push_back(Zone.CategroyName);
+            int index = 0;
+            for (int key : Zone.CategoryList)
+            {
+                CShopCategory entry;
+                if (m_pCategoryList->GetValueByKey(key, entry))
+                    m_CategoryMenu.push_back({i - 1, index, entry.CategroyName});
+                ++index;
+            }
         }
     }
 }

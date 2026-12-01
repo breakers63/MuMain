@@ -95,6 +95,13 @@ public:
 
     WORD GetPackageItemCode(int iIndex);
 
+    struct CategoryLink
+    {
+        int zone;
+        int category;
+        std::wstring name;
+    };
+    const std::vector<CategoryLink>& GetCategoryMenu() const { return m_CategoryMenu; }
     type_listName& GetZoneName();
     type_listName& GetCategoryName();
 
@@ -193,6 +200,7 @@ protected:
     type_listName m_listZoneName;
     type_listName m_listCategoryName;
 
+    std::vector<CategoryLink> m_CategoryMenu;
     CShopCategoryList* m_pCategoryList;
     CShopPackageList* m_pPackageList;
     CShopProductList* m_pProductList;

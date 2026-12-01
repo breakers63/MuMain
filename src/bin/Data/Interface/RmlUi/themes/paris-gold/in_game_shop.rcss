@@ -1,0 +1,91 @@
+/* Paris Cash Shop, in the same reference units as its workspace slot. */
+@spritesheet paris-shop {
+    src: "ParisCashShop.jpg";
+    paris-shop-panel: 0px 0px 940px 670px;
+    paris-shop-button: 0px 674px 129px 38px;
+    paris-shop-selected: 133px 674px 127px 38px;
+    paris-shop-buy: 265px 674px 87px 34px;
+    paris-shop-gift: 360px 674px 41px 41px;
+    paris-shop-charge: 407px 674px 42px 41px;
+    paris-shop-refresh: 455px 674px 40px 41px;
+    paris-shop-close: 502px 674px 44px 40px;
+    paris-shop-prev: 551px 674px 32px 35px;
+    paris-shop-next: 589px 674px 31px 35px;
+    paris-shop-storageprev: 628px 674px 30px 36px;
+    paris-shop-storagenext: 664px 674px 30px 36px;
+    paris-shop-pager: 704px 674px 117px 38px;
+    paris-shop-empty: 576px 724px 90px 80px;
+}
+#panel { position: absolute; transform-origin: left top; width: 470px; height: 335px; font-family: "Tahoma"; color: #ffeac4; pointer-events: none; }
+.bg-back, #igs_items { position: absolute; left: 0; top: 0; width: 470px; height: 335px; pointer-events: none; }
+.bg-back { decorator: image(paris-shop-panel); }
+#igs_zones, #igs_storage_tabs { position: absolute; display: flex; }
+#igs_zones { left: 69px; top: 8px; }
+#igs_categories { position: absolute; left: 6px; top: 50px; width: 54px; }
+#igs_storage_tabs { left: 358px; top: 158px; }
+.igs-zone, .igs-category, .igs-storage-tab { position: relative; display: block; decorator: image(paris-shop-button); pointer-events: auto; font-weight: bold; }
+.igs-zone { flex: 0 0 55px; width: 55px; height: 18px; margin-right: 5px; }
+.igs-category { width: 54px; height: 18px; margin-bottom: 3px; }
+.igs-storage-tab { flex: 0 0 52px; width: 52px; height: 17px; }
+.igs-zone.selected, .igs-category.selected, .igs-storage-tab.selected,
+.igs-zone:hover, .igs-category:hover, .igs-storage-tab:hover { decorator: image(paris-shop-selected); }
+.igs-zone-label, .igs-category-label, .igs-storage-tab-label { color: #ffebbd; }
+.igs-category-deco, .igs-categories-end { display: none; }
+#igs_packages { position: absolute; left: 68px; top: 35px; width: 279px; display: flex; flex-wrap: wrap; pointer-events: none; }
+.igs-package { position: relative; flex: 0 0 93px; width: 93px; height: 96px; }
+.igs-package-name, .igs-package-price { position: absolute; left: 2px; width: 84px; height: 14px; overflow: hidden; font-weight: bold; }
+/* The item header needs its real card width; the generic sharp-centre label is 2000px wide. */
+.igs-package-name { left: 6px; width: 76px; top: 0; height: 16px; color: #fff1d5; font-weight: normal; }
+.igs-package-name .sharp-text.sharp-centre {
+    left: 0; top: 50%; width: calc(76px * var(--root-scale, 1));
+    margin-left: 0; white-space: normal; text-align: center; line-height: 1;
+    transform-origin: left center; transform: translateY(-50%) scale(calc(1 / var(--root-scale, 1)));
+}
+.igs-item-title { display: block; width: 100%; white-space: normal; text-align: center; }
+.igs-package-price { top: 61px; color: #ffdf91; font-weight: normal; }
+.igs-package-item { position: absolute; left: 6px; top: 17px; width: 76px; height: 42px; }
+.igs-package-logo { position: absolute; width: 40px; height: 36px; }
+.igs-package-logo { display: none; left: 24px; top: 20px; decorator: image(paris-shop-empty); }
+.igs-package.empty .igs-package-logo { display: block; }
+.igs-btn, #igs_use { position: absolute; width: 38px; height: 16px; pointer-events: auto; decorator: image(paris-shop-buy); font-weight: bold; }
+.igs-buy { left: 47px; top: 75px; }
+.igs-btn:hover, #igs_use:hover { decorator: image(paris-shop-selected); }
+.igs-btn:active { image-color: #d9ba7c; }
+.igs-btn-label { color: #ffe7a7; margin-top: 0; }
+#igs_character { position: absolute; left: 364px; top: 22px; width: 94px; height: 14px; font-weight: bold; }
+#igs_wallet { position: absolute; left: 361px; top: 46px; width: 98px; }
+.igs-wallet-row { position: relative; display: block; width: 98px; height: 13px; color: #ffd77b; }
+.igs-wallet-value { right: 0; }
+.igs-icon-btn, .igs-page-btn, .igs-storage-page-btn, #igs_close { position: absolute; pointer-events: auto; }
+.igs-icon-btn { top: 81px; width: 19px; height: 19px; }
+.igs-page-btn { top: 316px; width: 14px; height: 15px; }
+.igs-storage-page-btn { top: 287px; width: 13px; height: 16px; }
+.igs-icon-btn:hover, .igs-page-btn:hover, .igs-storage-page-btn:hover, #igs_close:hover { image-color: #ffdf96; }
+#igs_page_prev { left: 171px; decorator: image(paris-shop-prev); }
+#igs_page_next { left: 224px; decorator: image(paris-shop-next); }
+#igs_page, #igs_storage_page { position: absolute; width: 41px; height: 13px; font-weight: bold; }
+#igs_page { left: 184px; top: 318px; }
+#igs_storage_page { left: 390px; top: 290px; }
+.igs-page-current { right: 26px; }
+.igs-page-slash { left: 19px; }
+.igs-page-total { left: 27px; }
+#igs_gift { left: 381px; decorator: image(paris-shop-gift); }
+#igs_charge { left: 403px; decorator: image(paris-shop-charge); }
+#igs_refresh { left: 425px; decorator: image(paris-shop-refresh); }
+#igs_banner { position: absolute; left: 354px; top: 109px; width: 112px; height: 41px; pointer-events: none; }
+#igs_banner.linked { pointer-events: auto; }
+.igs-storage-header { position: absolute; top: 177px; height: 12px; overflow: hidden; font-weight: bold; }
+#igs_storage_header_name { left: 361px; width: 67px; }
+#igs_storage_header_period { left: 429px; width: 31px; }
+#igs_storage_list { position: absolute; left: 360px; top: 190px; transform-origin: left top; width: calc(102px * var(--root-scale)); height: calc(89px * var(--root-scale)); overflow: hidden auto; pointer-events: auto; }
+.igs-row { position: relative; display: block; width: 100%; height: calc(11px * var(--root-scale)); pointer-events: auto; }
+.igs-row-back { position: absolute; width: 100%; height: 100%; }
+.igs-row.selected .igs-row-back { background-color: #654a27; }
+.igs-cell { position: absolute; top: 0; white-space: nowrap; overflow: hidden; }
+.igs-cell-name { left: 0; width: 70%; }
+.igs-cell-period { right: 0; width: 29%; text-align: right; }
+#igs_storage_page_back { position: absolute; left: 386px; top: 286px; width: 51px; height: 18px; decorator: image(paris-shop-pager); }
+#igs_storage_prev { left: 372px; decorator: image(paris-shop-storageprev); }
+#igs_storage_next { left: 438px; decorator: image(paris-shop-storagenext); }
+#igs_close { left: 364px; top: 308px; width: 19px; height: 18px; decorator: image(paris-shop-close); }
+#igs_use { left: 418px; top: 308px; }

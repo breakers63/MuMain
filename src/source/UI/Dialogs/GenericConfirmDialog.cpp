@@ -93,6 +93,7 @@ void CGenericConfirmDialog::BindRmlModel(Rml::DataModelConstructor& c, GenericDi
 
     c.Bind("has_tall_panel", &model.hasTallPanel);
     c.Bind("paris_sale", &model.parisSale);
+    c.Bind("shop_notice", &model.shopNotice);
 
     c.BindEventCallback("gcd_primary_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { m_bPrimaryClicked = true; });
@@ -696,6 +697,11 @@ void CGenericConfirmDialog::SyncRmlModel()
         m_RmlView.MarkDirty("portrait2d_text");
     }
 
+    if (model.shopNotice != m_Active.shopNotice)
+    {
+        model.shopNotice = m_Active.shopNotice;
+        m_RmlView.MarkDirty("shop_notice");
+    }
     if(model.parisSale!=m_Active.parisSale){model.parisSale=m_Active.parisSale;m_RmlView.MarkDirty("paris_sale");}
     const bool hasTallPanel = m_Active.tallPanel;
     if (model.hasTallPanel != hasTallPanel)

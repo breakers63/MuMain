@@ -33,7 +33,7 @@
 				<div class="igs-package-logo"></div>
 				<div class="igs-package-item"></div>
 				<div class="igs-package-name" data-if="p.shown">
-					<span class="sharp-text sharp-centre" data-style-font-size="text_px + 'px'">{{p.name}}</span>
+					<span class="sharp-text sharp-centre" data-style-font-size="text_px + 'px'"><span class="native-fit igs-item-title">{{p.name}}</span></span>
 				</div>
 				<div class="igs-package-price" data-if="p.shown">
 					<span class="sharp-text sharp-centre" data-style-font-size="text_px + 'px'">{{p.price}}</span>
@@ -111,11 +111,7 @@
 
 		<div id="igs_close" data-event-click="igs_close" data-attr-data-hint="close_hint"></div>
 
-		<!-- The loaded script and banner versions (developer builds, FOR_WORK). -->
-		<div id="igs_versions" data-if="script_version != ''">
-			<span class="sharp-text" data-style-font-size="text_px + 'px'">{{script_version}}</span>
-			<span class="sharp-text igs-version-banner" data-style-font-size="text_px + 'px'">{{banner_version}}</span>
-		</div>
+
 	</div>
 </body>
 </rml>

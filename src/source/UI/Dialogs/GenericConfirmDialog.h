@@ -115,6 +115,7 @@ namespace mu::ui::window
         // UX (a portrait2D, or Mode::NumericKeypad's digit pad). false (default) keeps today's size.
         bool tallPanel = false;
         bool parisSale = false;
+        bool shopNotice = false;
 
         std::function<void()> onPrimary;   // OK / Enter / progress-timer-elapsed
         std::function<void()> onSecondary; // fires only if secondaryLabel is set; never Esc-bound
@@ -268,6 +269,7 @@ namespace mu::ui::window
             // imperatively instead, see Show()/ShowNext()).
             bool hasTallPanel = false;
             bool parisSale = false;
+        bool shopNotice = false;
         };
         void BindRmlModel(Rml::DataModelConstructor& c, GenericDialogRmlModel& model);
         UI::RmlBridge::ThemedView<GenericDialogRmlModel> m_RmlView{"generic_confirm_dialog",

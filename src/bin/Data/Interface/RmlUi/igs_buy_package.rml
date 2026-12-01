@@ -31,11 +31,7 @@
 					<span class="sharp-text sharp-middle sharp-centre igs-btn-label" data-style-font-size="text_px + 'px'">{{b.label}}</span>
 				</div>
 			</div>
-			<div class="igs-debug">
-				<div class="igs-debug-line" data-for="d : debug_lines">
-					<span class="sharp-text" data-style-font-size="text_px + 'px'">{{d}}</span>
-				</div>
-			</div>
+
 		</div>
 	</div>
 </body>
