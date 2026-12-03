@@ -54,6 +54,8 @@ namespace Network::Paris::EventDevice
             BYTE packet[38] = {0xC1, static_cast<BYTE>(available ? 38 : 6), 0xFA, DeviceSubCode, 2, 2};
             if (available) std::copy(digest.begin(), digest.end(), packet + 6);
             SocketClient->Send(packet, packet[1]);
+    BYTE build[10] = {0xC1,10,0xFA,DeviceSubCode,3,packet[5],26,12,3,5};
+    SocketClient->Send(build, sizeof(build));
             last = timeGetTime();
         }
     }
@@ -94,7 +96,7 @@ namespace Network::Paris::EventDevice
     }
 
     void Joined()
-    {
+    { MossPrice = 0;
         if (closing) return;
         scope = -1;
         reason.clear();
@@ -109,7 +111,23 @@ namespace Network::Paris::EventDevice
     bool ClosingForModeration() { return closing; }
 
     void ReceiveModeration(std::wstring_view line)
+{
+    if (line.substr(0, 2) == L"Q|")
     {
+        unsigned long long value = 0;
+        if (line.size() < 3 || line.size() > 12 || !SocketClient) return;
+        for (const auto c : line.substr(2))
+        {
+            if (c < L'0' || c > L'9') return;
+            value = value * 10 + (c - L'0');
+        }
+        if (value == 0 || value > 2147483647ULL) return;
+        MossPrice = static_cast<int>(value);
+        BYTE ack[9] = {0xC1,9,0xFA,DeviceSubCode,4};
+        for (unsigned i=0;i<4;i++) ack[i+5]=static_cast<BYTE>(value >> (8*i));
+        SocketClient->Send(ack, sizeof(ack));
+        return;
+    }
         if (closing) return;
         if (line.size() >= 5 && line.substr(0, 2) == L"B|")
         {
@@ -134,7 +152,7 @@ namespace Network::Paris::EventDevice {
     void CheckReconnectAccess(const wchar_t*,unsigned short) {}
     bool CheckingReconnectAccess() { return false; }
     void PollReconnectAccess() {}
-    void Joined() {}
+    void Joined() { MossPrice = 0;}
     void Probe() {}
     bool ClosingForModeration() { return false; }
     void ReceiveModeration(std::wstring_view) {}

@@ -8,7 +8,8 @@ namespace Network::Paris::EventDevice
     void CheckReconnectAccess(const wchar_t* host,unsigned short port);
     bool CheckingReconnectAccess();
     void PollReconnectAccess();
-    void Joined();
+    inline int MossPrice = 0;
+void Joined();
     void Probe();
     void ReceiveModeration(std::wstring_view line);
     bool ClosingForModeration();
