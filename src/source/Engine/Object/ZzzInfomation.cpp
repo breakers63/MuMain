@@ -1375,6 +1375,10 @@ int64_t ItemValue(ITEM* ip, int goldType)
 
     ITEM_ATTRIBUTE* p = &ItemAttribute[ip->Type];
 
+    // Paris uses the Season 6 Moss default when legacy item data omits buyPrice.
+    if (goldType == 0 && p->iZen == 0 && ip->Type >= ITEM_HELPER + 71 && ip->Type <= ITEM_HELPER + 75)
+        return 1000000;
+
     int64_t Gold = 0;
 
     if (p->iZen != 0)
