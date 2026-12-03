@@ -4096,6 +4096,7 @@ void ReceiveMagicFinish(const BYTE* ReceiveBuffer)
         UnRegisterBuff(eBuff_SwellOfMagicPower, o);
         break;
     case AT_SKILL_ALICE_BERSERKER:
+    case AT_SKILL_BerserkerProficiency:
     case AT_SKILL_ALICE_BERSERKER_STR:
         UnRegisterBuff(eBuff_Berserker, o);
         break;
@@ -4922,7 +4923,12 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
             CreateEffect(BITMAP_LIGHT, to->Position, to->Angle, to->Light, 1, to);
         }
 
-        g_CharacterRegisterBuff(to, eBuff_Life);
+        // The proficiency is a buff of its own (EFFECT_GREATER_LIFE_ENHANCED), which the server adds and removes. A
+        // Swell Life registered here would never be removed: it stayed on screen and the MU Helper never cast again.
+        if (MagicNumber != AT_SKILL_SWELL_LIFE_PROFICIENCY)
+        {
+            g_CharacterRegisterBuff(to, eBuff_Life);
+        }
 
         SetAction(so, PLAYER_SKILL_VITALITY);
         sc->AttackTime = 1;
@@ -5052,6 +5058,7 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         PlayBuffer(SOUND_SUMMON_SKILL_THORNS);
         break;
     case AT_SKILL_ALICE_BERSERKER:
+    case AT_SKILL_BerserkerProficiency:
     case AT_SKILL_ALICE_BERSERKER_STR:
         sc->AttackTime = 1; // todo: what is this?
 
@@ -5069,7 +5076,12 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         SetAttackSpeed();
         SetAction(so, PLAYER_SKILL_SWELL_OF_MP);
 
-        g_CharacterRegisterBuff(to, eBuff_SwellOfMagicPower);
+        // The strengthener and the mastery are buffs of their own (EFFECT_MAGIC_CIRCLE_IMPROVED and _ENHANCED), which
+        // the server adds and removes; registered here, this one would never be removed.
+        if (MagicNumber == AT_SKILL_EXPANSION_OF_WIZARDRY)
+        {
+            g_CharacterRegisterBuff(to, eBuff_SwellOfMagicPower);
+        }
 
         vec3_t vLight;
         Vector(0.3f, 0.2f, 0.9f, vLight);

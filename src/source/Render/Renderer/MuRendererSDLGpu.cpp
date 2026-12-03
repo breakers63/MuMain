@@ -20,6 +20,7 @@
 
 // Include SDL3 GPU header only in this file — not exposed to game logic.
 // SDL3 is a required project dependency, so these includes are unconditional.
+#include "ParisLightGrid.h"
 #include <optional>
 #include <SDL3/SDL_gpu.h>
 #include <SDL3/SDL.h>
@@ -604,7 +605,7 @@ static bool s_enhancedLightingEnabled = false;
 // The frame's scene lighting, pushed once per render pass to fragment uniform slot 1.
 static mu::SceneLightingUniform s_sceneLightingUniform = mu::PackSceneLightingUniform({}, {});
 // The frame's point lights (none until SetDynamicLights), pushed with it to fragment uniform slot 2.
-static mu::DynamicLightsUniform s_dynamicLightsUniform{};
+static mu::GridUniform s_dynamicLightsUniform{};
 
 // Post-processing of the 3D scene: with it on, a frame whose scene marked its end
 // (EndSceneGeometry) is replayed in separate scene, bloom and UI passes, see EndFrame.
@@ -4886,7 +4887,8 @@ public:
 
     void SetDynamicLights(const DynamicLightsUniform& lights) override
     {
-        s_dynamicLightsUniform = lights;
+        static_cast<mu::DynamicLightsUniform&>(s_dynamicLightsUniform) = lights;
+        mu::FillDynamicLightGrid(s_dynamicLightsUniform);
     }
 
     [[nodiscard]] bool SetEnhancedLighting(bool enabled) override

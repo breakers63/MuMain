@@ -1082,6 +1082,22 @@ void AttackKnight(CHARACTER* c, ActionSkillType Skill, float Distance)
     c->SkillSuccess = true;
 }
 
+
+namespace
+{
+constexpr WORD kUndefinedTargetKey = 0xffff;
+
+WORD GetExplicitAttackTargetKey(CHARACTER* c)
+{
+    if (SelectedCharacter == -1 || !CheckAttack())
+    {
+        return kUndefinedTargetKey;
+    }
+
+    const int key = getTargetCharacterKey(c, SelectedCharacter);
+    return key != -1 ? static_cast<WORD>(key) : kUndefinedTargetKey;
+}
+} // namespace
 void AttackWizard(CHARACTER* c, int Skill, float Distance)
 {
     OBJECT* o = &c->Object;
@@ -1215,7 +1231,7 @@ void AttackWizard(CHARACTER* c, int Skill, float Distance)
     case AT_SKILL_HELL_FIRE_STR:
     {
         SendRequestMagicContinue(Skill, (c->PositionX),
-            (c->PositionY), (BYTE)(o->Angle[2] / 360.f * 256.f), 0, 0, 0xffff, 0);
+            (c->PositionY), (BYTE)(o->Angle[2] / 360.f * 256.f), 0, 0, GetExplicitAttackTargetKey(c), 0);
         SetAttackSpeed();
         SetAction(o, PLAYER_SKILL_HELL);
         c->Movement = 0;
@@ -1226,7 +1242,7 @@ void AttackWizard(CHARACTER* c, int Skill, float Distance)
     case AT_SKILL_INFERNO_STR_MG:
     {
         SendRequestMagicContinue(Skill, (c->PositionX),
-            (c->PositionY), (BYTE)(o->Angle[2] / 360.f * 256.f), 0, 0, 0xffff, 0);
+            (c->PositionY), (BYTE)(o->Angle[2] / 360.f * 256.f), 0, 0, GetExplicitAttackTargetKey(c), 0);
         SetAttackSpeed();
         SetAction(o, PLAYER_SKILL_INFERNO);
         c->Movement = 0;
@@ -1344,7 +1360,7 @@ void AttackWizard(CHARACTER* c, int Skill, float Distance)
             && Skill != AT_SKILL_MANA && Skill != AT_SKILL_INVISIBLE
             && Skill != AT_SKILL_REMOVAL_INVISIBLE && Skill != AT_SKILL_PLASMA_STORM_FENRIR
             && Skill != AT_SKILL_ALICE_BERSERKER
-            && Skill != AT_SKILL_ALICE_BERSERKER_STR
+            && (Skill != AT_SKILL_ALICE_BERSERKER_STR && Skill != AT_SKILL_BerserkerProficiency)
             && Skill != AT_SKILL_ALICE_WEAKNESS && Skill != AT_SKILL_ALICE_ENERVATION
             )
             return;
@@ -1370,14 +1386,14 @@ void AttackWizard(CHARACTER* c, int Skill, float Distance)
             case AT_SKILL_EVIL_SPIRIT_STR:
             case AT_SKILL_EVIL_SPIRIT_STR_MG:
             {
-                SendRequestMagicContinue(Skill, (c->PositionX), (c->PositionY), (BYTE)(o->Angle[2] / 360.f * 256.f), 0, 0, 0xffff, &o->m_bySkillSerialNum);
+                SendRequestMagicContinue(Skill, (c->PositionX), (c->PositionY), (BYTE)(o->Angle[2] / 360.f * 256.f), 0, 0, GetExplicitAttackTargetKey(c), &o->m_bySkillSerialNum);
                 SetPlayerMagic(c);
             }
             return;
             case AT_SKILL_FLASH:
             {
                 SendRequestMagicContinue(Skill, (c->PositionX),
-                    (c->PositionY), (BYTE)(o->Angle[2] / 360.f * 256.f), 0, 0, 0xffff, 0);
+                    (c->PositionY), (BYTE)(o->Angle[2] / 360.f * 256.f), 0, 0, GetExplicitAttackTargetKey(c), 0);
                 SetAttackSpeed();
 
                 if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone)
@@ -1392,7 +1408,7 @@ void AttackWizard(CHARACTER* c, int Skill, float Distance)
             case AT_SKILL_FLAME:
             case AT_SKILL_FLAME_STR:
             case AT_SKILL_FLAME_STR_MG:
-                SendRequestMagicContinue(Skill, (BYTE)(c->TargetPosition[0] / TERRAIN_SCALE), (BYTE)(c->TargetPosition[1] / TERRAIN_SCALE), (BYTE)(o->Angle[2] / 360.f * 256.f), 0, 0, 0xffff, 0);
+                SendRequestMagicContinue(Skill, (BYTE)(c->TargetPosition[0] / TERRAIN_SCALE), (BYTE)(c->TargetPosition[1] / TERRAIN_SCALE), (BYTE)(o->Angle[2] / 360.f * 256.f), 0, 0, GetExplicitAttackTargetKey(c), 0);
                 SetPlayerMagic(c);
                 return;
             case AT_SKILL_DECAY:
@@ -1628,6 +1644,7 @@ void AttackWizard(CHARACTER* c, int Skill, float Distance)
         }
         break;
         case AT_SKILL_ALICE_BERSERKER:
+        case AT_SKILL_BerserkerProficiency:
         case AT_SKILL_ALICE_BERSERKER_STR:
         case AT_SKILL_ALICE_WEAKNESS:
         case AT_SKILL_ALICE_ENERVATION:

@@ -34,6 +34,7 @@ cbuffer SceneLighting : register(b1, space3)
     float4 cameraPosition;
 };
 static const uint MaxDynamicLights = 32; // mu::kMaxDynamicLights
+static const uint DynamicLightGridSize = 16; // mu::kDynamicLightGridSize
 cbuffer DynamicLights : register(b2, space3)
 {
     uint dynamicLightCount;   // lights used
@@ -41,7 +42,24 @@ cbuffer DynamicLights : register(b2, space3)
     uint2 dynamicLightPadding;
     float4 dynamicLightPositionAndRadius[MaxDynamicLights];
     float4 dynamicLightColor[MaxDynamicLights];
+    float4 dynamicLightGrid; // xy the grid's corner, zw cells per world unit (mu::FillDynamicLightGrid)
+    uint4 dynamicLightGridCells[DynamicLightGridSize * DynamicLightGridSize / 4]; // a light mask per cell
 };
+// The first `count` lights as a mask.
+uint FirstLights(uint count)
+{
+    return count >= 32u ? 0xffffffffu : (1u << count) - 1u;
+}
+
+// The lights that may reach `worldPosition`: bit i for light i. Outside the grid none reach.
+uint DynamicLightsAt(float3 worldPosition)
+{
+    const float2 cell = floor((worldPosition.xy - dynamicLightGrid.xy) * dynamicLightGrid.zw);
+    if (any(cell < 0.0) || any(cell >= float(DynamicLightGridSize)))
+        return 0u;
+    const uint index = uint(cell.y) * DynamicLightGridSize + uint(cell.x);
+    return dynamicLightGridCells[index >> 2u][index & 3u];
+}
 
 // The light mood's highlight shoulder (Render::Lighting::LightMood::RollOffHighlight): a lit
 // colour channel above the knee approaches 1 smoothly instead of being cut off there. Only a knee
@@ -96,10 +114,12 @@ float3 SafeNormalize(float3 value)
 float3 DynamicLighting(float3 worldPosition, float3 worldNormal)
 {
     float3 light = float3(0.0, 0.0, 0.0);
-    const uint count = min(dynamicLightCount, MaxDynamicLights);
+    uint lights = DynamicLightsAt(worldPosition) & FirstLights(dynamicLightCount);
     [loop]
-    for (uint i = 0; i < count; ++i)
+    while (lights != 0u)
     {
+        const uint i = firstbitlow(lights);
+        lights &= lights - 1u;
         const float4 positionAndRadius = dynamicLightPositionAndRadius[i];
         const float3 toLight = positionAndRadius.xyz - worldPosition;
         const float radius = positionAndRadius.w;

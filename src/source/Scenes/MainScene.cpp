@@ -238,6 +238,7 @@ static void UpdateUIAndInput()
 
     g_pPartyManager->Update();
     g_pNewUISystem->Update();
+    g_pPartyManager->SearchPartyMember();
 
     if (MouseLButton == true &&
         false == g_pNewUISystem->CheckMouseUse() &&
