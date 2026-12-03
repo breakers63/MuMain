@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Network/Paris/EventDeviceProtocol.h"
 #include "ReconnectDialog.h"
 
 #include "Network/Reconnect/ReconnectManager.h"
@@ -73,6 +74,8 @@ namespace
 
     void BindModel(Rml::DataModelConstructor& c, ReconnectDialogRmlModel& model)
     {
+        c.Bind("step",&model.step);
+        c.Bind("seconds",&model.seconds);
         c.Bind("dim_alpha", &model.dimAlpha);
         c.Bind("root_x", &model.rootX);
         c.Bind("root_y", &model.rootY);
@@ -82,7 +85,6 @@ namespace
         c.Bind("title_text", &model.titleText);
         c.Bind("step_text", &model.stepText);
         c.Bind("countdown_text", &model.countdownText);
-        c.Bind("cancel_text", &model.cancelText);
         c.Bind("progress_width", &model.progressWidth);
         c.BindEventCallback("reconnect_cancel", [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                             { s_cancelClicked = true; });
@@ -92,7 +94,6 @@ namespace
     void SyncView(float dimAlpha, float fraction)
     {
         UI::RmlBridge::SyncDocumentVisibilityInFront(s_view.Document(), true);
-        SyncField(s_view.Binder(), &ReconnectDialogRmlModel::cancelText, "cancel_text", StringUtils::WideToNarrow(I18N::Game::Cancel));
 
         // The original's 640x480 screen stretched over the window.
         const UI::Scaling::Transform transform =
@@ -112,6 +113,8 @@ namespace
                   StringUtils::WideToNarrow(I18N::Game::ConnectionLost));
         SyncField(s_view.Binder(), &ReconnectDialogRmlModel::stepText, "step_text",
                   StringUtils::WideToNarrow(StepLabel(mgr.GetPhase())));
+        SyncField(s_view.Binder(), &ReconnectDialogRmlModel::step, "step", mgr.GetStepIndex());
+        SyncField(s_view.Binder(), &ReconnectDialogRmlModel::seconds, "seconds", mgr.GetCountdownSeconds());
         Rml::String countdownText;
         if (const int seconds = mgr.GetCountdownSeconds(); seconds > 0)
         {
@@ -139,7 +142,7 @@ void CaptureBackground()
 void RenderDialog()
 {
     ReconnectManager& mgr = ReconnectManager::Instance();
-    if (!mgr.IsActive())
+    if (!mgr.IsActive() || Network::Paris::EventDevice::CheckingReconnectAccess() || Network::Paris::EventDevice::ClosingForModeration())
     {
         UI::RmlBridge::SyncDocumentVisibility(s_view.Document(), false);
         s_cancelClicked = false;

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Network/Paris/EventDeviceProtocol.h"
 #include "ReconnectManager.h"
 
 #include "Core/Platform/WinSock.h"  // GetAddrInfoW + BSD-socket shims for the reachability probe
@@ -103,6 +104,7 @@ void ReconnectManager::RequestBegin()
     // it answers do we tear down and re-login. This just sets state, so it's safe
     // to call from the render path.
     m_active = true;
+    Network::Paris::EventDevice::CheckReconnectAccess(m_serverIp,m_serverPort);
     EnterPhase(Phase::Probing);
     // Probe straight away instead of waiting out the first interval, so a brief
     // blip recovers quickly.
@@ -159,6 +161,8 @@ void ReconnectManager::RequestCancel()
 
 void ReconnectManager::Update()
 {
+    Network::Paris::EventDevice::PollReconnectAccess();
+    if (Network::Paris::EventDevice::ClosingForModeration() || Network::Paris::EventDevice::CheckingReconnectAccess()) return;
     if (m_cancelRequested)
     {
         m_cancelRequested = false;

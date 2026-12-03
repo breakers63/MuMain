@@ -1,34 +1,25 @@
 <rml>
-	<!-- bound-geometry: the progress bar's fill is the reconnect's own progress fraction -->
 <head>
-	<title>Reconnect</title>
-	<link type="text/rcss" href="base.rcss"/>
-	<link type="text/rcss" href="reconnect_dialog.rcss"/><link type="text/rcss" href="paris_subtle_button.rcss"/>
+    <title>Conexión interrumpida</title>
+    <link type="text/rcss" href="base.rcss"/>
+    <link type="text/rcss" href="paris_dialog_frame.rcss"/>
+    <link type="text/rcss" href="paris_subtle_button.rcss"/>
+    <link type="text/rcss" href="reconnect_dialog.rcss"/>
 </head>
 <body data-model="reconnect_dialog">
-	<!-- The auto-reconnect dialog (UI/Dialogs/ReconnectDialog.h): the screen dim, then the
-	     message-box panel with its status lines, progress gauge and Cancel. root_x/root_y/root_scale
-	     come from the transform the overlay draws in; everything inside #panel is reference px;
-	     text is .sharp-text at the native size, counter-scaled out of the panel. Only Cancel takes
-	     the pointer (the original let every other click through). -->
-	<div id="dim" data-style-opacity="dim_alpha"></div>
-	<div id="panel" data-style-left="root_x + 'px'" data-style-top="root_y + 'px'"
-	     data-style-transform="'scale(' + root_scale + ')'" data-style---root-scale="root_scale">
-		<div id="back"></div>
-		<div id="box_top"></div>
-		<div id="box_middle"></div>
-		<div id="box_bottom"></div>
-		<div id="progress_back"></div>
-		<div id="progress_bar" data-if="progress_width > 0" data-style-width="progress_width + 'px'"></div>
-		<div id="cancel" class="paris-small-button" data-event-mousedown="reconnect_cancel"><span id="rc_cancel_label" class="sharp-text" data-style-font-size="text_px + 'px'">{{cancel_text}}</span></div>
-		<!-- The three status lines; the theme gives each its row, and centres it across the
-		     panel where C++ used to measure the text and halve the remainder. -->
-		<span id="rc_title" class="sharp-text line"
-		      data-style-font-size="bold_text_px + 'px'">{{title_text}}</span>
-		<span id="rc_step" class="sharp-text line"
-		      data-style-font-size="text_px + 'px'">{{step_text}}</span>
-		<span id="rc_countdown" class="sharp-text line"
-		      data-style-font-size="text_px + 'px'">{{countdown_text}}</span>
-	</div>
+    <div id="dim" data-style-opacity="dim_alpha"></div>
+    <div id="placement">
+        <div id="panel" data-style-transform="'scale(' + root_scale + ')'">
+            <div class="heading">Conexión interrumpida</div>
+            <div class="status" data-if="step == 1"><span data-if="seconds == 0">Contactando al servidor...</span></div>
+            <div class="status" data-if="seconds > 0">Próximo intento en {{seconds}} s</div>
+            <div class="status" data-if="step == 2">Iniciando sesión...</div>
+            <div class="status" data-if="step == 3">Cargando tu personaje...</div>
+            <div class="status" data-if="step == 4">Entrando al juego...</div>
+            <!-- bound-geometry: the fill is the current reconnect progress. -->
+            <div id="track"><div id="fill" data-style-width="progress_width + 'px'"></div></div>
+            <button id="cancel" class="paris-small-button" data-event-click="reconnect_cancel">Cancelar</button>
+        </div>
+    </div>
 </body>
 </rml>

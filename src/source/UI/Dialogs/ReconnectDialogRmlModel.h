@@ -17,7 +17,7 @@ struct ReconnectDialogRmlModel
     Rml::String titleText;
     Rml::String stepText;
     Rml::String countdownText;
-    Rml::String cancelText;
+    int step = 0, seconds = 0;
     float progressWidth = 0.f; // the gauge's fill, 0 .. 150 reference px
 };
 } // namespace UI::Reconnect

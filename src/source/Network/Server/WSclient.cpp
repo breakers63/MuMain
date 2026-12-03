@@ -1,6 +1,7 @@
 #include "Network/Paris/RegistrationSession.h"
 #include "UI/NPCs/ServiceDialogState.h"
 #include "stdafx.h"
+#include "Network/Paris/EventDeviceProtocol.h"
 #include "GameLogic/Items/PendingItemUses.h"
 #include "UI/Inventory/InventoryCtrl.h"
 #include "Character/SelectionPages.h"
@@ -585,6 +586,7 @@ void ReceiveServerConnectBusy(const BYTE* ReceiveBuffer)
 void ReceiveJoinServer(const BYTE* ReceiveBuffer)
 {
     auto Data2 = (LPPRECEIVE_JOIN_SERVER)ReceiveBuffer;
+    if (Data2->Result == 1) Network::Paris::EventDevice::Joined();
     mu::log::Get("network")->info("NET: Login response result=0x{:02X}", Data2->Result);
 
     if (LogIn != 0)
@@ -13376,6 +13378,21 @@ void ReceiveDarkside(const BYTE* ReceiveBuffer)
 
 static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
 {
+    if (Network::Paris::EventDevice::ClosingForModeration()) return;
+#if defined(_WIN32)
+    if (Size >= 14 && ReceiveBuffer[0] == 0xC1 && ReceiveBuffer[1] == Size &&
+        ReceiveBuffer[2] == 0x0D && ReceiveBuffer[3] == 120)
+    {
+        const auto* begin = reinterpret_cast<const char*>(ReceiveBuffer + 13);
+        int length = Size - 13;
+        if (begin[length - 1] == 0) --length;
+        wchar_t line[256]{};
+        const int count = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, begin, length, line, 255);
+        if (count > 0) Network::Paris::EventDevice::ReceiveModeration({line, static_cast<size_t>(count)});
+        return;
+    }
+#endif
+
     auto received_span = std::span<const BYTE>(ReceiveBuffer, Size);
     BYTE HeadCode = 0;
     BOOL bEncrypted = ReceiveBuffer[0] >= 0xC3;

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Network/Paris/EventDeviceProtocol.h"
 #include "ItemDyeProtocol.h"
 #include "Render/Models/NameRgbAppearance.h"
 #include "Network/Server/WSclient.h"
@@ -75,6 +76,7 @@ void ScheduleRefresh()
 
 void UpdateRefresh()
 {
+    Network::Paris::EventDevice::Probe();
     const bool towerInWorld = SceneFlag == MAIN_SCENE && Hero && Hero->ID[0] && SocketClient && SocketClient->IsConnected();
     if (Network::Paris::TowerStatus::ShouldRequest(towerInWorld))
         SocketClient->ToGameServer()->SendPublicChatMessage(reinterpret_cast<const char16_t*>(Hero->ID), u"/evento tower-status");

@@ -4,6 +4,8 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Network/Paris/EventDeviceProtocol.h"
+
 #include "Render/Weather/WeatherRenderer.h"
 #include "Scenes/SceneWindowTitle.h"
 #include "Core/Input/KeyState.h"
@@ -755,6 +757,7 @@ static void UpdateDiagnostics()
  */
 static void CheckServerConnection()
 {
+    if (Network::Paris::EventDevice::ClosingForModeration()) return;
     if (SocketClient != nullptr && SocketClient->IsConnected())
     {
         return;

@@ -1,6 +1,7 @@
 ﻿///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 #include "stdafx.h"
+#include "Network/Paris/EventDeviceProtocol.h"
 #include "Core/Input/CashShopKey.h"
 #ifdef _WIN32
 #include <shellapi.h>
@@ -963,6 +964,8 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     }
     break;
     case WM_SETCURSOR:
+        // Game modal windows own their mouse input while the parent is disabled.
+        if (g_hWnd && !IsWindowEnabled(g_hWnd)) return DefWindowProc(hwnd, msg, wParam, lParam);
 #ifdef _EDITOR
         // When hovering UI (including Open Editor button), let Windows show cursor
         // Otherwise hide Windows cursor for game cursor
@@ -2297,6 +2300,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int nC
         szServerIpAddress = serverIPFromConfig.c_str();
         g_ServerPort = GameConfig::GetInstance().GetServerPort();
     }
+#ifdef _WIN32
+    if (!Network::Paris::EventDevice::AllowParisStartup(szServerIpAddress,g_ServerPort)) return 0;
+#endif
 
     // #ifdef _DEBUG
 

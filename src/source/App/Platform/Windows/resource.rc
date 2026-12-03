@@ -143,3 +143,5 @@ END
 
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
+LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
+PARIS_RESTRICTION BITMAP "restriction-frame.bmp"
