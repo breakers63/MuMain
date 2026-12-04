@@ -10,6 +10,7 @@
 #include <chrono>
 #include <system_error>
 #include "ParisStartupAdmission.h"
+#include "ClientIntegrity.h"
 extern BOOL g_bGameServerConnected;
 #pragma comment(lib, "Advapi32.lib")
 
@@ -44,6 +45,64 @@ namespace Network::Paris::EventDevice
             PostMessage(g_hWnd,WM_DESTROY,0,0);
         }
 
+
+        constexpr BYTE IntegrityRenderer = 2;
+        constexpr ULONGLONG IntegrityIntervalMs = 60000;
+        struct Measurement { ClientIntegrity::Result result; ULONGLONG finished; };
+        std::future<Measurement> integrityTask;
+        ULONGLONG lastIntegrityStart = 0;
+        bool integrityEnabled = false;
+        bool warnedAboutFiles = false;
+        Measurement startupReading{};
+        bool hasStartupReading = false;
+
+        void WarnAboutFiles(HWND window)
+        {
+            warnedAboutFiles = true;
+            MessageBoxW(window, L"MU París detectó un cambio en los archivos o el código del juego. Usá el launcher para reparar el cliente.",
+                L"MU París · Integridad del cliente", MB_OK | MB_ICONWARNING);
+        }
+
+        void BeginIntegrity()
+        {
+            if (!integrityEnabled || integrityTask.valid()) return;
+            lastIntegrityStart = GetTickCount64();
+            try
+            {
+                integrityTask = std::async(std::launch::async, [] {
+                    ClientIntegrity::Result result;
+                    try { result = ClientIntegrity::Inspect(IntegrityRenderer); }
+                    catch (const std::exception&) { result = {}; }
+                    return Measurement{result, GetTickCount64()};
+                });
+            }
+            catch (const std::system_error&) { /* Retry on the next scheduled check. */ }
+        }
+
+        void ReportIntegrity()
+        {
+            if (!integrityEnabled || !SocketClient || !SocketClient->IsConnected() || SceneFlag != MAIN_SCENE) return;
+            const ULONGLONG now = GetTickCount64();
+            if (hasStartupReading || (integrityTask.valid() && integrityTask.wait_for(std::chrono::seconds(0)) == std::future_status::ready))
+            {
+                const auto measurement = hasStartupReading ? startupReading : integrityTask.get();
+                hasStartupReading = false;
+                if (now - measurement.finished < IntegrityIntervalMs)
+                {
+                    const auto result = measurement.result;
+                    BYTE report[40] = {0xC1, 40, 0xFA, DeviceSubCode, 5, IntegrityRenderer,
+                        static_cast<BYTE>(result.status), static_cast<BYTE>(result.part)};
+                    std::copy(result.catalog.begin(), result.catalog.end(), report + 8);
+                    SocketClient->Send(report, sizeof(report));
+                    if (!warnedAboutFiles && result.status == ClientIntegrity::Status::Changed)
+                    {
+                        WarnAboutFiles(g_hWnd);
+                    }
+                }
+            }
+            if (!integrityTask.valid() && now - lastIntegrityStart >= IntegrityIntervalMs) BeginIntegrity();
+        }
+
         void Announce()
         {
             if (!SocketClient || !SocketClient->IsConnected()) return;
@@ -64,7 +123,16 @@ namespace Network::Paris::EventDevice
     {
         // Other servers can use different client protocols.
         if (!host || std::wcscmp(host,L"147.135.91.68") != 0) return true;
-        return ParisStartupAdmission::AllowStartup(host,port);
+        integrityEnabled = true;
+        BeginIntegrity();
+        if (!ParisStartupAdmission::AllowStartup(host,port)) return false;
+        if (integrityTask.valid())
+        {
+            startupReading = integrityTask.get();
+            hasStartupReading = true;
+            if (startupReading.result.status == ClientIntegrity::Status::Changed) WarnAboutFiles(nullptr);
+        }
+        return true;
     }
 
     void CheckReconnectAccess(const wchar_t* host,unsigned short port)
@@ -105,6 +173,7 @@ namespace Network::Paris::EventDevice
 
     void Probe()
     {
+        if (!closing) ReportIntegrity();
         if (!closing && SceneFlag == MAIN_SCENE && timeGetTime() - last >= ProbeInterval) Announce();
     }
 

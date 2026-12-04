@@ -1196,6 +1196,8 @@ if (CMAKE_CXX_COMPILER MATCHES "mingw32" OR CMAKE_CXX_COMPILER MATCHES "w64-ming
     version
     shlwapi
     crypt32
+    bcrypt
+    psapi
     wininet
     urlmon
     gdi32
