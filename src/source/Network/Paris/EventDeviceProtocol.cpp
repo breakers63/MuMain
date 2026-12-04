@@ -113,7 +113,7 @@ namespace Network::Paris::EventDevice
             BYTE packet[38] = {0xC1, static_cast<BYTE>(available ? 38 : 6), 0xFA, DeviceSubCode, 2, 2};
             if (available) std::copy(digest.begin(), digest.end(), packet + 6);
             SocketClient->Send(packet, packet[1]);
-    BYTE build[10] = {0xC1,10,0xFA,DeviceSubCode,3,packet[5],26,12,3,5};
+    BYTE build[10] = {0xC1,10,0xFA,DeviceSubCode,3,packet[5],26,12,3,6};
     SocketClient->Send(build, sizeof(build));
             last = timeGetTime();
         }

@@ -6,4 +6,6 @@ The deployed detector uses separate physical/magic limits and a 110 ms profile f
 
 Do not tune agility or add a platform-specific delay to bypass the detector. Calibrate server profiles against valid casts for each skill before changing enforcement thresholds.
 
+Holding Twisting Slash in Vulkan repeats the cast at most once every 110 ms, including its master variants. Casting in place and casting after approaching a target share the interval. Releasing the button and returning after a pause starts one new cast.
+
 Decay, its master variant and Ice Storm use the current cursor selection when casting on the ground. A previous enemy selection must not be sent after moving the cursor onto empty terrain. The server selects victims inside the cast area; selecting an enemy does not add an extra hit or bypass that area.

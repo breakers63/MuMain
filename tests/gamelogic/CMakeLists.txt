@@ -72,3 +72,5 @@ mu_add_test(NAME test_item_rarity_config SOURCES test_item_rarity_config.cpp LIN
 
 target_compile_definitions(test_item_rarity_config PRIVATE MU_CLIENT_SOURCE_DIR="${CMAKE_SOURCE_DIR}/src/source")
 
+
+mu_add_test(NAME test_twisting_slash_cadence SOURCES test_twisting_slash_cadence.cpp)

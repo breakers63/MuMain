@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "GameLogic/Combat/SkillCast.h"
+#include "GameLogic/Combat/TwistingSlashCadence.h"
 #include "Character/CharacterManager.h" // gCharacterManager
 #include "GameLogic/Social/MonkSystem.h" // g_CMonkSystem
 
@@ -63,6 +64,15 @@ extern int StandTime;
 
 namespace GameLogic::Combat
 {
+namespace
+{
+    bool IsTwistingSlash(ActionSkillType skill)
+    {
+        return skill == AT_SKILL_TWISTING_SLASH || skill == AT_SKILL_TWISTING_SLASH_STR
+            || skill == AT_SKILL_TWISTING_SLASH_STR_MG || skill == AT_SKILL_TWISTING_SLASH_MASTERY;
+    }
+}
+
 bool CastWarriorSkill(CHARACTER* c, OBJECT* o, ITEM* p, ActionSkillType iSkill)
 {
     if (c == NULL)	return false;
@@ -285,6 +295,8 @@ bool SkillWarrior(CHARACTER* c, ITEM* p)
 void UseSkillWarrior(CHARACTER* c, OBJECT* o)
 {
     auto Skill = g_MovementSkill.m_bMagic ? CharacterAttribute->Skill[g_MovementSkill.m_iSkill] : static_cast<ActionSkillType>(g_MovementSkill.m_iSkill);
+    if (IsTwistingSlash(Skill) && !TryStartTwistingSlash())
+        return;
     LetHeroStop();
     c->Movement = false;
     if (o->Type == MODEL_PLAYER)
@@ -389,10 +401,7 @@ void UseSkillWarrior(CHARACTER* c, OBJECT* o)
 			TKey = getTargetCharacterKey(c, g_MovementSkill.m_iTarget);
 		}
 
-        if (Skill == AT_SKILL_TWISTING_SLASH
-            || Skill == AT_SKILL_TWISTING_SLASH_STR
-            || Skill == AT_SKILL_TWISTING_SLASH_STR_MG
-            || Skill == AT_SKILL_TWISTING_SLASH_MASTERY
+        if (IsTwistingSlash(Skill)
             || Skill == AT_SKILL_FIRE_SLASH
             || Skill == AT_SKILL_FIRE_SLASH_STR
             )

@@ -2,6 +2,7 @@
 #include "GameLogic/Combat/ClassAttack.h"
 #include "GameLogic/Combat/CombatTarget.h"
 #include "GameLogic/Combat/SkillCast.h"
+#include "GameLogic/Combat/TwistingSlashCadence.h"
 #include "Character/CharacterManager.h" // gCharacterManager
 #include "GameLogic/Buffs/w_Buff.h"     // UnRegisterBuff
 
@@ -617,6 +618,8 @@ void AttackKnight(CHARACTER* c, ActionSkillType Skill, float Distance)
             case AT_SKILL_TWISTING_SLASH_STR:
             case AT_SKILL_TWISTING_SLASH_STR_MG:
             case AT_SKILL_TWISTING_SLASH_MASTERY:
+                if (!TryStartTwistingSlash())
+                    return;
                 o->Angle[2] = CreateAngle2D(o->Position, c->TargetPosition);
                 {
                     BYTE PathX[1];
