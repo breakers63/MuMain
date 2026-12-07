@@ -7036,6 +7036,9 @@ void RenderJoints(BYTE bRenderOneMore)
             }
             BindTexture(o->TexType);
 
+            // These spell trails advance procedurally rather than following attachment points.
+            const bool isSpellTrail = o->SubType == 0 &&
+                (o->Type == BITMAP_JOINT_SPIRIT || o->Type == BITMAP_JOINT_THUNDER);
             for (int j = 0; j < (int)o->NumTails; j++)
             {
                 if (o->Type == BITMAP_SMOKE && o->SubType == 0 && j < 1)
@@ -7064,8 +7067,8 @@ void RenderJoints(BYTE bRenderOneMore)
                 midNext[1] = (nextTail[0][1] + nextTail[1][1]) * 0.5f;
                 midNext[2] = (nextTail[0][2] + nextTail[1][2]) * 0.5f;
 
-                float distSq = GetTailDistanceSq(midCur, midNext);
-                if (distSq > 60.f * 60.f)
+                const float distSq = GetTailDistanceSq(midCur, midNext);
+                if (!std::isfinite(distSq) || (!isSpellTrail && distSq > 60.f * 60.f))
                 {
                     continue;
                 }

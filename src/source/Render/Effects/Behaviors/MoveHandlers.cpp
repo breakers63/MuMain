@@ -2769,7 +2769,12 @@ namespace Render::Effects::Behaviors
     // MODEL_SKILL_WHEEL1
     bool Move_MODEL_SKILL_WHEEL1(OBJECT* o, int index, float Luminosity)
     {
-        CreateEffectFpsChecked(MODEL_SKILL_WHEEL2, o->Position, o->Angle, o->Light, 4 - o->LifeTime, o->Owner, o->PKKey, o->Skill, o->Kind);
+        // SubType counts the trail segments already emitted by this invisible effect.
+        while (o->SubType < 5 && o->LifeTime - FPS_ANIMATION_FACTOR <= 4.f - o->SubType)
+        {
+            CreateEffect(MODEL_SKILL_WHEEL2, o->Position, o->Angle, o->Light, o->SubType, o->Owner, o->PKKey, o->Skill, o->Kind);
+            ++o->SubType;
+        }
         return true;
     }
 
@@ -7688,7 +7693,7 @@ namespace Render::Effects::Behaviors
                 VectorNormalize(vDir);
                 VectorScale(vDir, 55.f, vPos);
                 VectorAdd(o->Position, vPos, vPos);
-                VectorCopy(o->Owner->Angle, vAngle);
+                VectorCopy(o->Angle, vAngle);
                 vAngle[2] += (rand() % 40 + 140);
                 CreateEffectFpsChecked(MODEL_DRAGON_LOWER_DUMMY, vPos, vAngle, vLight, 0, o, 0, 0, 0, 0, 0.8f);
 

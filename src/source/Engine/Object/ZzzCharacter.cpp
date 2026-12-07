@@ -37,6 +37,7 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "Render/Effects/ZzzEffect.h"
+#include "Render/Effects/WizardSkillEffects.h"
 #include "Engine/Object/ZzzOpenData.h"
 #include "Scenes/SceneCore.h"
 #include "Scenes/MainScene.h"
@@ -1528,6 +1529,36 @@ void CalcAddPosition(OBJECT* o, float x, float y, float z, vec3_t Position)
 
 vec3_t BossHeadPosition;
 
+void Render::Effects::CreatePlayerLightningEffect(CHARACTER& caster, OBJECT& target)
+{
+    if (!target.Live)
+    {
+        return;
+    }
+
+    OBJECT& object = caster.Object;
+    BMD& model = ::Models[object.Type];
+    const int handBone = caster.Weapon[0].LinkBone;
+    vec3_t position;
+    if (object.BoneTransform && handBone >= 0 && handBone < model.NumBones)
+    {
+        vec3_t offset = {0.f, 0.f, 0.f};
+        model.TransformPosition(object.BoneTransform[handBone], offset, position, true);
+    }
+    else
+    {
+        VectorCopy(object.Position, position);
+        position[2] += 80.f;
+    }
+
+    vec3_t angle, light;
+    Vector(-60.f, 0.f, object.Angle[2], angle);
+    Vector(1.f, 1.f, 1.f, light);
+    CreateJoint(BITMAP_JOINT_THUNDER, position, target.Position, angle, 0, &target, 50.f);
+    CreateJoint(BITMAP_JOINT_THUNDER, position, target.Position, angle, 0, &target, 10.f);
+    CreateParticle(BITMAP_ENERGY, position, object.Angle, light);
+}
+
 void AttackEffect(CHARACTER* c)
 {
     OBJECT* o = &c->Object;
@@ -2328,17 +2359,20 @@ void AttackEffect(CHARACTER* c)
             default:
                 if (rand_fps_check(1))
                 {
-                    if (b->NumBones < c->Weapon[0].LinkBone) break;
-
                     if (o->Type == MODEL_PLAYER)
                     {
-                        Vector(0.f, 0.f, 0.f, p);
+                        Render::Effects::CreatePlayerLightningEffect(*c, *to);
+                        break;
                     }
-                    else
+
+                    const int handBone = c->Weapon[0].LinkBone;
+                    if (!o->BoneTransform || handBone < 0 || handBone >= b->NumBones)
                     {
-                        Vector(0.f, -130.f, 0.f, p);
+                        break;
                     }
-                    b->TransformPosition(o->BoneTransform[c->Weapon[0].LinkBone], p, Position, true);
+
+                    Vector(0.f, -130.f, 0.f, p);
+                    b->TransformPosition(o->BoneTransform[handBone], p, Position, true);
                     Vector(-60.f, 0.f, o->Angle[2], Angle);
                     CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 0, to, 50.f);
                     CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 0, to, 10.f);
@@ -5667,7 +5701,7 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
                     CreateParticle(BITMAP_RAIN_CIRCLE + 1, Position, o->Angle, Light);
                 }
             }
-            if (o->CurrentAction == PLAYER_SKILL_HELL_BEGIN || o->CurrentAction == PLAYER_SKILL_HELL_START && rand_fps_check(1))
+            if ((o->CurrentAction == PLAYER_SKILL_HELL_BEGIN || o->CurrentAction == PLAYER_SKILL_HELL_START) && rand_fps_check(1))
             {
                 if (o->BoneTransform != NULL)
                 {

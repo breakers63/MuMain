@@ -52,6 +52,7 @@
 #include "Engine/AI/ZzzAI.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "Render/Effects/ZzzEffect.h"
+#include "Render/Effects/WizardSkillEffects.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Engine/Object/ZzzOpenData.h"
 #include "Scenes/SceneCore.h"
@@ -4270,9 +4271,13 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
     TargetKey &= 0x7FFF;
 
     int Index = FindCharacterIndex(SourceKey);
-    int TargetIndex = FindCharacterIndex(TargetKey);
-    if (TargetIndex == MAX_CHARACTERS_CLIENT)
-        return (TRUE);
+    // OpenMU sends the start of Nova with no target.
+    const bool isNovaCharge = MagicNumber == AT_SKILL_NOVA_BEGIN;
+    const int TargetIndex = isNovaCharge ? Index : FindCharacterIndex(TargetKey);
+    if (Index == MAX_CHARACTERS_CLIENT || TargetIndex == MAX_CHARACTERS_CLIENT)
+    {
+        return TRUE;
+    }
 
     AttackPlayer = Index;
     CHARACTER* sc = &CharactersClient[Index];
@@ -4282,9 +4287,9 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
 
     if (MagicNumber != AT_SKILL_COMBO)
     {
-        if (sc != Hero && MagicNumber != AT_SKILL_TELEPORT && MagicNumber != AT_SKILL_TELEPORT_ALLY && to->Visible)
+        if (!isNovaCharge && sc != Hero && MagicNumber != AT_SKILL_TELEPORT && MagicNumber != AT_SKILL_TELEPORT_ALLY && to->Visible)
             so->Angle[2] = CreateAngle2D(so->Position, to->Position);
-        sc->TargetCharacter = TargetIndex;
+        sc->TargetCharacter = isNovaCharge ? -1 : TargetIndex;
 
         if (MagicNumber == AT_SKILL_PLASMA_STORM_FENRIR)
             sc->m_iFenrirSkillTarget = TargetIndex;
@@ -4392,6 +4397,10 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
     case AT_SKILL_LIGHTNING:
     case AT_SKILL_LIGHTNING_STR:
     case AT_SKILL_LIGHTNING_STR_MG:
+        if (so->Type == MODEL_PLAYER)
+        {
+            Render::Effects::CreatePlayerLightningEffect(*sc, *to);
+        }
         if (so->Type != MODEL_QUEEN_BEE)
             PlayBuffer(SOUND_THUNDER01);
         if (to->CurrentAction == PLAYER_POSE1 || to->CurrentAction == PLAYER_POSE_FEMALE1 ||
@@ -4952,6 +4961,7 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         PlayBuffer(SOUND_COMBO);
         break;
     case AT_SKILL_NOVA_BEGIN:
+        sc->AttackTime = 0.f;
         SetAction(so, PLAYER_SKILL_HELL_BEGIN);
         PlayBuffer(SOUND_NUKE1);
         so->m_bySkillCount = 0;
@@ -5292,13 +5302,19 @@ BOOL ReceiveMagicContinue(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
     int Key = ((int)(Data->KeyH) << 8) + Data->KeyL;
     WORD MagicNumber = ((WORD)(Data->MagicH) << 8) + Data->MagicL;
 
-    CHARACTER* sc = &CharactersClient[FindCharacterIndex(Key)];
+    const int index = FindCharacterIndex(Key);
+    if (index == MAX_CHARACTERS_CLIENT)
+    {
+        return TRUE;
+    }
+
+    CHARACTER* sc = &CharactersClient[index];
     OBJECT* so = &sc->Object;
 
     sc->Skill = MagicNumber;
 
     if (MagicNumber == AT_SKILL_PLASMA_STORM_FENRIR)
-        sc->m_iFenrirSkillTarget = FindCharacterIndex(Key);
+        sc->m_iFenrirSkillTarget = index;
 
     so->Angle[2] = (Data->Angle / 255.f) * 360.f;
 
@@ -5705,7 +5721,13 @@ void ReceiveChainMagic(const BYTE* ReceiveBuffer)
 {
     auto pPacketData = (LPPRECEIVE_CHAIN_MAGIC)ReceiveBuffer;
 
-    CHARACTER* pSourceChar = &CharactersClient[FindCharacterIndex(pPacketData->wUserIndex)];
+    const int sourceIndex = FindCharacterIndex(pPacketData->wUserIndex);
+    if (sourceIndex == MAX_CHARACTERS_CLIENT)
+    {
+        return;
+    }
+
+    CHARACTER* pSourceChar = &CharactersClient[sourceIndex];
     OBJECT* pSourceObject = &pSourceChar->Object;
     OBJECT* pTempObject = nullptr;
 
@@ -5735,7 +5757,14 @@ void ReceiveChainMagic(const BYTE* ReceiveBuffer)
     for (int i = 0; i < (int)(pPacketData->byCount); i++)
     {
         auto pPacketData2 = (LPPRECEIVE_CHAIN_MAGIC_OBJECT)(ReceiveBuffer + iOffset);
-        CHARACTER* pTargetChar = &CharactersClient[FindCharacterIndex(pPacketData2->wTargetIndex)];
+        const int targetIndex = FindCharacterIndex(pPacketData2->wTargetIndex);
+        if (targetIndex == MAX_CHARACTERS_CLIENT)
+        {
+            iOffset += sizeof(PRECEIVE_CHAIN_MAGIC_OBJECT);
+            continue;
+        }
+
+        CHARACTER* pTargetChar = &CharactersClient[targetIndex];
         OBJECT* pTargetObject = &pTargetChar->Object;
 
         if (pTempObject != pTargetObject && pTargetObject != nullptr && pTargetObject->Live == true)
@@ -5760,7 +5789,12 @@ void ReceiveMagicPosition(const BYTE* ReceiveBuffer, int Size)
     auto Data = (LPPRECEIVE_MAGIC_POSITIONS)ReceiveBuffer;
     int SourceKey = ((int)(Data->KeyH) << 8) + Data->KeyL;
     WORD MagicNumber = ((WORD)(Data->MagicH) << 8) + Data->MagicL;
-    int Index = FindCharacterIndex(SourceKey);
+    const int Index = FindCharacterIndex(SourceKey);
+    if (Index == MAX_CHARACTERS_CLIENT)
+    {
+        return;
+    }
+
     AttackPlayer = Index;
 
     CHARACTER* c = &CharactersClient[Index];
@@ -5776,7 +5810,14 @@ void ReceiveMagicPosition(const BYTE* ReceiveBuffer, int Size)
     {
         auto Data2 = (LPPRECEIVE_MAGIC_POSITION)(ReceiveBuffer + Offset);
         int TargetKey = ((int)(Data2->KeyH) << 8) + Data2->KeyL;
-        CHARACTER* tc = &CharactersClient[FindCharacterIndex(TargetKey)];
+        const int targetIndex = FindCharacterIndex(TargetKey);
+        if (targetIndex == MAX_CHARACTERS_CLIENT)
+        {
+            Offset += sizeof(PRECEIVE_MAGIC_POSITION);
+            continue;
+        }
+
+        CHARACTER* tc = &CharactersClient[targetIndex];
         OBJECT* to = &tc->Object;
         if (rand_fps_check(2))
             SetPlayerShock(tc, tc->Hit);
@@ -5800,13 +5841,35 @@ void ReceiveMagicPosition(const BYTE* ReceiveBuffer, int Size)
 void ReceiveSkillCount(const BYTE* ReceiveBuffer)
 {
     auto Data = (LPPRECEIVE_EX_SKILL_COUNT)ReceiveBuffer;
-    int TargetKey = ((int)(Data->KeyH) << 8) + Data->KeyL;
-    CHARACTER* tc = &CharactersClient[FindCharacterIndex(TargetKey)];
+    // OpenMU uses little-endian object IDs for Nova's charge stages.
+    const bool isNovaChargeStage = Data->m_byType == AT_SKILL_NOVA_BEGIN;
+    const int TargetKey = isNovaChargeStage
+        ? (static_cast<int>(Data->KeyL) << 8) | Data->KeyH
+        : (static_cast<int>(Data->KeyH) << 8) | Data->KeyL;
+    const int targetIndex = FindCharacterIndex(TargetKey);
+    if (targetIndex == MAX_CHARACTERS_CLIENT)
+    {
+        return;
+    }
+
+    CHARACTER* tc = &CharactersClient[targetIndex];
     OBJECT* to = &tc->Object;
 
     switch (Data->m_byType)
     {
     case AT_SKILL_NOVA_BEGIN:
+        if (tc->Dead > 0 || to->Type != MODEL_PLAYER || to->CurrentAction == PLAYER_SKILL_HELL_START)
+        {
+            break;
+        }
+
+        if (to->CurrentAction != PLAYER_SKILL_HELL_BEGIN)
+        {
+            tc->Skill = AT_SKILL_NOVA_BEGIN;
+            tc->AttackTime = 0.f;
+            SetAction(to, PLAYER_SKILL_HELL_BEGIN);
+        }
+        to->m_bySkillCount = Data->m_byCount;
         break;
 
     case AT_SKILL_NOVA:

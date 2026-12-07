@@ -334,6 +334,30 @@ void CreateEffectFpsChecked(int Type, vec3_t Position, vec3_t Angle, vec3_t Ligh
     }
 }
 
+namespace
+{
+    void InitializeBlowOfDestructionTarget(OBJECT& effect)
+    {
+        const int targetIndex = effect.Owner ? effect.Owner->m_sTargetIndex : -1;
+        effect.LifeTime = 50;
+        effect.Scale = 0.5f;
+        if (targetIndex >= 0 && targetIndex < MAX_CHARACTERS_CLIENT
+            && CharactersClient[targetIndex].Object.Live)
+        {
+            VectorCopy(CharactersClient[targetIndex].Object.Position, effect.StartPosition);
+            return;
+        }
+
+        // Dragon Roar still erupts in the direction of the cast when its target leaves the viewport.
+        float rotation[3][4];
+        vec3_t forward = {0.f, -1.f, 0.f};
+        vec3_t facing;
+        AngleMatrix(effect.Angle, rotation);
+        VectorRotate(forward, rotation, facing);
+        VectorAdd(effect.Position, facing, effect.StartPosition);
+    }
+}
+
 void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int SubType, OBJECT* Owner, short PKKey, WORD SkillIndex, WORD Skill, WORD SkillSerialNum, float Scale, short int sTargetIndex)
 {
     for (int icntEffect = 0; icntEffect < MAX_EFFECTS; icntEffect++)
@@ -4000,17 +4024,7 @@ void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Sub
                 }
                 else if (o->SubType == 2)
                 {
-                    o->LifeTime = 50;
-                    vec3_t vPos, vPos2;
-                    float Matrix[3][4];
-                    Vector(0.f, 0.f, 0.f, vPos);
-                    AngleMatrix(o->Owner->Angle, Matrix);
-                    VectorRotate(vPos, Matrix, vPos2);
-                    VectorAdd(vPos2, o->Position, o->Position);
-                    if (o->Owner->m_sTargetIndex < 0)
-                        break;
-                    VectorCopy(CharactersClient[o->Owner->m_sTargetIndex].Object.Position, o->StartPosition);
-                    o->Scale = 0.5f;
+                    InitializeBlowOfDestructionTarget(*o);
                 }
             }
             break;
@@ -7654,10 +7668,10 @@ void RenderWheelWeapon(OBJECT* o)
     VectorCopy(o->Position, TempPosition);
     VectorCopy(o->Angle, TempAngle);
 
-    o->Direction[2] -= (30) * FPS_ANIMATION_FACTOR;
-    o->Angle[2] += o->Direction[2];
+    // Use the elapsed simulation time so extra render passes cannot advance the spin.
+    o->Angle[2] -= 30.f * (25.f - o->LifeTime);
     o->Angle[1] = 90;
-    o->Position[2] += (100.f) * FPS_ANIMATION_FACTOR;
+    o->Position[2] += 100.f;
 
     float Alpha = o->Alpha;
 
