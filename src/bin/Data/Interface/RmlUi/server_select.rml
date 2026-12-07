@@ -21,8 +21,28 @@
 			<div id="server_col" data-class-hidden="!server_list_visible">
 				<div class="server-option-btn server-row paris-small-button" data-for="s : servers" data-class-gray="s.color_gray" data-class-orange="s.color_orange"
 				     data-event-click="serversel_select_server(s.index)"><div class="button-label">{{s.label}}</div>
-					<div class="server-gauge-slot"><div class="server-gauge-fill" data-style-width="s.load_fraction * 100 + '%'"
-					     data-class-tier-low="s.load_fraction < 0.5" data-class-tier-high="s.load_fraction >= 0.8"></div></div>
+					<div class="server-gauge-slot">
+						<div class="server-gauge-segment" style="left: 0%; background-color: #00bd8b;"
+						     data-style-width="(s.load_fraction * 100 > 0 ? (s.load_fraction * 100 &lt; 9.4 ? s.load_fraction * 100 - 0 : 9.4) : 0) + '%'"></div>
+						<div class="server-gauge-segment" style="left: 10%; background-color: #36a967;"
+						     data-style-width="(s.load_fraction * 100 > 10 ? (s.load_fraction * 100 &lt; 19.4 ? s.load_fraction * 100 - 10 : 9.4) : 0) + '%'"></div>
+						<div class="server-gauge-segment" style="left: 20%; background-color: #65ad6a;"
+						     data-style-width="(s.load_fraction * 100 > 20 ? (s.load_fraction * 100 &lt; 29.4 ? s.load_fraction * 100 - 20 : 9.4) : 0) + '%'"></div>
+						<div class="server-gauge-segment" style="left: 30%; background-color: #7fa05a;"
+						     data-style-width="(s.load_fraction * 100 > 30 ? (s.load_fraction * 100 &lt; 39.4 ? s.load_fraction * 100 - 30 : 9.4) : 0) + '%'"></div>
+						<div class="server-gauge-segment" style="left: 40%; background-color: #9f9b51;"
+						     data-style-width="(s.load_fraction * 100 > 40 ? (s.load_fraction * 100 &lt; 49.4 ? s.load_fraction * 100 - 40 : 9.4) : 0) + '%'"></div>
+						<div class="server-gauge-segment" style="left: 50%; background-color: #af7946;"
+						     data-style-width="(s.load_fraction * 100 > 50 ? (s.load_fraction * 100 &lt; 59.4 ? s.load_fraction * 100 - 50 : 9.4) : 0) + '%'"></div>
+						<div class="server-gauge-segment" style="left: 60%; background-color: #c35735;"
+						     data-style-width="(s.load_fraction * 100 > 60 ? (s.load_fraction * 100 &lt; 69.4 ? s.load_fraction * 100 - 60 : 9.4) : 0) + '%'"></div>
+						<div class="server-gauge-segment" style="left: 70%; background-color: #ce4527;"
+						     data-style-width="(s.load_fraction * 100 > 70 ? (s.load_fraction * 100 &lt; 79.4 ? s.load_fraction * 100 - 70 : 9.4) : 0) + '%'"></div>
+						<div class="server-gauge-segment" style="left: 80%; background-color: #d13013;"
+						     data-style-width="(s.load_fraction * 100 > 80 ? (s.load_fraction * 100 &lt; 89.4 ? s.load_fraction * 100 - 80 : 9.4) : 0) + '%'"></div>
+						<div class="server-gauge-segment" style="left: 90%; background-color: #df1807;"
+						     data-style-width="(s.load_fraction * 100 > 90 ? (s.load_fraction * 100 &lt; 99.4 ? s.load_fraction * 100 - 90 : 9.4) : 0) + '%'"></div>
+					</div>
 				</div>
 			</div>
 		</div>
