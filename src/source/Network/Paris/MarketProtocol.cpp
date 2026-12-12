@@ -17,14 +17,18 @@ namespace
 constexpr std::uint8_t Head = 0xFA;
 constexpr std::uint8_t Version = 1;
 constexpr std::uint8_t Capability = 0xE2;
-constexpr std::uint8_t Open = 0xE3;
 constexpr std::uint8_t Search = 0xE4;
 constexpr std::uint8_t SearchResults = 0xE5;
 constexpr std::uint8_t Buy = 0xE6;
 constexpr std::uint8_t BuyResult = 0xE7;
+constexpr std::uint8_t Balances = 0xEA;
 constexpr std::uint8_t Error = 0xEB;
 constexpr std::uint8_t AnyFilter = 0xFF;
 constexpr int ListingHeaderSize = 54;
+constexpr std::uint8_t AdvancedSearchCapability = 0x04;
+constexpr std::uint8_t AdvancedSearchVersion = 1;
+constexpr std::uint8_t AdvancedQualityMask = 0x3F;
+bool g_advancedSearch = false;
 
 bool Connected()
 {
@@ -49,15 +53,6 @@ bool ReadUtf8(const std::uint8_t* data, int size, std::wstring& output)
         reinterpret_cast<const char*>(data), textSize, output.data(), length) == length;
 }
 
-bool SendOpen()
-{
-    constexpr std::uint8_t packet[] = {0xC1, 5, Head, Open, Version};
-    if (!Connected())
-        return false;
-    SocketClient->Send(packet, sizeof(packet));
-    Data.status = L"Abriendo Market…";
-    return true;
-}
 } // namespace
 
 Snapshot Data;
@@ -65,6 +60,7 @@ Snapshot Data;
 bool RequestCapability()
 {
     constexpr std::uint8_t packet[] = {0xC1, 5, Head, Capability, Version};
+    g_advancedSearch = false;
     if (!Connected())
     {
         Data.status = L"Sin conexión con el servidor";
@@ -78,8 +74,28 @@ bool RequestCapability()
 
 bool RequestSearch(std::uint16_t page, std::uint8_t category, std::uint8_t currency, const std::wstring& query, std::uint8_t sort)
 {
-    if (!Connected() || !Data.supported || query.size() > 64 || sort > 1
+    return RequestSearch(page, category, currency, query, sort, {});
+}
+
+bool SupportsAdvancedSearch()
+{
+    return Data.supported && g_advancedSearch;
+}
+
+bool RequestSearch(std::uint16_t page, std::uint8_t category, std::uint8_t currency, const std::wstring& query,
+    std::uint8_t sort, const SearchFilters& filters)
+{
+    const bool useAdvanced = SupportsAdvancedSearch();
+    if (!Connected() || !Data.supported || query.size() > 64 || sort > (useAdvanced ? 2 : 1)
         || (category != AnyFilter && category > 15) || (currency != AnyFilter && currency > 9))
+        return false;
+    const std::array trailer{AdvancedSearchVersion, filters.qualityBits, filters.minLevel,
+        filters.maxLevel, filters.minExcellent, filters.classFamily};
+    if (useAdvanced && ((filters.qualityBits & ~AdvancedQualityMask) != 0
+        || (filters.minLevel != AnyLevel && filters.minLevel > 15)
+        || (filters.maxLevel != AnyLevel && filters.maxLevel > 15)
+        || (filters.minLevel != AnyLevel && filters.maxLevel != AnyLevel && filters.minLevel > filters.maxLevel)
+        || filters.minExcellent > 6 || (filters.classFamily != AnyFilter && filters.classFamily > 6)))
         return false;
     const int utf8Length = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, query.c_str(),
         static_cast<int>(query.size()), nullptr, 0, nullptr, nullptr);
@@ -90,7 +106,9 @@ bool RequestSearch(std::uint16_t page, std::uint8_t category, std::uint8_t curre
             static_cast<int>(query.size()), utf8.data(), utf8Length, nullptr, nullptr) != utf8Length)
         return false;
 
-    const int packetSize = 12 + utf8Length;
+    constexpr int HeaderSize = 12;
+    const auto trailerSize = filters.classFamily == AnyFilter ? trailer.size() - 1 : trailer.size();
+    const int packetSize = HeaderSize + utf8Length + (useAdvanced ? static_cast<int>(trailerSize) : 0);
     std::vector<std::uint8_t> packet(static_cast<std::size_t>(packetSize));
     packet[0] = 0xC1;
     packet[1] = static_cast<std::uint8_t>(packetSize);
@@ -99,12 +117,15 @@ bool RequestSearch(std::uint16_t page, std::uint8_t category, std::uint8_t curre
     packet[4] = Version;
     packet[5] = static_cast<std::uint8_t>(page & 0xFF);
     packet[6] = static_cast<std::uint8_t>(page >> 8);
-    packet[7] = 5;
+    packet[7] = CatalogPageSize;
     packet[8] = category;
     packet[9] = currency;
     packet[10] = sort;
     packet[11] = static_cast<std::uint8_t>(utf8Length);
-    std::copy(utf8.begin(), utf8.end(), packet.begin() + 12);
+    const auto payload = packet.begin() + HeaderSize;
+    std::copy(utf8.begin(), utf8.end(), payload);
+    if (useAdvanced)
+        std::copy_n(trailer.begin(), trailerSize, payload + utf8Length);
     SocketClient->Send(packet.data(), packetSize);
     Data.status = L"Buscando publicaciones…";
     return true;
@@ -139,6 +160,18 @@ bool RequestSetPrice(int slot, std::uint8_t currency, int amount)
     return true;
 }
 
+bool ReadBalances(const std::uint8_t* packet, int size, std::int64_t& zen, std::int64_t& coins)
+{
+    constexpr int HeaderSize = 5;
+    constexpr int PacketSize = HeaderSize + 2 * sizeof(std::int64_t);
+    if (!packet || size != PacketSize || packet[0] != 0xC1 || packet[1] != PacketSize
+        || packet[2] != Head || packet[3] != Balances || packet[4] != Version)
+        return false;
+    std::memcpy(&zen, packet + HeaderSize, sizeof(zen));
+    std::memcpy(&coins, packet + HeaderSize + sizeof(zen), sizeof(coins));
+    return zen >= 0 && coins >= 0;
+}
+
 bool Receive(const std::uint8_t* packet, int size)
 {
     if (!packet || size < 5)
@@ -162,10 +195,11 @@ bool Receive(const std::uint8_t* packet, int size)
         if (size < payloadOffset + 2)
             return false;
         Data.supported = packet[payloadOffset + 1] != 0;
+        g_advancedSearch = size >= payloadOffset + 3 && (packet[payloadOffset + 2] & AdvancedSearchCapability) != 0;
         Data.sellerSearch = size >= payloadOffset + 3 && (packet[payloadOffset + 2] & 1) != 0;
         Data.currencyPricing = size >= payloadOffset + 3 && (packet[payloadOffset + 2] & 2) != 0;
         Data.status = Data.supported ? L"Market disponible" : L"El servidor no habilitó Market";
-        return Data.supported ? SendOpen() : true;
+        return true;
     }
     if (subcode == SearchResults)
     {
@@ -173,8 +207,9 @@ bool Receive(const std::uint8_t* packet, int size)
         const int payloadSize = size - payloadOffset;
         if (payloadSize < 9)
             return false;
+        const int pageSize = payload[3];
         const int count = payload[8];
-        if (count > 5)
+        if (pageSize < 1 || pageSize > CatalogPageSize || count > pageSize)
             return false;
         Snapshot next = Data;
         next.page = static_cast<std::uint16_t>(payload[1] | (payload[2] << 8));

@@ -7,6 +7,7 @@
 #include "UI/Inventory/ItemCameraTarget.h"
 #include <memory>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 struct tagITEM;
@@ -36,17 +37,52 @@ private:
     {
         Rml::String seller;
         Rml::String name;
+        Rml::String level;
         Rml::String price;
         Rml::String currency;
         int index = 0;
+        bool luck = false;
+        bool skill = false;
+        bool excellent = false;
+        bool ancient = false;
         bool operator==(const Row&) const = default;
+    };
+    struct Detail
+    {
+        Rml::String label;
+        Rml::String value;
+        bool highlight = false;
+    };
+    struct QualityControl
+    {
+        int bit = 0;
+        Rml::String label;
+        Rml::String dotClass;
+        bool picked = false;
     };
     struct Model
     {
-        Rml::String status, query, selectedName, selectedSeller, selectedPrice, selectedDetail, sellerInitial;
+        Rml::String status, query, selectedName, selectedSeller, selectedPrice, selectedBalance;
+        Rml::String parisCoins, zen, categoryLabel, currencyLabel;
         int category = 255, currency = 255, sort = 0, selected = -1;
-        bool hasSelection = false;
+        int level = 255, minimumExcellent = 0, qualityBits = 0, extraFilters = 0, classFamily = 255;
+        bool advanced = false;
+        bool referenceArt = false;
+        bool filtersActive = false;
+        bool confirming = false;
+        bool buying = false;
+        bool previous = false;
+        bool next = false;
         std::vector<Row> listings;
+        std::vector<Detail> details;
+        std::vector<QualityControl> qualities{
+            {1, "Excelente", "market-dot market-dot-excellent"},
+            {2, "Ancient", "market-dot market-dot-ancient"},
+            {4, "Luck", "market-dot market-dot-luck"},
+            {8, "Skill", "market-dot market-dot-skill"},
+            {16, "Sockets", "market-dot market-dot-sockets"},
+            {32, "Harmony", "market-dot market-dot-harmony"},
+        };
         bool empty = true;
         int offerCount = 0;
         int page = 0;
@@ -56,26 +92,39 @@ private:
     void BindModel(Rml::DataModelConstructor& constructor, Model& model);
     void SyncModel();
     void BindActions(Rml::DataModelConstructor& constructor);
-    void SelectListing(int index);
+    void BindFilterActions(Rml::DataModelConstructor& constructor);
+    void RefreshFilterLabels();
+    void SyncFilterCapabilities();
+    void StartPurchase(int index);
+    void CancelPurchase();
+    void ConfirmPurchase();
+    void UpdateWallet();
+    void UpdateItemTargets();
+    void UpdateCatalog();
+    void CollectItemDetails(const tagITEM* item);
     void RequestPage(int page);
     void DrawItem(std::size_t index, const Rml::Vector2f& offset, const Rml::Vector2f& size);
     void RequestRefresh();
-    void RequestBuy(int index);
     bool ReceivePacket(const std::uint8_t* packet, int size);
 
     struct ItemPreview { int type = -1, level = 0, excellent = 0, ancient = 0; };
     std::vector<ItemPreview> m_previews;
     std::vector<std::unique_ptr<UI::Items::ItemCameraTarget>> m_itemTargets;
     std::vector<tagITEM*> m_tooltipItems;
+    std::optional<Network::Paris::Market::Listing> m_pendingListing;
+    std::wstring m_purchaseStatus;
     void ClearTooltipItems();
     void UpdateTooltip();
     bool m_tooltipShown = false, m_filtersDirty = false;
     bool m_rowsDirty = true;
+    std::int64_t m_lastCoins = -1, m_lastZen = -2, m_lastPurchaseCoins = -1, m_lastPurchaseZen = -2;
+    int m_lastPurchaseCurrency = -1;
     CManager* m_manager = nullptr;
     std::uint64_t m_capabilityHandler = 0;
     std::uint64_t m_resultsHandler = 0;
     std::uint64_t m_buyHandler = 0;
     std::uint64_t m_errorHandler = 0, m_priceHandler = 0;
+    std::uint64_t m_balanceHandler = 0;
     UI::RmlBridge::ThemedView<Model> m_RmlView{"paris_market",
         [this](Rml::DataModelConstructor& c, Model& model) { BindModel(c, model); },
         {{"Data/Interface/RmlUi/paris_market.rml"}},

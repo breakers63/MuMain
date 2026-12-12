@@ -1,55 +1,240 @@
 {
-  "status": "Publicaciones actualizadas",
-  "query": "",
-  "category": 255,
-  "currency": 255,
-  "sort": 0,
-  "selected": 0,
-  "has_selection": true,
-  "selected_name": "Jewel of Bless +0",
-  "selected_seller": "loki",
-  "selected_price": "100 WCoin",
-  "empty": false,
-  "offer_count": 5,
-  "page": 1,
-  "page_count": 1,
-  "listings": [
-    {
-      "seller": "loki",
-      "name": "Jewel of Bless +0",
-      "price": "100",
-      "currency": "WCoin",
-      "index": 0
+  "states": {
+    "catalog": {
+      "status": "Publicaciones actualizadas",
+      "query": "",
+      "category": 255,
+      "category_label": "",
+      "currency": 255,
+      "currency_label": "",
+      "sort": 2,
+      "class_family": 255,
+      "level": 255,
+      "minimum_excellent": 0,
+      "extra_filters": 0,
+      "filters_active": false,
+      "reference_art": false,
+      "advanced": true,
+      "confirming": false,
+      "buying": false,
+      "selected_name": "Bronze Helm +8",
+      "selected_seller": "Vendedor",
+      "selected_price": "550,000 Zen",
+      "selected_balance": "1,200,000 Zen",
+      "paris_coins": "500 Paris Coins",
+      "zen": "1,200,000 Zen",
+      "empty": false,
+      "offer_count": 3,
+      "page": 1,
+      "page_count": 1,
+      "previous": false,
+      "next": false,
+      "listings": [
+        {
+          "seller": "Vendedor",
+          "name": "Bronze Helm",
+          "level": "+8",
+          "price": "550,000",
+          "currency": "Zen",
+          "index": 0,
+          "luck": true,
+          "skill": false,
+          "excellent": false,
+          "ancient": false
+        },
+        {
+          "seller": "Vendedor",
+          "name": "Silk Helm",
+          "level": "+9",
+          "price": "1",
+          "currency": "Jewel of Bless",
+          "index": 1,
+          "luck": false,
+          "skill": false,
+          "excellent": true,
+          "ancient": false
+        },
+        {
+          "seller": "Vendedor",
+          "name": "Battle Bow",
+          "level": "",
+          "price": "300",
+          "currency": "Paris Coins",
+          "index": 2,
+          "luck": true,
+          "skill": true,
+          "excellent": false,
+          "ancient": false
+        }
+      ],
+      "details": [
+        {
+          "label": "Defensa",
+          "value": "55",
+          "highlight": false
+        },
+        {
+          "label": "Suerte",
+          "value": "",
+          "highlight": true
+        }
+      ],
+      "qualities": [
+        {
+          "bit": 1,
+          "label": "Excelente",
+          "dot_class": "market-dot market-dot-excellent",
+          "picked": false
+        },
+        {
+          "bit": 2,
+          "label": "Ancient",
+          "dot_class": "market-dot market-dot-ancient",
+          "picked": false
+        },
+        {
+          "bit": 4,
+          "label": "Luck",
+          "dot_class": "market-dot market-dot-luck",
+          "picked": false
+        },
+        {
+          "bit": 8,
+          "label": "Skill",
+          "dot_class": "market-dot market-dot-skill",
+          "picked": false
+        },
+        {
+          "bit": 16,
+          "label": "Sockets",
+          "dot_class": "market-dot market-dot-sockets",
+          "picked": false
+        },
+        {
+          "bit": 32,
+          "label": "Harmony",
+          "dot_class": "market-dot market-dot-harmony",
+          "picked": false
+        }
+      ]
     },
-    {
-      "seller": "loki",
-      "name": "Jewel of Soul +0",
-      "price": "200",
-      "currency": "WCoin",
-      "index": 1
-    },
-    {
-      "seller": "loki",
-      "name": "Excellent Sword +0",
-      "price": "300",
-      "currency": "WCoin",
-      "index": 2
-    },
-    {
-      "seller": "loki",
-      "name": "Wings of Condor +0",
-      "price": "400",
-      "currency": "WCoin",
-      "index": 3
-    },
-    {
-      "seller": "loki",
-      "name": "Jewel of Chaos +0",
-      "price": "500",
-      "currency": "WCoin",
-      "index": 4
+    "purchase": {
+      "status": "Publicaciones actualizadas",
+      "query": "",
+      "category": 255,
+      "category_label": "",
+      "currency": 255,
+      "currency_label": "",
+      "sort": 2,
+      "class_family": 255,
+      "level": 255,
+      "minimum_excellent": 0,
+      "extra_filters": 0,
+      "filters_active": false,
+      "reference_art": false,
+      "advanced": true,
+      "confirming": true,
+      "buying": false,
+      "selected_name": "Bronze Helm +8",
+      "selected_seller": "Vendedor",
+      "selected_price": "550,000 Zen",
+      "selected_balance": "1,200,000 Zen",
+      "paris_coins": "500 Paris Coins",
+      "zen": "1,200,000 Zen",
+      "empty": false,
+      "offer_count": 3,
+      "page": 1,
+      "page_count": 1,
+      "previous": false,
+      "next": false,
+      "listings": [
+        {
+          "seller": "Vendedor",
+          "name": "Bronze Helm",
+          "level": "+8",
+          "price": "550,000",
+          "currency": "Zen",
+          "index": 0,
+          "luck": true,
+          "skill": false,
+          "excellent": false,
+          "ancient": false
+        },
+        {
+          "seller": "Vendedor",
+          "name": "Silk Helm",
+          "level": "+9",
+          "price": "1",
+          "currency": "Jewel of Bless",
+          "index": 1,
+          "luck": false,
+          "skill": false,
+          "excellent": true,
+          "ancient": false
+        },
+        {
+          "seller": "Vendedor",
+          "name": "Battle Bow",
+          "level": "",
+          "price": "300",
+          "currency": "Paris Coins",
+          "index": 2,
+          "luck": true,
+          "skill": true,
+          "excellent": false,
+          "ancient": false
+        }
+      ],
+      "details": [
+        {
+          "label": "Defensa",
+          "value": "55",
+          "highlight": false
+        },
+        {
+          "label": "Suerte",
+          "value": "",
+          "highlight": true
+        }
+      ],
+      "qualities": [
+        {
+          "bit": 1,
+          "label": "Excelente",
+          "dot_class": "market-dot market-dot-excellent",
+          "picked": false
+        },
+        {
+          "bit": 2,
+          "label": "Ancient",
+          "dot_class": "market-dot market-dot-ancient",
+          "picked": false
+        },
+        {
+          "bit": 4,
+          "label": "Luck",
+          "dot_class": "market-dot market-dot-luck",
+          "picked": false
+        },
+        {
+          "bit": 8,
+          "label": "Skill",
+          "dot_class": "market-dot market-dot-skill",
+          "picked": false
+        },
+        {
+          "bit": 16,
+          "label": "Sockets",
+          "dot_class": "market-dot market-dot-sockets",
+          "picked": false
+        },
+        {
+          "bit": 32,
+          "label": "Harmony",
+          "dot_class": "market-dot market-dot-harmony",
+          "picked": false
+        }
+      ]
     }
-  ],
-  "selected_detail": "Joyas - +0",
-  "seller_initial": "l"
+  }
 }
