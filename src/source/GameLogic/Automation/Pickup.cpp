@@ -15,6 +15,9 @@ extern int TargetY;
 
 namespace GameLogic::Automation
 {
+// Ground IDs use only the low bits. Set the high bit after the Paris server advertises support.
+constexpr int HelperPickupFlag = 0x8000;
+
 // Straight-line tile distance, rounded up, as the auto-helper measures it.
 static int TileDistance(int fromX, int fromY, int toX, int toY)
 {
@@ -23,7 +26,7 @@ static int TileDistance(int fromX, int fromY, int toX, int toY)
     return static_cast<int>(std::ceil(std::sqrt(static_cast<double>(dx * dx + dy * dy))));
 }
 
-PickupResult PickUpItem(int itemIndex, int maximumDistance)
+PickupResult PickUpItem(int itemIndex, int maximumDistance, bool markHelperPickup)
 {
     if (itemIndex < 0 || itemIndex >= MAX_ITEMS)
     {
@@ -72,7 +75,7 @@ PickupResult PickUpItem(int itemIndex, int maximumDistance)
     }
 
     SendGetItem = itemIndex;
-    SocketClient->ToGameServer()->SendPickupItemRequest(itemIndex);
+    SocketClient->ToGameServer()->SendPickupItemRequest(markHelperPickup ? itemIndex | HelperPickupFlag : itemIndex);
     return PickupResult::Requested;
 }
 } // namespace GameLogic::Automation

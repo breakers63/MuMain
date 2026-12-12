@@ -1038,7 +1038,8 @@ namespace MUHelper
             if (distance > 1) { DeleteItem(m_iCurrentItem); return 1; }
         }
         using GameLogic::Automation::PickupResult;
-        const PickupResult result = GameLogic::Automation::PickUpItem(m_iCurrentItem, m_iObtainingDistance);
+        const PickupResult result = GameLogic::Automation::PickUpItem(
+            m_iCurrentItem, m_iObtainingDistance, m_pickupPolicySupported.load(std::memory_order_relaxed));
 
         switch (result)
         {

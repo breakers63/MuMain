@@ -52,5 +52,5 @@ inline constexpr float PickupReach = 2.0f;
 // Walks to the drop and picks it up. `itemIndex` is the client's slot in
 // the dropped-item table, `maximumDistance` the caller's own limit in
 // tiles.
-PickupResult PickUpItem(int itemIndex, int maximumDistance);
+PickupResult PickUpItem(int itemIndex, int maximumDistance, bool markHelperPickup = false);
 } // namespace GameLogic::Automation

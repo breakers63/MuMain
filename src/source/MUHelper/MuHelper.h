@@ -29,6 +29,7 @@ namespace MUHelper
 		void TriggerStart();
 		void TriggerStop();
 		bool IsActive() { return m_bActive; }
+		void SetPickupPolicySupported(bool supported) { m_pickupPolicySupported.store(supported, std::memory_order_relaxed); }
 		void AddCost(int iCost) { m_iTotalCost += iCost; }
 		int GetTotalCost() { return m_iTotalCost; }
 
@@ -78,6 +79,7 @@ namespace MUHelper
 		POINT m_posOriginal;
 		std::thread m_timerThread;
 		std::atomic<bool> m_bActive;
+		std::atomic<bool> m_pickupPolicySupported{false};
 		std::set<int> m_setTargets;
 		std::set<int> m_setTargetsAttacking;
 		std::set<int> m_setItems;

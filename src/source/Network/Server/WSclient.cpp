@@ -2,6 +2,7 @@
 #include "UI/NPCs/ServiceDialogState.h"
 #include "stdafx.h"
 #include "Network/Paris/EventDeviceProtocol.h"
+#include "Network/Paris/MuHelperStatusFlags.h"
 #include "GameLogic/Items/PendingItemUses.h"
 #include "UI/Inventory/InventoryCtrl.h"
 #include "Character/SelectionPages.h"
@@ -1642,6 +1643,13 @@ void ReceiveMuHelperStatusUpdate(std::span<const BYTE> ReceiveBuffer)
         return;
     }
 
+    const auto flags = Network::Paris::DecodeMuHelperStatusFlags(pMuHelperStatus->ConsumeMoney);
+    if (pMuHelperStatus->Pause || !flags.consumesMoney)
+    {
+        MUHelper::g_MuHelper.SetPickupPolicySupported(
+            !pMuHelperStatus->Pause && flags.pickupPolicySupported);
+    }
+
     if (pMuHelperStatus->Pause)
     {
         MUHelper::g_MuHelper.Stop();
@@ -1650,7 +1658,7 @@ void ReceiveMuHelperStatusUpdate(std::span<const BYTE> ReceiveBuffer)
     {
         MUHelper::g_MuHelper.Start();
 
-        if (pMuHelperStatus->Money > 0 && pMuHelperStatus->ConsumeMoney)
+        if (pMuHelperStatus->Money > 0 && flags.consumesMoney)
         {
             MUHelper::g_MuHelper.AddCost(pMuHelperStatus->Money);
             int iTotalCost = MUHelper::g_MuHelper.GetTotalCost();

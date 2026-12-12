@@ -3,10 +3,32 @@
 #include <doctest.h>
 
 #include "Core/Globals/_enum.h"
+#include "Network/Paris/MuHelperStatusFlags.h"
 #include "UI/MuHelper/MuHelperShared.h"
 
 using UI::MuHelper::ClassFeatures;
 using UI::MuHelper::ResolveClassFeatures;
+
+TEST_CASE("Paris Helper pickup signature does not change the money flag [ui][muhelper]")
+{
+    using Network::Paris::DecodeMuHelperStatusFlags;
+
+    const auto legacyStart = DecodeMuHelperStatusFlags(0);
+    CHECK_FALSE(legacyStart.consumesMoney);
+    CHECK_FALSE(legacyStart.pickupPolicySupported);
+
+    const auto legacyDebit = DecodeMuHelperStatusFlags(1);
+    CHECK(legacyDebit.consumesMoney);
+    CHECK_FALSE(legacyDebit.pickupPolicySupported);
+
+    const auto signedStart = DecodeMuHelperStatusFlags(0x31485000);
+    CHECK_FALSE(signedStart.consumesMoney);
+    CHECK(signedStart.pickupPolicySupported);
+
+    const auto signedDebit = DecodeMuHelperStatusFlags(0x31485001);
+    CHECK(signedDebit.consumesMoney);
+    CHECK(signedDebit.pickupPolicySupported);
+}
 
 // Each expectation below is one of native's RegisterBtnCharacter/RegisterBoxCharacter/
 // RegisterIconCharacter/RegisterTextCharacter calls, restated per class.
