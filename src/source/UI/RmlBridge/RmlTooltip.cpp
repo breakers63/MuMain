@@ -30,6 +30,13 @@ namespace UI::RmlBridge::Tooltip
         {
             Rml::String text;
             Rml::String customColor, customBackground;
+            Rml::String buffValue, buffIcon;
+            bool buffTitle = false;
+            bool buffTime = false;
+            bool buffStatus = false;
+            bool buffEffect = false;
+            bool buffPositive = false;
+            bool buffNegative = false;
             bool colorBlue = false;
             bool colorGray = false;
             bool colorRed = false;
@@ -56,6 +63,7 @@ namespace UI::RmlBridge::Tooltip
             float posX = 0.0f;
             float posY = 0.0f;
             bool centerText = false;
+            bool buffCard = false;
             // What the native text renderer would use under the caller's transform -- the legacy
             // theme's tooltip.rml binds these to match RenderTipTextList(); others may ignore them.
             float textPx = 0.0f;
@@ -81,6 +89,9 @@ namespace UI::RmlBridge::Tooltip
         // as RenderTipTextList() uses), not from RmlUi's font metrics, which round differently.
         void ApplyNativeMetrics(TooltipRmlModel& model, const Config& config)
         {
+            model.buffCard = config.box == Config::Box::BuffCard;
+            if (model.buffCard)
+                return; // The buff card gets all dimensions from its stylesheet.
             const UI::Scaling::Transform transform = config.transform.value_or(UI::Scaling::TypographyUnitsTransform(
                 static_cast<int>(WindowWidth), static_cast<int>(WindowHeight)));
             model.centerText = (config.textAlign == Config::TextAlign::Center);
@@ -141,11 +152,20 @@ namespace UI::RmlBridge::Tooltip
             line.RegisterMember("highlight_darkyellow", &TooltipLineEntry::highlightDarkYellow);
             line.RegisterMember("highlight_greenblue", &TooltipLineEntry::highlightGreenBlue);
             line.RegisterMember("bold", &TooltipLineEntry::bold);
+            line.RegisterMember("buff_value", &TooltipLineEntry::buffValue);
+            line.RegisterMember("buff_icon", &TooltipLineEntry::buffIcon);
+            line.RegisterMember("buff_title", &TooltipLineEntry::buffTitle);
+            line.RegisterMember("buff_time", &TooltipLineEntry::buffTime);
+            line.RegisterMember("buff_status", &TooltipLineEntry::buffStatus);
+            line.RegisterMember("buff_effect", &TooltipLineEntry::buffEffect);
+            line.RegisterMember("buff_positive", &TooltipLineEntry::buffPositive);
+            line.RegisterMember("buff_negative", &TooltipLineEntry::buffNegative);
             line.RegisterMember("is_half_spacer", &TooltipLineEntry::isHalfSpacer);
             line.RegisterMember("is_full_spacer", &TooltipLineEntry::isFullSpacer);
             c.RegisterArray<std::vector<TooltipLineEntry>>();
 
             c.Bind("lines", &model.lines);
+            c.Bind("buff_card", &model.buffCard);
             c.Bind("pos_x", &model.posX);
             c.Bind("pos_y", &model.posY);
             c.Bind("center_text", &model.centerText);
@@ -181,6 +201,14 @@ namespace UI::RmlBridge::Tooltip
             entry.customColor = line.customColor;
             entry.customBackground = line.customBackground;
             entry.bold = line.bold;
+            entry.buffValue = line.buffValue;
+            entry.buffIcon = line.buffIcon;
+            entry.buffTitle = line.buffRole == Line::BuffRole::Title;
+            entry.buffTime = line.buffRole == Line::BuffRole::Time;
+            entry.buffStatus = line.buffRole == Line::BuffRole::Status;
+            entry.buffEffect = line.buffRole == Line::BuffRole::Effect;
+            entry.buffPositive = entry.buffEffect && line.buffValue.starts_with('+');
+            entry.buffNegative = entry.buffEffect && line.buffValue.starts_with('-');
             entry.isHalfSpacer = (line.kind == Line::Kind::HalfSpacer);
             entry.isFullSpacer = (line.kind == Line::Kind::FullSpacer);
 
@@ -217,6 +245,7 @@ namespace UI::RmlBridge::Tooltip
             };
             assign(model.lines, std::move(next.lines), "lines");
             assign(model.centerText, next.centerText, "center_text");
+            assign(model.buffCard, next.buffCard, "buff_card");
             assign(model.textPx, next.textPx, "text_px");
             assign(model.borderPx, next.borderPx, "border_px");
             assign(model.borderColor, std::move(next.borderColor), "border_color");
@@ -226,6 +255,31 @@ namespace UI::RmlBridge::Tooltip
             assign(model.boldLineHeightPx, next.boldLineHeightPx, "bold_line_height_px");
             assign(model.buttonHint, next.buttonHint, "button_hint");
             return changed;
+        }
+
+        void MeasureLegacyWidth(Rml::Element& panel, const Config& config)
+        {
+            float maxLineWidth = 0.0f;
+            const int lineCount = panel.GetNumChildren();
+            for (int i = 0; i < lineCount && i < static_cast<int>(config.lines.size()); ++i)
+            {
+                const Line& line = config.lines[static_cast<size_t>(i)];
+                if (line.kind != Line::Kind::Text)
+                    continue; // spacer lines render no text -- nothing to measure.
+                if (Rml::Element* lineElement = panel.GetChild(i))
+                    maxLineWidth = std::max(maxLineWidth, static_cast<float>(Rml::ElementUtilities::GetStringWidth(lineElement, line.text)));
+            }
+            // +1px slack -- GetStringWidth() is a font-metrics estimate, not a guarantee against
+            // sub-pixel rounding wrapping the very last character early.
+            const std::string width = std::to_string(static_cast<int>(maxLineWidth) + 1) + "px";
+            if (width != s_PanelWidth)
+            {
+                panel.SetProperty("width", width);
+                s_PanelWidth = width;
+            }
+
+            // Lay out again at that width, so the box below has the final wrapped height.
+            s_View.Document()->UpdateDocument();
         }
 
         // Lays the panel out for the model's content and measures it. The context update creates the
@@ -247,31 +301,13 @@ namespace UI::RmlBridge::Tooltip
             // from that instead of trusting auto-sizing.
             Measurement measured;
             measured.dpRatio = context.GetDensityIndependentPixelRatio();
-            Rml::Element* panel = s_View.Document()->GetElementById("tooltip_panel");
+            const char* panelId = config.box == Config::Box::BuffCard ? "tooltip_buff_card" : "tooltip_panel";
+            Rml::Element* panel = s_View.Document()->GetElementById(panelId);
             if (!panel)
                 return measured;
 
-            float maxLineWidth = 0.0f;
-            const int lineCount = panel->GetNumChildren();
-            for (int i = 0; i < lineCount && i < static_cast<int>(config.lines.size()); ++i)
-            {
-                const Line& line = config.lines[static_cast<size_t>(i)];
-                if (line.kind != Line::Kind::Text)
-                    continue; // spacer lines render no text -- nothing to measure.
-                if (Rml::Element* lineElement = panel->GetChild(i))
-                    maxLineWidth = std::max(maxLineWidth, static_cast<float>(Rml::ElementUtilities::GetStringWidth(lineElement, line.text)));
-            }
-            // +1px slack -- GetStringWidth() is a font-metrics estimate, not a guarantee against
-            // sub-pixel rounding wrapping the very last character early.
-            const std::string width = std::to_string(static_cast<int>(maxLineWidth) + 1) + "px";
-            if (width != s_PanelWidth)
-            {
-                panel->SetProperty("width", width);
-                s_PanelWidth = width;
-            }
-
-            // Lay out again at that width, so the box below has the final wrapped height.
-            s_View.Document()->UpdateDocument();
+            if (config.box != Config::Box::BuffCard)
+                MeasureLegacyWidth(*panel, config);
 
             // #tooltip_panel's own box, not the document's: the document body spans the viewport.
             const Rml::Box& box = panel->GetBox();
@@ -313,14 +349,29 @@ namespace UI::RmlBridge::Tooltip
         return document ? document->GetElementById("tooltip_item_preview") : nullptr;
     }
 
-    void Show(const Config& config, Owner owner)
+    void Show(const Config& requested, Owner owner)
     {
-        if (!RmlUiRuntime::Instance().IsCreated() || config.lines.empty())
+        if (!RmlUiRuntime::Instance().IsCreated() || requested.lines.empty())
             return;
 
         if (!s_View.Ensure())
             return;
 
+        // A custom theme may still ship an older override of tooltip.rml.
+        std::optional<Config> fallback;
+        if (requested.box == Config::Box::BuffCard &&
+            !s_View.Document()->GetElementById("tooltip_buff_card"))
+        {
+            fallback = requested;
+            fallback->box = Config::Box::TipTextList;
+            for (auto& line : fallback->lines)
+            {
+                line.bold = line.buffRole == Line::BuffRole::Title;
+                if (!line.buffValue.empty())
+                    line.text += " " + line.buffValue;
+            }
+        }
+        const auto& config = fallback ? *fallback : requested;
         s_CurrentOwner = owner;
         s_RefreshEachFrame = config.refreshEachFrame;
         s_Refreshed = true;

@@ -55,6 +55,7 @@
 #include "UI/Dialogs/CustomMessageBox.h"
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Tooltip/LegacyTextListTooltip.h"
+#include "UI/Tooltip/ItemTooltipText.h"
 #include "UI/Scaling/UITransform.h"
 #include "UI/Inventory/MyShopInventory.h" // ShowPersonalShopItemValueDialog
 #include "GameLogic/Events/w_CursedTemple.h"
@@ -1704,14 +1705,15 @@ void GetSpecialOptionText(int Type, wchar_t* Text, WORD Option, BYTE Value, int 
 
 // (sx, sy) in the screen's 640x480 stretch, `screen`.
 static void RenderItemInfo(const UI::Scaling::Transform& screen, int sx, int sy, ITEM* ip, bool Sell, int Inventype,
-                           bool bItemTextListBoxUse, bool itemPreview)
+                           bool bItemTextListBoxUse, bool itemPreview,
+                           std::vector<UI::RmlBridge::Tooltip::Line>* marketText = nullptr)
 {
     // Unconditional: the early returns below (and the pet-item delegation further down, which
     // renders its own tooltip via giPetManager::RenderPetItemInfo() instead) used to mean "this
     // frame draws nothing" under the old per-frame native draw -- already equivalent to "hidden"
     // for that item. The shared tooltip document is persistent, so this replicates that; the real
     // Show() call near the end of this function makes it visible again once actually reached.
-    UI::Tooltip::HideLegacyTextList();
+    if (!marketText) UI::Tooltip::HideLegacyTextList();
 
     if (ip->Type == -1)
         return;
@@ -1736,7 +1738,7 @@ static void RenderItemInfo(const UI::Scaling::Transform& screen, int sx, int sy,
         TextList[i][0] = 0;
     }
 
-    if (!Sell && (GameLogic::Items::IsDarkLordPet(ip)))
+    if (!marketText && !Sell && GameLogic::Items::IsDarkLordPet(ip))
     {
         static DebouncedAction debouncedPetInfoRequest([ip, Inventype]()
             {
@@ -5217,15 +5219,16 @@ static void RenderItemInfo(const UI::Scaling::Transform& screen, int sx, int sy,
 
     if (!bItemTextListBoxUse)
     {
-        bool bThisisEquippedItem = false;
-
-        mu::ui::window::CInventoryCtrl* pNewInventoryCtrl = g_pMyInventory->GetInventoryCtrl();
-        ITEM* pFindItem = pNewInventoryCtrl->FindItemByKey(ip->Key);
-        (pFindItem == NULL) ? bThisisEquippedItem = true : bThisisEquippedItem = false;
-
-        TextNum = g_csItemOption.RenderSetOptionListInItem(ip, TextNum, bThisisEquippedItem);
+        const bool equipped = !marketText && g_pMyInventory->GetInventoryCtrl()->FindItemByKey(ip->Key) == nullptr;
+        TextNum = g_csItemOption.RenderSetOptionListInItem(ip, TextNum, equipped);
 
         TextNum = g_SocketItemMgr.AttachToolTipForSocketItem(ip, TextNum);
+
+        if (marketText)
+        {
+            *marketText = UI::Tooltip::ReadMarketItemText(TextNum, *ip);
+            return;
+        }
 
         SIZE TextSize = { 0, 0 };
         int	Height = 0;
@@ -5488,6 +5491,45 @@ void RenderItemInfoAtPx(float x, float y, ITEM* ip, bool Sell, int Inventype, bo
 {
     InScreenSpace(x, y, [&](const UI::Scaling::Transform& screen, int sx, int sy)
                   { RenderItemInfo(screen, sx, sy, ip, Sell, Inventype, bItemTextListBoxUse, itemPreview); });
+}
+
+std::vector<UI::RmlBridge::Tooltip::Line> UI::Tooltip::CollectMarketItemText(const tagITEM& item)
+{
+    if (item.Type < 0 || item.Type >= MAX_ITEM || !Hero || !CharacterAttribute)
+        return {};
+
+    struct ScopedTextList
+    {
+        decltype(TextList) text;
+        decltype(TextListColor) colors;
+        decltype(TextBold) bold;
+        const int textCount = TextNum;
+        const int skippedCount = SkipNum;
+
+        ScopedTextList()
+        {
+            std::memcpy(text, TextList, sizeof text);
+            std::memcpy(colors, TextListColor, sizeof colors);
+            std::memcpy(bold, TextBold, sizeof bold);
+        }
+
+        ~ScopedTextList()
+        {
+            std::memcpy(TextList, text, sizeof text);
+            std::memcpy(TextListColor, colors, sizeof colors);
+            std::memcpy(TextBold, bold, sizeof bold);
+            TextNum = textCount;
+            SkipNum = skippedCount;
+        }
+    } restore;
+
+    ITEM preview = item;
+    std::vector<RmlBridge::Tooltip::Line> lines;
+    InScreenSpace(0, 0, [&](const UI::Scaling::Transform& screen, int x, int y)
+    {
+        RenderItemInfo(screen, x, y, &preview, false, 0, false, false, &lines);
+    });
+    return lines;
 }
 
 void RenderRepairInfoAtPx(float x, float y, ITEM* ip, bool Sell)

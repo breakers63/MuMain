@@ -41,10 +41,11 @@ bool Receive(const std::uint8_t* packet, int size)
             for (const auto& value : members)
             {
                 MemberStatus member{value.at("name"), value.at("level"), value.at("resets"), value.at("health"),
-                    value.at("maximumHealth"), value.at("mana"), value.at("maximumMana"), value.at("buffs").get<std::vector<int>>()};
+                    value.at("maximumHealth"), value.at("mana"), value.at("maximumMana"), value.at("buffs").get<std::vector<int>>(),
+                    value.value("shield", 0), value.value("maximumShield", 0)};
                 if (member.name.empty() || member.name.size() > 32 || member.level < 0 || member.resets < 0
                     || member.health < 0 || member.maximumHealth < 0 || member.mana < 0 || member.maximumMana < 0
-                    || member.buffs.size() > 8) return false;
+                    || member.shield < 0 || member.maximumShield < 0 || member.buffs.size() > 8) return false;
                 for (int id : member.buffs) if (id < 1 || id > 160) return false;
                 for (const auto& previous : next.members) if (previous.name == member.name) return false;
                 next.members.push_back(std::move(member));

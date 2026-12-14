@@ -2,9 +2,9 @@
 
 
 
-La nueva base esta en `C:\Users\WOoS\MuMain-Paris-RmlUi`. El cliente anterior
+La nueva base esta en el repositorio del cliente Vulkan basado en SDL3 y RmlUi. El cliente anterior
 
-permanece en `C:\Users\WOoS\SrcLadoClienteMuMain-SDL3`; no sustituirlo hasta
+permanece en su instalación independiente; no sustituirlo hasta
 
 comprobar el acceso mediante Jugar.exe y las funciones del servidor.
 
@@ -81,6 +81,13 @@ y actuales puede cerrar el cliente al abrir un sistema custom.
   Las acciones siguen usando el Helper de la base nueva. Configuracion y detalle
 
   heredan el marco dorado, con titulo y pestanas adaptados.
+
+### MU Helper en el tema Paris Dorado
+
+- En **Obtencion**, abre **Filtros de recogida** para elegir tipos de equipo, rarezas y objetos soltados por jugadores. Los filtros por nombre de evento se sugieren al inicializar la configuracion. Guarda la configuracion para conservar tus cambios.
+- En **Opciones**, ajusta el radio de movimiento, la espera tras cambiar de mapa y la pausa entre habilidades. Las opciones disponibles dependen de los permisos del servidor y de la membresia.
+- Con el Helper en funcionamiento, pulsa **OFF Helper** para consultar el cupo, el tiempo usado y restante, la tarifa y los ajustes que se aplicaran sin conexion. Al confirmar, el personaje sigue cazando mientras la cuenta esta desconectada. Volver a entrar termina esa sesion offline.
+- Pasa el cursor por una mejora activa o una ranura de mejora del Helper para consultar su efecto. Cuando el servidor envia una duracion, la ficha muestra el tiempo restante y la hora local de finalizacion.
 
 - El codigo de monstruos custom y la capa pequena compilaron dentro de `MuClient.lib`.
 

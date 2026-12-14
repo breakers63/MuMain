@@ -454,6 +454,8 @@
 #panel.shopnotice .gcd-sprite-middle, #panel.shopnotice .gcd-sprite-bottom,
 #panel.shopnotice .gcd-header-rail { display: none; }
 #panel.shopnotice .gcd-header-title { top: 10dp; color: #ffd582; font-weight: bold; font-family: "token(font-login-display)"; }
+
+body #off-helper-dialog { font-family: "Tahoma"; }
 #panel.shopnotice .gcd-body { padding: 38dp 12dp 36dp 12dp; }
 #panel.shopnotice .gcd-line { text-align: center; }
 #panel.shopnotice #gcd_btn_primary { left: 50%; margin-left: -30dp; bottom: 8dp; width: 60dp; height: 19dp; line-height: 19dp; padding: 0; color: #fff0cb; decorator: image(paris-notice-button); font-weight: bold; }

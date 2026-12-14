@@ -2,20 +2,27 @@
 <head>
 	<title>Duel</title>
 	<link type="text/rcss" href="base.rcss"/>
-	<link type="text/rcss" href="duel_window.rcss"/>
+	<link type="text/rcss" href="../../duel_scoreboard.rcss"/>
 </head>
 <body data-model="duel_window">
-	<!-- The duel score window (CDuelWindow) above the bottom HUD's right end: both duellists' names and
-	     scores. Its workspace slot places #panel at the bottom HUD's scale. Text does not scale: each value takes
-	     the native bold text size and cancels the scale with the inverse one. Takes no pointer events,
-	     as the original took none. -->
+	<!-- The workspace anchors the right edge and floor of the placement slot to the bottom HUD. -->
 	<div class="screen">
 		<div id="panel">
-			<div id="back"></div>
-			<span class="duel-text hero counter-scaled" id="hero_name" data-style-font-size="bold_text_px + 'px'">{{hero_name}}</span>
-			<span class="duel-text hero counter-scaled" id="hero_score" data-style-font-size="bold_text_px + 'px'">{{hero_score}}</span>
-			<span class="duel-text enemy counter-scaled" id="enemy_name" data-style-font-size="bold_text_px + 'px'">{{enemy_name}}</span>
-			<span class="duel-text enemy counter-scaled" id="enemy_score" data-style-font-size="bold_text_px + 'px'">{{enemy_score}}</span>
+			<div class="duel-scoreboard">
+				<div class="duel-frame duel-center"></div>
+				<div class="duel-frame duel-top-left"></div><div class="duel-frame duel-top"></div><div class="duel-frame duel-top-right"></div>
+				<div class="duel-frame duel-left"></div><div class="duel-frame duel-right"></div>
+				<div class="duel-frame duel-bottom-left"></div><div class="duel-frame duel-bottom"></div><div class="duel-frame duel-bottom-right"></div>
+				<div class="duel-heading">DUELO</div>
+				<div class="duel-divider"></div>
+				<span class="duel-role duel-hero" aria-hidden="true"></span>
+				<div class="duel-name duel-hero"><span class="duel-text">{{hero_name}}</span></div>
+				<div class="duel-score duel-hero"><span class="duel-text">{{hero_score}}</span></div>
+				<span class="duel-score-separator" aria-hidden="true">–</span>
+				<div class="duel-name duel-enemy"><span class="duel-text">{{enemy_name}}</span></div>
+				<div class="duel-score duel-enemy"><span class="duel-text">{{enemy_score}}</span></div>
+				<span class="duel-role duel-enemy" aria-hidden="true"></span>
+			</div>
 		</div>
 	</div>
 </body>

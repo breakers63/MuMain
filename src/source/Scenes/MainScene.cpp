@@ -4,6 +4,7 @@
 
 #include "stdafx.h"
 #include "Network/Paris/ItemDyeProtocol.h"
+#include "Network/Paris/RankedArenaClient.h"
 #include "UI/SocialMusic/SocialMusic.h"
 #include "Render/Weather/WeatherRenderer.h"
 #include "App/Control/ControlTaps.h"
@@ -353,6 +354,7 @@ void MoveMainScene()
     }
 
     InitializeSceneFrame();
+    Network::Paris::RankedArena::PollBadges();
 
     // While the reconnect dialog is up it's modal: block world clicks so they
     // don't move the hero and instead reach the dialog's Cancel button.

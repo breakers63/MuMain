@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "UI/Dialogs/ParisStorePriceWindow.h"
+#include "Data/Translation/ParisMarketText.h"
+#include "Core/Utilities/StringUtils.h"
 #include "GameLogic/Items/MarketPrice.h"
 #include "Network/Paris/MarketProtocol.h"
 #include "Render/Items/ItemPreviewFit.h"
@@ -14,7 +16,12 @@
 
 namespace mu::ui::window
 {
-namespace { constexpr DWORD InterfaceId = 0x50535052u; }
+namespace
+{
+constexpr DWORD InterfaceId = 0x50535052u;
+namespace Text = Data::Translation::ParisMarket;
+constexpr auto PriceLabels = std::to_array({"price_heading", "price_publish_label", "price_cancel_label", "price_close_label"});
+}
 CParisStorePriceWindow* g_pParisStorePriceWindow = nullptr;
 CParisStorePriceWindow::~CParisStorePriceWindow() { Release(); }
 bool CParisStorePriceWindow::Create(CManager* manager)
@@ -46,6 +53,10 @@ void CParisStorePriceWindow::BindModel(Rml::DataModelConstructor& c, Model& mode
     row.RegisterMember("name", &Row::name); row.RegisterMember("amount", &Row::amount);
     row.RegisterMember("index", &Row::index); row.RegisterMember("enabled", &Row::enabled);
     c.RegisterArray<std::vector<Row>>(); c.Bind("rows", &model.rows); c.Bind("status", &model.status);
+    c.BindFunc(PriceLabels[0], [](Rml::Variant& value) { value = StringUtils::WideToNarrow(Text::Get(Text::Label::SellItem)); });
+    c.BindFunc(PriceLabels[1], [](Rml::Variant& value) { value = StringUtils::WideToNarrow(Text::Get(Text::Label::ListItem)); });
+    c.BindFunc(PriceLabels[2], [](Rml::Variant& value) { value = StringUtils::WideToNarrow(I18N::Game::Cancel); });
+    c.BindFunc(PriceLabels[3], [](Rml::Variant& value) { value = StringUtils::WideToNarrow(I18N::Game::Close); });
     c.BindEventCallback("price_adjust", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
     { if (args.size() == 2) Adjust(args[0].Get<int>(), args[1].Get<int>()); });
     c.BindEventCallback("price_apply", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { Resolve(true); });
@@ -70,8 +81,14 @@ bool CParisStorePriceWindow::OpenWindow(ITEM* item, std::function<void(std::uint
     m_apply = std::move(apply); m_cancel = std::move(cancel);
     m_extended = Network::Paris::Market::Data.supported && Network::Paris::Market::Data.currencyPricing;
     auto& model = m_RmlView.GetModel(); model.rows.clear(); model.status.clear();
-    constexpr const char* Names[]{"Zen:", "Paris Coins:", "Bless:", "Soul:", "Life:", "Creation:", "Chaos:"};
-    for (int i = 0; i < 7; ++i) model.rows.push_back({Names[i], "0", i, i == 0 || m_extended});
+    for (std::size_t i = 0; i < Network::Paris::Market::WalletCurrencies.size(); ++i)
+    {
+        const auto currency = Network::Paris::Market::WalletCurrencies[i];
+        model.rows.push_back({StringUtils::WideToNarrow(Text::CurrencyName(currency, true)), "0",
+            static_cast<int>(i), i == 0 || m_extended});
+    }
+    for (const char* key : PriceLabels)
+        m_RmlView.MarkDirty(key);
     m_RmlView.MarkDirty("rows"); m_RmlView.MarkDirty("status");
     Show(true);
     if (!Network::Paris::Market::Data.supported) Network::Paris::Market::RequestCapability();
@@ -145,7 +162,7 @@ void CParisStorePriceWindow::Resolve(bool apply)
         price = GameLogic::Items::MarketPrice::Select(amounts, extended);
         if (!price)
         {
-            m_RmlView.GetModel().status = "Indica una cantidad válida en una sola moneda.";
+            m_RmlView.GetModel().status = StringUtils::WideToNarrow(Text::Get(Text::Label::InvalidPrice));
             m_RmlView.MarkDirty("status"); return;
         }
     }

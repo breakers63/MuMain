@@ -1,6 +1,7 @@
 #pragma once
 
 #include "UI/Core/WindowObject.h"
+#include "UI/RmlBridge/RmlElementTooltip.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
 #include <RmlUi/Core/Types.h>
@@ -78,6 +79,7 @@ namespace mu::ui::window
         bool m_bFilterByBuffSkills = false;
         std::vector<int> m_aiSkillsToRender;
         bool m_bEntriesDirty = true;
+        UI::RmlBridge::ElementTooltip m_BuffTooltip;
 
         void BindRmlModel(Rml::DataModelConstructor& c, MuHelperSkillPickerRmlModel& model);
         UI::RmlBridge::ThemedView<MuHelperSkillPickerRmlModel> m_RmlView{"mu_helper_skill_picker",

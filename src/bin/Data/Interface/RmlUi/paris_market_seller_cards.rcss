@@ -1,0 +1,96 @@
+/* The same portrait cells as Classic MarketSellerCards.h. Cell 7 is the unknown-class art. */
+@spritesheet market-seller-portraits {
+    src: "../MarketParis/MarketParis_SellerCards.tga";
+    market-seller-0:   0px   0px 208px 320px;
+    market-seller-1: 208px   0px 208px 320px;
+    market-seller-2: 416px   0px 208px 320px;
+    market-seller-3: 624px   0px 208px 320px;
+    market-seller-4:   0px 320px 208px 320px;
+    market-seller-5: 208px 320px 208px 320px;
+    market-seller-6: 416px 320px 208px 320px;
+    market-seller-7: 624px 320px 208px 320px;
+}
+
+.market-seller-list { gap: 7dp; padding-top: 6dp; }
+
+.market-seller.market-seller-card {
+    flex: 0 0 calc(25% - 6dp);
+    box-sizing: border-box;
+    min-width: 78dp;
+    max-width: 109dp;
+    height: 193dp;
+    padding: 0;
+    border: 1dp #79552c;
+    background-color: #100c0a;
+}
+
+.market-seller.market-seller-card:hover {
+    border-color: #d8ab6a;
+    background-color: #21160d;
+}
+
+.market-seller-portrait {
+    decorator: image(market-seller-7 contain);
+    position: absolute;
+    top: 3dp;
+    right: 3dp;
+    bottom: 32dp;
+    left: 3dp;
+    pointer-events: none;
+}
+
+.market-seller-card .market-seller-edge {
+    position: absolute; z-index: 2; pointer-events: none;
+    top: 1dp; right: 1dp; bottom: 1dp; left: 1dp;
+    border: 1dp #ac7737; border-radius: 2dp;
+}
+.market-seller-card .market-seller-edge-inner {
+    top: 3dp; right: 3dp; bottom: 3dp; left: 3dp;
+    border-color: #604019;
+}
+.market-seller-card:hover .market-seller-edge { border-color: #d49b53; }
+.market-seller-card:hover .market-seller-edge-inner { border-color: #865e2c; }
+.market-seller-card .market-card-finial { z-index: 3; }
+.market-seller-finial-bottom { top: auto; bottom: -5dp; }
+
+.market-seller.market-seller-card .market-card-frame {
+    z-index: 2;
+}
+
+.market-seller.market-seller-card .market-seller-class,
+.market-seller.market-seller-card .market-seller-name {
+    position: absolute;
+    z-index: 3;
+    overflow: hidden;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.market-seller.market-seller-card .market-seller-class {
+    right: 12.5%;
+    bottom: 26dp;
+    left: 12.5%;
+    height: 13.5dp;
+    box-sizing: border-box;
+    padding: 0 2dp;
+    border: 1dp #a67434;
+    border-radius: 2dp;
+    background-color: #130b05;
+    color: #f4ce76;
+    font-size: 8dp;
+    line-height: 11.5dp;
+}
+
+.market-seller.market-seller-card .market-seller-name {
+    right: 3dp;
+    bottom: 3dp;
+    left: 3dp;
+    height: 20dp;
+    border-top: 1dp #7c5630;
+    background-color: #180e07;
+    color: #ffdc88;
+    font-size: 9dp;
+    font-weight: bold;
+    line-height: 19dp;
+}

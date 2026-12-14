@@ -1,0 +1,204 @@
+/* The OFF Helper confirmation shares the generic dialog's state and actions. */
+#panel.off-helper-active { display: none; }
+
+.ofh-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 72);
+    pointer-events: auto;
+}
+
+@spritesheet off-helper-frame {
+    src: "../Paris_MuHelperLayout.tga";
+    ofh-corner-tl: 0px 0px 44px 45px;
+    ofh-corner-tr: 206px 0px 44px 45px;
+    ofh-corner-bl: 0px 477px 44px 33px;
+    ofh-corner-br: 206px 477px 44px 33px;
+    ofh-rail-top: 49px 0px 9px 45px;
+    ofh-rail-bottom: 47px 477px 12px 33px;
+    ofh-rail-left: 0px 45px 17px 430px;
+    ofh-rail-right: 233px 45px 17px 430px;
+    ofh-stone-art: 20px 46px 212px 374px;
+    ofh-button-idle: 258px 35px 142px 51px;
+    ofh-button-selected: 258px 89px 142px 51px;
+}
+
+#off-helper-dialog {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 396dp;
+    height: max(320px, 286dp);
+    max-width: 94%;
+    max-height: 86%;
+    color: #f5e9d1;
+    font-family: "Liberation Sans";
+    font-size: max(10px, 7.6dp);
+    line-height: 1.2;
+    pointer-events: auto;
+}
+
+.ofh-stone, .ofh-frame {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+}
+.ofh-stone {
+    left: 8dp;
+    right: 8dp;
+    top: 8dp;
+    bottom: 9dp;
+    background-color: #0e0b08;
+    decorator: image(ofh-stone-art);
+}
+.ofh-frame { left: 0; right: 0; top: 0; bottom: 0; }
+.ofh-corner, .ofh-edge { position: absolute; pointer-events: none; }
+.ofh-corner { display: block; width: 33dp; height: 34dp; }
+.ofh-corner-tl { top: 0; left: 0; decorator: image(ofh-corner-tl); }
+.ofh-corner-tr { top: 0; right: 0; decorator: image(ofh-corner-tr); }
+.ofh-corner-bl { bottom: 0; left: 0; height: 24dp; decorator: image(ofh-corner-bl); }
+.ofh-corner-br { bottom: 0; right: 0; height: 24dp; decorator: image(ofh-corner-br); }
+.ofh-edge-top { left: 33dp; right: 33dp; top: 0; height: 34dp; decorator: image(ofh-rail-top); }
+.ofh-edge-bottom { left: 33dp; right: 33dp; bottom: 0; height: 24dp; decorator: image(ofh-rail-bottom); }
+.ofh-edge-left { left: 0; top: 34dp; bottom: 24dp; width: 13dp; decorator: image(ofh-rail-left); }
+.ofh-edge-right { right: 0; top: 34dp; bottom: 24dp; width: 13dp; decorator: image(ofh-rail-right); }
+.ofh-close {
+    position: absolute;
+    z-index: 2;
+    top: 10dp;
+    right: 6dp;
+    width: 20dp;
+    height: 20dp;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+}
+.ofh-close:hover + .ofh-frame .ofh-corner-tr { filter: brightness(1.2); }
+
+.ofh-title {
+    position: relative;
+    z-index: 1;
+    display: block;
+    flex: 0 0 34dp;
+    padding: 0 32dp;
+    font-family: "Cinzel";
+    font-size: max(16px, 14dp);
+    line-height: 33dp;
+    font-weight: bold;
+    text-align: center;
+    color: #f9d185;
+    pointer-events: none;
+}
+.ofh-content {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 0;
+    min-height: 0;
+    margin: 0 16dp;
+    padding: 6dp 0 2dp;
+    overflow: hidden auto;
+}
+.ofh-character {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8dp;
+    min-height: 14dp;
+    margin-bottom: 7dp;
+}
+.ofh-character strong { color: #f9d185; font-size: 1.08em; font-weight: bold; }
+.ofh-character span { color: #d5ba87; text-align: right; }
+.ofh-character strong, .ofh-character span { min-width: 0; word-break: break-word; }
+
+.ofh-metrics {
+    display: flex;
+    align-items: center;
+    min-height: 40dp;
+    padding: 3dp 0;
+    border: 1px #755120;
+    background-color: rgba(22, 16, 8, 225);
+}
+.ofh-metric {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 1dp 7dp;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.ofh-metric + .ofh-metric { border-left: 1px #705128; }
+.ofh-metric.ofh-time { flex-grow: 1.42; }
+.ofh-metric.ofh-fee { flex-grow: 1.12; }
+.ofh-metric span, .ofh-label {
+    color: #d5ba87;
+    font-size: .94em;
+    white-space: normal;
+    word-break: break-word;
+}
+.ofh-metric strong {
+    color: #fff1d4;
+    font-weight: bold;
+    white-space: normal;
+    word-break: break-word;
+}
+.ofh-time strong { color: #ffda8a; font-size: 1.62em; }
+.ofh-sections { display: flex; gap: 14dp; margin-top: 8dp; }
+.ofh-section { display: block; flex: 1 1 0; min-width: 0; }
+.ofh-section-title {
+    display: block;
+    color: #f9d185;
+    font-size: 1.12em;
+    font-weight: bold;
+    margin-bottom: 2dp;
+}
+.ofh-row { display: block; padding: 2dp 0 3dp; border-bottom: 1px #6e4c22; }
+.ofh-label, .ofh-value { display: block; }
+.ofh-value { color: #f5e9d1; white-space: normal; word-break: break-word; }
+.ofh-notice { display: block; margin-top: 6dp; color: #d5ba87; font-size: .94em; word-break: break-word; }
+.ofh-warning { color: #f2ba80; }
+
+.ofh-footer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 7dp;
+    flex: 0 0 33dp;
+    box-sizing: border-box;
+    margin: 0 16dp 13dp;
+    padding: 7dp 0 0;
+    border-top: 1px #755120;
+    background-color: #080706;
+}
+.ofh-button {
+    box-sizing: border-box;
+    min-height: 22dp;
+    min-width: 54dp;
+    padding: 2dp 8dp;
+    border: 0;
+    background-color: #171008;
+    decorator: image(ofh-button-idle);
+    color: #f5e9d1;
+    font-weight: bold;
+    text-align: center;
+    white-space: normal;
+    cursor: pointer;
+    pointer-events: auto;
+}
+.ofh-activate { min-width: 88dp; }
+.ofh-button:hover, .ofh-activate { decorator: image(ofh-button-selected); color: #fff0cb; }
+.ofh-button:active { filter: brightness(1.2); }
+.ofh-content scrollbarvertical { width: 6dp; margin: 0 0 0 2dp; }
+.ofh-content scrollbarvertical slidertrack { decorator: none; background-color: #20170c; }
+.ofh-content scrollbarvertical sliderbar { decorator: none; background-color: #85623d; min-height: 12dp; }
+.ofh-content scrollbarvertical sliderarrowdec, .ofh-content scrollbarvertical sliderarrowinc { decorator: none; height: 0; }

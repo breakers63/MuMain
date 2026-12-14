@@ -2,210 +2,376 @@
 <head>
     <title>MU Paris - Market</title>
     <link type="text/rcss" href="base.rcss"/>
-    <link type="text/rcss" href="paris_market_catalog.rcss"/>
+    <link type="text/rcss" href="../../paris_market_catalog.rcss"/>
+    <link type="text/rcss" href="../../paris_market_seller_cards.rcss"/>
 </head>
 <body data-model="paris_market">
 <div id="panel" class="paris-market" data-class-market-reference-art="reference_art">
-    <div class="market-frame"></div>
-    <div class="market-header">
-        <span class="market-title">Marketplace</span>
-        <button class="market-close" data-event-click="paris_market_close" aria-label="Cerrar Market">X</button>
+    <div class="market-frame market-window-frame" data-if="reference_art">
+        <span class="market-window-horizontal market-window-top"></span>
+        <span class="market-window-horizontal market-window-bottom"></span>
+        <span class="market-window-vertical market-window-left"></span>
+        <span class="market-window-vertical market-window-right"></span>
+        <span class="market-window-corner market-window-top-left"></span>
+        <span class="market-window-corner market-window-top-right"></span>
+        <span class="market-window-corner market-window-bottom-left"></span>
+        <span class="market-window-corner market-window-bottom-right"></span>
+        <span class="market-window-crest market-window-top-crest"></span>
+        <span class="market-window-crest market-window-bottom-crest"></span>
     </div>
+    <div class="market-header market-window-header">
+        <span class="market-title-flourish market-title-left" data-if="reference_art"></span>
+        <span class="market-title">{{mkt_market_title}}</span>
+        <span class="market-title-flourish market-title-right" data-if="reference_art"></span>
+    </div>
+    <button class="market-close market-window-close" data-event-click="paris_market_close" data-attr-aria-label="mkt_close"><span data-if="!reference_art">X</span></button>
     <div class="market-main">
         <div class="market-sidebar">
-            <div class="market-side-heading">Market</div>
-            <div class="market-side-active">
-                <span>Explorar</span><span>{{offer_count}}</span>
+            <div class="market-side-frame" data-if="reference_art">
+                <span class="market-side-horizontal market-side-top"></span>
+                <span class="market-side-horizontal market-side-bottom"></span>
+                <span class="market-side-vertical market-side-left"></span>
+                <span class="market-side-vertical market-side-right"></span>
+                <span class="market-side-corner market-side-top-left"></span>
+                <span class="market-side-corner market-side-top-right"></span>
+                <span class="market-side-corner market-side-bottom-left"></span>
+                <span class="market-side-corner market-side-bottom-right"></span>
             </div>
-            <div class="market-side-heading market-sell-heading">Vender</div>
-            <button class="market-nav" data-event-click="paris_market_publish">Publicar articulo</button>
-            <div class="market-shortcut">Control + clic derecho desde el inventario.</div>
+            <div class="market-side-crest" data-if="reference_art"></div>
+            <div class="market-side-heading">
+                <span class="market-side-rule-left" data-if="reference_art"></span>
+                <span>{{mkt_market_title}}</span>
+                <span class="market-side-rule-right" data-if="reference_art"></span>
+            </div>
+            <button class="market-nav market-nav-explore" data-class-market-side-active="!seller_view &amp;&amp; !seller_items"
+                data-event-click="paris_market_explore"><span class="market-nav-icon" data-if="reference_art"></span><span>{{mkt_explore}}</span></button>
+            <button class="market-nav market-nav-listings" data-event-click="paris_market_publish"><span class="market-nav-icon" data-if="reference_art"></span><span>{{mkt_my_listings}}</span></button>
+            <button class="market-nav market-nav-sellers" data-if="sellers_available" data-class-market-side-active="seller_view || seller_items"
+                data-event-click="paris_market_sellers"><span class="market-nav-icon" data-if="reference_art"></span><span>{{mkt_sellers}}</span></button>
+            <div class="market-side-divider" data-if="reference_art"></div>
+            <div class="market-side-heading">
+                <span class="market-side-rule-left" data-if="reference_art"></span>
+                <span>{{mkt_sell}}</span>
+                <span class="market-side-rule-right" data-if="reference_art"></span>
+            </div>
+            <button class="market-nav market-nav-publish" data-event-click="paris_market_publish"><span class="market-nav-icon" data-if="reference_art"></span><span>{{mkt_list_item}}</span></button>
             <div class="market-balance">
-                <div class="market-side-heading">Tu saldo</div>
-                <div class="market-wallet"><span class="market-paris-coin"></span>{{paris_coins}}</div><div class="market-wallet"><span class="market-coin"></span>{{zen}}</div>
+                <div class="market-wallet-frame" data-if="reference_art">
+                    <span class="market-wallet-top-left"></span>
+                    <span class="market-wallet-top-right"></span>
+                    <span class="market-wallet-bottom-left"></span>
+                    <span class="market-wallet-bottom-right"></span>
+                </div>
+                <div class="market-side-heading">
+                    <span class="market-side-rule-left" data-if="reference_art"></span>
+                    <span>{{mkt_balance}}</span>
+                    <span class="market-side-rule-right" data-if="reference_art"></span>
+                </div>
+                <div class="market-wallet">
+                    <span class="market-wallet-label">
+                        <span class="market-currency-icon market-currency-1" data-if="reference_art"></span>
+                        <span>Paris Coins</span>
+                    </span>
+                    <strong class="market-wallet-value">{{paris_coins}}</strong>
+                </div>
+                <div class="market-wallet">
+                    <span class="market-wallet-label">
+                        <span class="market-currency-icon market-currency-0" data-if="reference_art"></span>
+                        <span>{{mkt_zen}}</span>
+                    </span>
+                    <strong class="market-wallet-value">{{zen}}</strong>
+                </div>
+                <div class="market-jewel-wallet" data-if="wallet_available">
+                    <div class="market-wallet market-jewel-balance" data-for="jewel : jewels">
+                        <span class="market-wallet-label">
+                            <span data-attr-class="jewel.icon" data-if="reference_art"></span>
+                            <span>{{jewel.currency}}</span>
+                        </span>
+                        <strong class="market-wallet-value">{{jewel.balance}}</strong>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="market-catalog">
             <div class="market-controls">
               <div class="market-control-row market-search-row">
                 <div class="market-search-field">
-                    <button class="market-search-trigger" data-event-click="paris_market_refresh" aria-label="Buscar"><span data-if="!reference_art">Ir</span></button>
+                    <button class="market-search-trigger" data-event-click="paris_market_refresh" data-attr-aria-label="mkt_search"><span data-if="!reference_art">{{mkt_search}}</span></button>
                     <input class="market-query" type="text" maxlength="64" data-value="query"
-                        data-event-keydown="paris_market_submit_key" placeholder="Buscar por nombre" aria-label="Nombre del articulo"/>
+                        data-event-keydown="paris_market_submit_key" data-attr-placeholder="mkt_search_name" data-attr-aria-label="mkt_item_name"/>
                 </div>
-                <div class="market-icons">
-                    <button class="market-icon-button market-category-0" data-class-market-icon-picked="category == 7" data-event-click="paris_market_category(7)" aria-label="Cascos"><span class="market-icon-caption" data-if="!reference_art">Ca</span><span class="market-icon-tip">Cascos</span></button>
-                    <button class="market-icon-button market-category-1" data-class-market-icon-picked="category == 8" data-event-click="paris_market_category(8)" aria-label="Armaduras"><span class="market-icon-caption" data-if="!reference_art">Ar</span><span class="market-icon-tip">Armaduras</span></button>
-                    <button class="market-icon-button market-category-2" data-class-market-icon-picked="category == 9" data-event-click="paris_market_category(9)" aria-label="Pantalones"><span class="market-icon-caption" data-if="!reference_art">Pa</span><span class="market-icon-tip">Pantalones</span></button>
-                    <button class="market-icon-button market-category-3" data-class-market-icon-picked="category == 10" data-event-click="paris_market_category(10)" aria-label="Guantes"><span class="market-icon-caption" data-if="!reference_art">Gu</span><span class="market-icon-tip">Guantes</span></button>
-                    <button class="market-icon-button market-category-4" data-class-market-icon-picked="category == 11" data-event-click="paris_market_category(11)" aria-label="Botas"><span class="market-icon-caption" data-if="!reference_art">Bo</span><span class="market-icon-tip">Botas</span></button>
-                    <button class="market-icon-button market-category-5" data-class-market-icon-picked="category == 13" data-event-click="paris_market_category(13)" aria-label="Accesorios"><span class="market-icon-caption" data-if="!reference_art">Ac</span><span class="market-icon-tip">Accesorios</span></button>
-                    <button class="market-icon-button market-category-6" data-class-market-icon-picked="category == 0" data-event-click="paris_market_category(0)" aria-label="Espadas"><span class="market-icon-caption" data-if="!reference_art">Es</span><span class="market-icon-tip">Espadas</span></button>
-                    <button class="market-icon-button market-category-7" data-class-market-icon-picked="category == 2" data-event-click="paris_market_category(2)" aria-label="Mazas y cetros"><span class="market-icon-caption" data-if="!reference_art">Ma</span><span class="market-icon-tip">Mazas y cetros</span></button>
-                    <button class="market-icon-button market-category-8" data-class-market-icon-picked="category == 5" data-event-click="paris_market_category(5)" aria-label="Bastones"><span class="market-icon-caption" data-if="!reference_art">Ba</span><span class="market-icon-tip">Bastones</span></button>
-                    <button class="market-icon-button market-category-9" data-class-market-icon-picked="category == 4" data-event-click="paris_market_category(4)" aria-label="Arcos y ballestas"><span class="market-icon-caption" data-if="!reference_art">Ab</span><span class="market-icon-tip">Arcos y ballestas</span></button>
-                    <button class="market-icon-button market-category-10" data-class-market-icon-picked="category == 3" data-event-click="paris_market_category(3)" aria-label="Lanzas"><span class="market-icon-caption" data-if="!reference_art">La</span><span class="market-icon-tip">Lanzas</span></button>
-                    <button class="market-icon-button market-category-11" data-class-market-icon-picked="category == 6" data-event-click="paris_market_category(6)" aria-label="Escudos"><span class="market-icon-caption" data-if="!reference_art">Ec</span><span class="market-icon-tip">Escudos</span></button>
-                    <button class="market-icon-button market-category-12" data-class-market-icon-picked="category == 12" data-event-click="paris_market_category(12)" aria-label="Alas y orbes"><span class="market-icon-caption" data-if="!reference_art">Al</span><span class="market-icon-tip">Alas y orbes</span></button>
-                    <button class="market-icon-button market-category-13" data-class-market-icon-picked="category == 1" data-event-click="paris_market_category(1)" aria-label="Hachas"><span class="market-icon-caption" data-if="!reference_art">Ha</span><span class="market-icon-tip">Hachas</span></button>
-                    <button class="market-icon-button market-category-14" data-class-market-icon-picked="category == 14" data-event-click="paris_market_category(14)" aria-label="Joyas y consumibles"><span class="market-icon-caption" data-if="!reference_art">Jo</span><span class="market-icon-tip">Joyas y consumibles</span></button>
-                    <button class="market-icon-button market-category-15" data-class-market-icon-picked="category == 15" data-event-click="paris_market_category(15)" aria-label="Pergaminos"><span class="market-icon-caption" data-if="!reference_art">Pe</span><span class="market-icon-tip">Pergaminos</span></button>
+                <div class="market-icons market-category-icons">
+                    <button class="market-icon-button market-category-button" data-for="category : categories" data-class-market-icon-picked="category.picked"
+                        data-attr-aria-label="category.name" data-event-click="paris_market_category(category.value)">
+                        <span data-attr-class="category.classes" data-if="reference_art"></span><span class="market-icon-caption" data-if="!reference_art">{{category.caption}}</span><span class="market-icon-tip">{{category.name}}</span>
+                    </button>
                 </div>
               </div>
               <div class="market-control-row market-qualities" data-class-market-advanced-disabled="!advanced">
                 <div class="market-icons market-class-icons">
-                    <button class="market-icon-button market-class-0" data-class-market-icon-picked="class_family == 0" data-event-click="paris_market_class(0)" aria-label="Dark Wizard"><span class="market-icon-caption" data-if="!reference_art">DW</span><span class="market-icon-tip">Dark Wizard</span></button>
-                    <button class="market-icon-button market-class-1" data-class-market-icon-picked="class_family == 1" data-event-click="paris_market_class(1)" aria-label="Dark Knight"><span class="market-icon-caption" data-if="!reference_art">DK</span><span class="market-icon-tip">Dark Knight</span></button>
-                    <button class="market-icon-button market-class-2" data-class-market-icon-picked="class_family == 2" data-event-click="paris_market_class(2)" aria-label="Elf"><span class="market-icon-caption" data-if="!reference_art">EL</span><span class="market-icon-tip">Elf</span></button>
-                    <button class="market-icon-button market-class-3" data-class-market-icon-picked="class_family == 3" data-event-click="paris_market_class(3)" aria-label="Magic Gladiator"><span class="market-icon-caption" data-if="!reference_art">MG</span><span class="market-icon-tip">Magic Gladiator</span></button>
-                    <button class="market-icon-button market-class-4" data-class-market-icon-picked="class_family == 4" data-event-click="paris_market_class(4)" aria-label="Dark Lord"><span class="market-icon-caption" data-if="!reference_art">DL</span><span class="market-icon-tip">Dark Lord</span></button>
-                    <button class="market-icon-button market-class-5" data-class-market-icon-picked="class_family == 5" data-event-click="paris_market_class(5)" aria-label="Summoner"><span class="market-icon-caption" data-if="!reference_art">SU</span><span class="market-icon-tip">Summoner</span></button>
-                    <button class="market-icon-button market-class-6" data-class-market-icon-picked="class_family == 6" data-event-click="paris_market_class(6)" aria-label="Rage Fighter"><span class="market-icon-caption" data-if="!reference_art">RF</span><span class="market-icon-tip">Rage Fighter</span></button>
+                    <button class="market-icon-button market-class-button" data-for="family : classes" data-class-market-icon-picked="family.picked"
+                        data-attr-aria-label="family.name" data-event-click="paris_market_class(family.value)">
+                        <span data-attr-class="family.classes" data-if="reference_art"></span><span class="market-icon-caption" data-if="!reference_art">{{family.caption}}</span>
+                        <span class="market-icon-tip"><span class="market-class-tip-label">{{family.name}}</span></span>
+                        <span class="market-class-picked-ring" data-if="family.picked"></span>
+                        <span class="market-class-picked-line" data-if="family.picked"></span>
+                    </button>
                 </div>
                 <div class="market-quality-toggles">
                     <button class="market-quality" data-for="quality : qualities"
-                        data-class-market-quality-picked="quality.picked" data-event-click="paris_market_quality(quality.bit)">
-                        <span data-attr-class="quality.dot_class"></span><span>{{quality.label}}</span>
+                        data-attr-aria-label="quality.label" data-class-market-quality-picked="quality.picked"
+                        data-class-market-disabled="!quality.available" data-event-click="paris_market_quality(quality.bit)">
+                        <span data-attr-class="quality.dot_class + ' market-quality-art'" data-if="reference_art"></span>
+                        <span data-attr-class="quality.dot_class + ' market-quality-dot'"></span><span class="market-quality-text">{{quality.label}}</span>
                     </button>
                 </div>
               </div>
               <div class="market-control-row market-dropdown-row">
-                <div class="market-results">
-                    <span class="market-results-count">{{offer_count}} articulos</span>
-                    <button class="market-chip" data-if="category_label != ''" data-event-click="paris_market_clear(1)">{{category_label}} x</button>
-                    <button class="market-chip" data-if="currency_label != ''" data-event-click="paris_market_clear(2)">{{currency_label}} x</button>
-                    <button class="market-chip" data-if="query != ''" data-event-click="paris_market_clear(3)">{{query}} x</button>
-                    <button class="market-chip" data-if="extra_filters > 0" data-event-click="paris_market_clear(4)">+{{extra_filters}} filtros x</button>
-                    <button class="market-clear" data-if="filters_active" data-event-click="paris_market_clear(0)">Limpiar filtros</button>
+                <div class="market-results" data-class-market-results-compact="
+                    (category_label != '' &amp;&amp; (currency_label != '' || query != '' || extra_filters > 0))
+                    || (currency_label != '' &amp;&amp; (query != '' || extra_filters > 0))
+                    || (query != '' &amp;&amp; extra_filters > 0)">
+                    <strong class="market-results-count market-seller-title" data-if="seller_items" data-attr-title="seller_name">{{seller_name}}</strong>
+                    <span class="market-results-count" data-if="seller_view &amp;&amp; !search_pending &amp;&amp; !search_failed">{{offer_count}}<span class="market-filter-caption">{{mkt_seller_count}}</span></span>
+                    <span class="market-results-count" data-if="!seller_view &amp;&amp; !seller_items &amp;&amp; !search_pending &amp;&amp; !search_failed">{{offer_count}}<span class="market-filter-caption">{{mkt_item_count}}</span></span>
+                    <button class="market-chip" data-if="category_label != ''" data-event-click="paris_market_clear(1)"
+                        data-attr-title="category_label" data-attr-aria-label="mkt_remove_filter">
+                        <span class="market-chip-label market-filter-caption">{{category_label}}</span><span class="market-chip-label market-filter-caption-compact">{{mkt_category}}</span><span class="market-chip-remove">x</span>
+                    </button>
+                    <button class="market-chip" data-if="currency_label != ''" data-event-click="paris_market_clear(2)"
+                        data-attr-title="currency_label" data-attr-aria-label="mkt_remove_filter"><span class="market-chip-label">{{mkt_currency}}</span><span class="market-chip-remove">x</span></button>
+                    <button class="market-chip" data-if="query != ''" data-event-click="paris_market_clear(3)"
+                        data-attr-title="query" data-attr-aria-label="mkt_remove_filter"><span class="market-chip-label">{{mkt_text}}</span><span class="market-chip-remove">x</span></button>
+                    <button class="market-chip" data-if="primary_filter != '' &amp;&amp; category_label == '' &amp;&amp; currency_label == '' &amp;&amp; query == ''"
+                        data-event-click="paris_market_remove_primary_filter" data-attr-title="primary_filter" data-attr-aria-label="mkt_remove_filter">
+                        <span class="market-chip-label">{{primary_filter}}</span><span class="market-chip-remove">x</span>
+                    </button>
+                    <button class="market-chip" data-if="extra_filters > 1 &amp;&amp; primary_filter != '' &amp;&amp; category_label == '' &amp;&amp; currency_label == '' &amp;&amp; query == ''"
+                        data-event-click="paris_market_clear(5)" data-attr-aria-label="mkt_remove_filter"><span>+{{extra_filters - 1}} {{mkt_more}}</span><span class="market-chip-remove">x</span></button>
+                    <button class="market-chip" data-if="extra_filters > 0 &amp;&amp; (primary_filter == '' || category_label != '' || currency_label != '' || query != '')"
+                        data-event-click="paris_market_clear(4)" data-attr-aria-label="mkt_remove_filter"><span>+{{extra_filters}}</span><span class="market-chip-remove">x</span></button>
+                    <button class="market-clear" data-if="filters_active" data-event-click="paris_market_clear(0)"
+                        data-attr-aria-label="mkt_clear_filters">{{mkt_clear}}</button>
+                    <span class="market-no-filters" data-if="!filters_active &amp;&amp; !search_pending &amp;&amp; !search_failed">{{mkt_no_filters}}</span>
                 </div>
                 <div class="market-selectors">
+                    <!-- RmlUi initializes each option's inline display to block. Bind display explicitly for conditional selections. -->
                     <div class="market-select-field" data-if="advanced">
-                        <span>Nivel</span>
-                        <select class="market-filter" data-value="level" data-event-change="paris_market_filter" aria-label="Nivel minimo">
-                            <option value="255">Cualquiera</option>
-                            <option value="1">+1 o mas</option>
-                            <option value="2">+2 o mas</option>
-                            <option value="3">+3 o mas</option>
-                            <option value="4">+4 o mas</option>
-                            <option value="5">+5 o mas</option>
-                            <option value="6">+6 o mas</option>
-                            <option value="7">+7 o mas</option>
-                            <option value="8">+8 o mas</option>
-                            <option value="9">+9 o mas</option>
-                            <option value="10">+10 o mas</option>
-                            <option value="11">+11 o mas</option>
-                            <option value="12">+12 o mas</option>
-                            <option value="13">+13 o mas</option>
-                            <option value="14">+14 o mas</option>
-                            <option value="15">+15 o mas</option>
+
+                        <select class="market-filter market-filter-menu market-filter-level" data-value="level" data-event-change="paris_market_filter" data-attr-aria-label="mkt_level">
+                            <option value="255"><span class="market-option-label">{{mkt_any}}</span><span class="market-option-current">{{mkt_level}}</span></option>
+                            <option value="1" data-style-display="level_limit >= 1 ? 'block' : 'none'"><span class="market-option-label">+1 {{mkt_or_more}}</span><span class="market-option-current">{{mkt_level}} +1</span></option>
+                            <option value="2" data-style-display="level_limit >= 2 ? 'block' : 'none'"><span class="market-option-label">+2 {{mkt_or_more}}</span><span class="market-option-current">{{mkt_level}} +2</span></option>
+                            <option value="3" data-style-display="level_limit >= 3 ? 'block' : 'none'"><span class="market-option-label">+3 {{mkt_or_more}}</span><span class="market-option-current">{{mkt_level}} +3</span></option>
+                            <option value="4" data-style-display="level_limit >= 4 ? 'block' : 'none'"><span class="market-option-label">+4 {{mkt_or_more}}</span><span class="market-option-current">{{mkt_level}} +4</span></option>
+                            <option value="5" data-style-display="level_limit >= 5 ? 'block' : 'none'"><span class="market-option-label">+5 {{mkt_or_more}}</span><span class="market-option-current">{{mkt_level}} +5</span></option>
+                            <option value="6" data-style-display="level_limit >= 6 ? 'block' : 'none'"><span class="market-option-label">+6 {{mkt_or_more}}</span><span class="market-option-current">{{mkt_level}} +6</span></option>
+                            <option value="7" data-style-display="level_limit >= 7 ? 'block' : 'none'"><span class="market-option-label">+7 {{mkt_or_more}}</span><span class="market-option-current">{{mkt_level}} +7</span></option>
+                            <option value="8" data-style-display="level_limit >= 8 ? 'block' : 'none'"><span class="market-option-label">+8 {{mkt_or_more}}</span><span class="market-option-current">{{mkt_level}} +8</span></option>
+                            <option value="9" data-style-display="level_limit >= 9 ? 'block' : 'none'"><span class="market-option-label">+9 {{mkt_or_more}}</span><span class="market-option-current">{{mkt_level}} +9</span></option>
+                            <option value="10" data-style-display="level_limit >= 10 ? 'block' : 'none'"><span class="market-option-label">+10 {{mkt_or_more}}</span><span class="market-option-current">{{mkt_level}} +10</span></option>
+                            <option value="11" data-style-display="level_limit >= 11 ? 'block' : 'none'"><span class="market-option-label">+11 {{mkt_or_more}}</span><span class="market-option-current">{{mkt_level}} +11</span></option>
+                            <option value="12" data-style-display="level_limit >= 12 ? 'block' : 'none'"><span class="market-option-label">+12 {{mkt_or_more}}</span><span class="market-option-current">{{mkt_level}} +12</span></option>
+                            <option value="13" data-style-display="level_limit >= 13 ? 'block' : 'none'"><span class="market-option-label">+13 {{mkt_or_more}}</span><span class="market-option-current">{{mkt_level}} +13</span></option>
+                            <option value="14" data-style-display="level_limit >= 14 ? 'block' : 'none'"><span class="market-option-label">+14 {{mkt_or_more}}</span><span class="market-option-current">{{mkt_level}} +14</span></option>
+                            <option value="15" data-style-display="level_limit >= 15 ? 'block' : 'none'"><span class="market-option-label">+15 {{mkt_or_more}}</span><span class="market-option-current">{{mkt_level}} +15</span></option>
                         </select>
                     </div>
                     <div class="market-select-field market-select-unavailable" data-if="!advanced">
-                        <span>Nivel</span><strong>Cualquiera</strong>
+                        <strong>{{mkt_level}}</strong>
                     </div>
-                    <div class="market-select-field" data-if="advanced">
-                        <span>Opc. exc.</span>
-                        <select class="market-filter" data-value="minimum_excellent" data-event-change="paris_market_filter" aria-label="Cantidad minima de opciones excelentes">
-                            <option value="0">Cualquiera</option>
-                            <option value="1">1 o mas</option>
-                            <option value="2">2 o mas</option>
-                            <option value="3">3 o mas</option>
-                            <option value="4">4 o mas</option>
-                            <option value="5">5 o mas</option>
-                            <option value="6">6 o mas</option>
+                    <div class="market-select-field market-select-excellent" data-if="advanced">
+
+                        <select class="market-filter market-filter-menu market-filter-excellent" data-value="minimum_excellent" data-event-change="paris_market_filter" data-attr-aria-label="mkt_excellent_options">
+                            <option value="0"><span class="market-option-label">{{mkt_any}}</span><span class="market-option-current">{{mkt_excellent_options}}</span></option>
+                            <option value="1" data-style-display="excellent_limit >= 1 ? 'block' : 'none'">1 {{mkt_or_more}}</option>
+                            <option value="2" data-style-display="excellent_limit >= 2 ? 'block' : 'none'">2 {{mkt_or_more}}</option>
+                            <option value="3" data-style-display="excellent_limit >= 3 ? 'block' : 'none'">3 {{mkt_or_more}}</option>
+                            <option value="4" data-style-display="excellent_limit >= 4 ? 'block' : 'none'">4 {{mkt_or_more}}</option>
+                            <option value="5" data-style-display="excellent_limit >= 5 ? 'block' : 'none'">5 {{mkt_or_more}}</option>
+                            <option value="6" data-style-display="excellent_limit >= 6 ? 'block' : 'none'">6 {{mkt_or_more}}</option>
                         </select>
                     </div>
-                    <div class="market-select-field market-select-unavailable" data-if="!advanced">
-                        <span>Opc. exc.</span><strong>Cualquiera</strong>
+                    <div class="market-select-field market-select-excellent market-select-unavailable" data-if="!advanced">
+                        <strong>{{mkt_excellent_options}}</strong>
                     </div>
-                    <div class="market-select-field">
-                        <span>Precio en</span>
-                        <select class="market-filter" data-value="currency" data-event-change="paris_market_filter" aria-label="Moneda">
-                            <option value="255">Cualquiera</option><option value="0">Zen</option>
-                            <option value="1">Paris Coins</option><option value="2">Bless</option>
-                            <option value="3">Soul</option><option value="4">Life</option>
-                            <option value="5">Creation</option><option value="9">Chaos</option>
+                    <div class="market-select-field market-select-wide">
+
+                        <select class="market-filter market-filter-currency" data-value="currency" data-event-change="paris_market_filter" data-attr-aria-label="mkt_currency">
+                            <option value="255">{{mkt_currency}}</option>
+                            <option value="0"><span class="market-currency-icon market-currency-0"></span>{{mkt_zen}}</option>
+                            <option value="1"><span class="market-currency-icon market-currency-1"></span>Paris Coins</option>
+                            <option value="2"><span class="market-currency-icon market-currency-2"></span>{{mkt_bless}}</option>
+                            <option value="3"><span class="market-currency-icon market-currency-3"></span>{{mkt_soul}}</option>
+                            <option value="4"><span class="market-currency-icon market-currency-4"></span>{{mkt_life}}</option>
+                            <option value="5"><span class="market-currency-icon market-currency-5"></span>{{mkt_creation}}</option>
+                            <option value="9"><span class="market-currency-icon market-currency-9"></span>{{mkt_chaos}}</option>
                         </select>
                     </div>
-                    <div class="market-select-field">
-                        <span>Orden</span>
-                        <select class="market-filter" data-value="sort" data-event-change="paris_market_filter" aria-label="Orden">
-                            <option value="2" data-if="advanced">Mas nuevo</option>
-                            <option value="0">Menor precio</option><option value="1">Mayor precio</option>
+                    <div class="market-select-field market-select-rarity" data-if="rarity_available">
+
+                        <select class="market-filter market-filter-menu market-filter-rarity" data-value="rarity"
+                            data-event-click="paris_market_rarity_options" data-event-change="paris_market_filter" data-attr-aria-label="mkt_rarity">
+                            <option value="255"><span class="market-option-label">{{mkt_all_rarities}}</span><span class="market-option-current">{{mkt_rarity}}</span></option>
+                            <option data-for="grade : rarity_options" data-attr-value="grade.value">
+                                <span class="market-rarity-label" data-style-color="grade.color">{{grade.name}}</span>
+                            </option>
+                        </select>
+                    </div>
+                    <div class="market-select-field market-select-rarity market-select-unavailable" data-if="!rarity_available">
+                        <strong>{{mkt_rarity}}</strong>
+                    </div>
+                    <div class="market-select-field market-select-order">
+
+                        <select class="market-filter market-filter-menu market-filter-sort" data-value="sort" data-event-change="paris_market_filter" data-attr-aria-label="mkt_sort">
+                            <option value="0" data-attrif-disabled="advanced &amp;&amp; currency == 255">{{mkt_lowest_price}}</option>
+                            <option value="1" data-attrif-disabled="advanced &amp;&amp; currency == 255">{{mkt_highest_price}}</option>
+                            <option value="2" data-style-display="(advanced) ? 'block' : 'none'">{{mkt_newest}}</option>
                         </select>
                     </div>
                 </div>
               </div>
             </div>
             <div class="market-products">
-                <div class="market-list" data-if="!empty">
+                <div class="market-seller-list" data-if="seller_view &amp;&amp; !empty &amp;&amp; !search_pending &amp;&amp; !search_failed">
+                    <button class="market-seller market-seller-card" data-for="seller : sellers" data-event-click="paris_market_open_seller(seller.index)">
+                        <span class="market-card-frame"></span>
+                        <span class="market-seller-portrait" data-style-decorator="seller.portrait"></span>
+                        <span class="market-seller-edge"></span><span class="market-seller-edge market-seller-edge-inner"></span>
+                        <span class="market-card-finial" data-if="reference_art"></span>
+                        <span class="market-card-finial market-seller-finial-bottom" data-if="reference_art"></span>
+                        <strong class="market-seller-name">{{seller.name}}</strong>
+                        <span class="market-seller-class" data-if="seller.class_name != ''">{{seller.class_name}}</span>
+                    </button>
+                </div>
+                <div class="market-list" data-if="!seller_view &amp;&amp; !empty &amp;&amp; !search_pending &amp;&amp; !search_failed">
                     <button class="market-row" data-for="listing : listings"
                         data-event-click="paris_market_open_purchase(listing.index)" data-attr-data-index="listing.index"
                         data-class-market-disabled="buying">
                         <div class="market-card-frame"></div><div class="market-card-finial"></div>
                         <div class="market-item-tags">
-                            <span class="market-item-tag market-tag-luck" data-if="listing.luck">L</span>
-                            <span class="market-item-tag market-tag-skill" data-if="listing.skill">S</span>
-                            <span class="market-item-tag market-tag-excellent" data-if="listing.excellent">E</span>
-                            <span class="market-item-tag market-tag-ancient" data-if="listing.ancient">A</span>
+                            <span class="market-item-tag market-tag-luck" data-if="listing.luck" data-attr-aria-label="mkt_luck">L</span>
+                            <span class="market-item-tag market-tag-skill" data-if="listing.skill" data-attr-aria-label="mkt_skill">S</span>
+                            <span class="market-item-tag market-tag-excellent" data-if="listing.excellent" data-attr-aria-label="mkt_excellent">E</span>
+                            <span class="market-item-tag market-tag-ancient" data-if="listing.ancient" data-attr-aria-label="mkt_ancient">A</span>
+                            <span class="market-item-tag market-tag-sockets" data-if="listing.sockets" data-attr-aria-label="mkt_sockets">SO</span>
+                            <span class="market-item-tag market-tag-harmony" data-if="listing.harmony" data-attr-aria-label="mkt_harmony">H</span>
                         </div>
                         <div class="market-item-well"><img class="market-item-icon"/></div>
-                        <span class="market-name">{{listing.name}} <strong>{{listing.level}}</strong></span>
-                        <span class="market-card-price">
-                            <span class="market-coin" data-if="listing.currency == 'Zen'" aria-label="Zen"></span>
-                            <span class="market-paris-coin" data-if="listing.currency == 'Paris Coins'" aria-label="Paris Coins"></span>
-                            <span class="market-jewel" data-if="listing.currency != 'Zen' &amp;&amp; listing.currency != 'Paris Coins'"></span>
-                            <strong>{{listing.price}}</strong>
-                            <span class="market-currency-label" data-if="!reference_art || (listing.currency != 'Zen' &amp;&amp; listing.currency != 'Paris Coins')">{{listing.currency}}</span>
-                        </span>
+                        <div class="market-item-details">
+                            <span class="market-name" data-class-market-name-excellent="listing.excellent"
+                                data-class-market-name-ancient="listing.ancient &amp;&amp; !listing.excellent">
+                                <span>{{listing.name}} <strong>{{listing.level}}</strong></span>
+                            </span>
+                            <span class="market-card-price" data-attr-aria-label="listing.currency">
+                                <span data-attr-class="listing.currency_icon" data-if="reference_art"></span>
+                                <strong>{{listing.price}}</strong>
+                                <span class="market-currency-label" data-if="!reference_art || listing.currency == mkt_currency">{{listing.currency}}</span>
+                            </span>
+                        </div>
                     </button>
                 </div>
-                <div class="market-empty" data-if="empty">Ninguna publicacion coincide con estos filtros.</div>
+                <div class="market-empty" data-if="search_pending"><span>{{mkt_searching}}</span></div>
+                <div class="market-empty" data-if="search_failed"><span>{{status}}</span></div>
+                <div class="market-empty" data-if="empty &amp;&amp; !seller_view &amp;&amp; !search_pending &amp;&amp; !search_failed">
+                    <span>{{mkt_empty_listings}}</span>
+                </div>
+                <div class="market-empty" data-if="empty &amp;&amp; seller_view &amp;&amp; !search_pending &amp;&amp; !search_failed">
+                    <span>{{mkt_empty_sellers}}</span>
+                </div>
             </div>
             <div class="market-footer">
-                <div class="market-status">
-                    <span>{{status}}</span>
-                    <span class="market-advanced-note" data-if="!advanced">Filtros avanzados pendientes de activar en el servidor.</span>
-                </div>
                 <div class="market-pages">
-                    <button class="market-action" data-class-market-disabled="!previous" data-event-click="paris_market_prev">Anterior</button>
-                    <span>Pagina {{page}} / {{page_count}}</span>
-                    <button class="market-action" data-class-market-disabled="!next" data-event-click="paris_market_next">Siguiente</button>
+                    <button class="market-page-button market-page-prev" data-class-market-disabled="!previous || search_pending || search_failed"
+                        data-event-click="paris_market_prev" data-attr-aria-label="mkt_previous"><span class="market-page-edge market-page-edge-left" data-if="reference_art"></span><span class="market-page-label">‹ {{mkt_previous}}</span><span class="market-page-edge market-page-edge-right" data-if="reference_art"></span></button>
+                    <span class="market-page-number">{{mkt_page}} {{page}} / {{page_count}}</span>
+                    <button class="market-page-button market-page-next" data-class-market-disabled="!next || search_pending || search_failed"
+                        data-event-click="paris_market_next" data-attr-aria-label="mkt_next"><span class="market-page-edge market-page-edge-left" data-if="reference_art"></span><span class="market-page-label">{{mkt_next}} ›</span><span class="market-page-edge market-page-edge-right" data-if="reference_art"></span></button>
+                </div>
+                <div class="market-status">
+                    <span data-if="!search_pending &amp;&amp; !search_failed">{{status}}</span>
+                    <span class="market-advanced-note" data-if="!advanced">{{mkt_filters_unavailable}}</span>
                 </div>
             </div>
         </div>
     </div>
     <div class="market-scrim" data-if="confirming">
         <div class="market-purchase">
-            <div class="market-frame"></div>
+            <div class="market-purchase-chrome">
+                <div class="market-purchase-edge market-purchase-top"></div>
+                <div class="market-purchase-edge market-purchase-bottom"></div>
+                <div class="market-purchase-edge market-purchase-left"></div>
+                <div class="market-purchase-edge market-purchase-right"></div>
+                <div class="market-purchase-corner market-purchase-top-left"></div>
+                <div class="market-purchase-corner market-purchase-top-right"></div>
+                <div class="market-purchase-corner market-purchase-bottom-left"></div>
+                <div class="market-purchase-corner market-purchase-bottom-right"></div>
+                <div class="market-purchase-dragon market-purchase-dragon-left"></div>
+                <div class="market-purchase-dragon market-purchase-dragon-right"></div>
+                <div class="market-purchase-crest"></div>
+                <div class="market-purchase-finial"></div>
+            </div>
             <div class="market-purchase-heading">
-                <span class="market-purchase-title">Comprar articulo</span>
-                <button class="market-close" data-event-click="paris_market_cancel_purchase" aria-label="Cerrar compra">X</button>
+                <span class="market-purchase-title">{{mkt_buy_item}}</span>
+                <div class="market-purchase-rule"></div>
+                <button class="market-close market-purchase-close" data-event-click="paris_market_cancel_purchase"
+                        data-attr-aria-label="mkt_close">X</button>
             </div>
             <div class="market-purchase-panels">
                 <div class="market-purchase-preview">
+                    <div class="market-column-frame"></div>
                     <div class="market-item-well"><img id="market-preview-item"/></div>
-                    <span>{{selected_name}}</span>
+                    <strong class="market-purchase-item-name">{{selected_name}}</strong>
                 </div>
-                <div class="market-purchase-panel"><div class="market-column-frame"></div>
-                    <div class="market-column-heading">Detalles de compra</div>
-                    <div class="market-fact"><span>Vendedor</span><strong>{{selected_seller}}</strong></div>
-                    <div class="market-fact"><span>Precio</span><strong>{{selected_price}}</strong></div>
-                    <div class="market-fact"><span>Tu saldo</span><strong>{{selected_balance}}</strong></div>
-                </div>
-                <div class="market-purchase-panel"><div class="market-column-frame"></div>
-                    <div class="market-column-heading">Opciones del articulo</div>
-                    <div class="market-options">
-                        <div class="market-spec" data-for="detail : details" data-class-highlight="detail.highlight">
-                            <span>{{detail.label}}</span><strong>{{detail.value}}</strong>
+                <div class="market-purchase-panel market-purchase-details">
+                    <div class="market-column-frame"></div>
+                    <div class="market-column-heading">{{mkt_purchase_details}}</div>
+                    <div class="market-details-list">
+                        <div class="market-fact">
+                            <div class="market-fact-label">{{mkt_seller}}</div>
+                            <div class="market-fact-value">
+                                <div class="market-purchase-person"></div>
+                                <strong class="market-fact-seller">{{selected_seller}}</strong>
+                            </div>
                         </div>
-                        <div class="market-no-options" data-if="details.size == 0">Sin opciones adicionales</div>
+                        <div class="market-fact">
+                            <div class="market-fact-label">{{mkt_price}}</div>
+                            <div class="market-fact-value">
+                                <span data-attr-class="selected_currency_icon" data-if="reference_art"></span>
+                                <strong class="market-fact-amount">{{selected_price}}</strong>
+                            </div>
+                        </div>
+                        <div class="market-fact">
+                            <div class="market-fact-label">{{mkt_balance}}</div>
+                            <div class="market-fact-value">
+                                <span data-attr-class="selected_currency_icon" data-if="reference_art"></span>
+                                <strong class="market-fact-amount">{{selected_balance}}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="market-purchase-panel market-purchase-options">
+                    <div class="market-column-frame"></div>
+                    <div class="market-column-heading">{{mkt_item_options}}</div>
+                    <div class="market-options scroll-pane">
+                        <div class="market-spec" data-for="detail : details" data-class-highlight="detail.highlight"
+                             data-class-spacer="detail.label == ''" data-style-color="detail.color"
+                             data-style-background-color="detail.background">{{detail.label}}</div>
+                        <div class="market-no-options" data-if="details.size == 0">{{mkt_no_options}}</div>
                     </div>
                 </div>
             </div>
             <div class="market-purchase-actions">
-                <button class="market-confirm" data-event-click="paris_market_confirm_purchase">Confirmar compra</button>
-                <button class="market-cancel" data-event-click="paris_market_cancel_purchase">Cancelar</button>
+                <button class="market-confirm" data-event-click="paris_market_confirm_purchase">
+                    <span class="market-action-edge market-action-left"></span>
+                    <span class="market-action-edge market-action-right"></span>
+                    <span class="market-action-label">{{mkt_confirm_purchase}}</span>
+                </button>
+                <button class="market-cancel" data-event-click="paris_market_cancel_purchase">
+                    <span class="market-action-edge market-action-left"></span>
+                    <span class="market-action-edge market-action-right"></span>
+                    <span class="market-action-label">{{mkt_cancel}}</span>
+                </button>
             </div>
         </div>
     </div>

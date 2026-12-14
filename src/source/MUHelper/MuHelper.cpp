@@ -18,13 +18,19 @@
 #include "Core/Utilities/Log/muConsoleDebug.h"
 #include "Character/CharacterManager.h"
 #include "GameLogic/Skills/SkillManager.h"
+#include "GameLogic/Items/ItemProgressionConfig.h"
+#include "GameLogic/Items/ItemRarityConfig.h"
 #include "GameLogic/Social/PartyManager.h"
 #include "World/MapInfra/MapManager.h"
 #include "Network/Server/WSclient.h"
 #include "GameLogic/Items/ItemCategories.h"
+#include "Engine/Object/ZzzInventory.h"
 
 #include "GameLogic/Items/ShopRestrictions.h"
 #include "MuHelper.h"
+#include "ParisMuHelperOptions.h"
+#include "ParisMuHelperPermissions.h"
+#include "UI/MuHelper/MuHelperConfigWindow.h"
 
 constexpr int MAX_ACTIONABLE_DISTANCE = 10;
 constexpr int DEFAULT_DURABILITY_THRESHOLD = 50;
@@ -47,6 +53,87 @@ namespace MUHelper
 
     CMuHelper g_MuHelper;
 
+    namespace ParisPermissions
+    {
+        namespace
+        {
+            Policy current;
+            ULONGLONG requestedAt = 0;
+            int initialAttempts = 0;
+        }
+
+        const Policy& Current() { return current; }
+
+        void Reset()
+        {
+            current = {};
+            requestedAt = 0;
+            initialAttempts = 0;
+        }
+
+        void Refresh()
+        {
+            if (SceneFlag != MAIN_SCENE || !SocketClient || !SocketClient->IsConnected()) return;
+            if (!current.Received && initialAttempts >= 2) return;
+
+            const auto now = GetTickCount64();
+            if (requestedAt != 0 && now - requestedAt < (current.Received ? 10000 : 2000)) return;
+
+            BYTE packet[] = {0xc1, 5, 0xfa, RequestCode, Version};
+            requestedAt = now;
+            if (!current.Received) ++initialAttempts;
+            SocketClient->Send(packet, sizeof(packet));
+        }
+
+        void Receive(const std::uint8_t* data, std::size_t size)
+        {
+            ReadReply(current, data, size);
+        }
+    }
+
+    namespace
+    {
+        using ParisPermissions::Category;
+        using ParisPermissions::Feature;
+
+        bool Allowed(Feature feature) { return ParisPermissions::Current().Online.Allows(feature); }
+
+        ParisOptions::Options OnlineOptions(const ConfigData& config)
+        {
+            auto options = ParisOptions::Read(config);
+            if (!Allowed(Feature::MovementRadius)) options.MovementRadius = 0;
+            if (!Allowed(Feature::MapDelay)) options.MapDelaySeconds = 0;
+            if (!Allowed(Feature::SkillPause)) options.SkillPauseMs = 0;
+            return options;
+        }
+        int routineMap = -1;
+        ULONGLONG routineResumeAt = 0;
+        ULONGLONG nextParisSkill = 0;
+        int manualDropsMap = -1;
+        std::array<bool, MAX_ITEMS> manualDrops{};
+
+        void PrepareManualDrops()
+        {
+            if (manualDropsMap == gMapManager.WorldActive) return;
+            manualDrops.fill(false);
+            manualDropsMap = gMapManager.WorldActive;
+        }
+
+        bool WithinRoutineRadius(POINT origin, int x, int y, int radius)
+        {
+            return radius == 0 || (std::abs(origin.x - x) <= radius && std::abs(origin.y - y) <= radius);
+        }
+    }
+
+    void MarkParisHelperPlayerDrop(unsigned id)
+    {
+        if (id >= manualDrops.size()) return;
+        _itemsLock.lock();
+        PrepareManualDrops();
+        manualDrops[id] = true;
+        _itemsLock.unlock();
+    }
+
     void CALLBACK CMuHelper::TimerProc(HWND hwnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime)
     {
         g_MuHelper.WorkLoop(hwnd, uMsg, idEvent, dwTime);
@@ -56,8 +143,12 @@ namespace MUHelper
     {
         m_config = config;
 
+        if (SocketClient == nullptr || !SocketClient->IsConnected()) return;
+
         PRECEIVE_MUHELPER_DATA netData;
         ConfigDataSerDe::Serialize(m_config, netData);
+        if (ParisOptions::Read(m_config).Present)
+            netData._UnusedPadding[ParisOptions::LiveClientMarkerIndex] = ParisOptions::LiveClientMarker;
 
         SocketClient->ToGameServer()->SendMuHelperSaveDataRequest(reinterpret_cast<BYTE*>(&netData), sizeof(netData));
     }
@@ -92,7 +183,11 @@ namespace MUHelper
     void CMuHelper::TriggerStart()
     {
         if (!Hero->SafeZone)
+        {
+            ParisPermissions::Refresh();
+            if (ParisOptions::Read(m_config).Present) Save(m_config);
             SocketClient->ToGameServer()->SendMuHelperStatusChangeRequest(0);
+        }
     }
 
     void CMuHelper::TriggerStop()
@@ -116,6 +211,9 @@ namespace MUHelper
         m_iCurrentSkill = (ActionSkillType)m_config.aiSkill[0];
         m_iCurrentItem = MAX_ITEMS;
         m_posOriginal = { Hero->PositionX, Hero->PositionY };
+        routineMap = gMapManager.WorldActive;
+        routineResumeAt = 0;
+        nextParisSkill = 0;
 
         m_iHuntingDistance = m_config.iHuntingRange == 0 ? MAX_ACTIONABLE_DISTANCE : ComputeDistanceByRange(m_config.iHuntingRange);
         m_iObtainingDistance = ComputeDistanceByRange(m_config.iObtainingRange);
@@ -129,6 +227,9 @@ namespace MUHelper
         m_iLoopCounter = 0;
 
         m_bActive = true;
+        const auto options = ParisOptions::Read(m_config);
+        if (options.Has(ParisOptions::Behavior::MinimizeOnStart) && Allowed(Feature::MinimizeOnStart) && g_pMuHelperConfig)
+            g_pMuHelperConfig->Show(false);
         g_ConsoleDebug->Write(MCD_NORMAL, L"[MU Helper] Started");
     }
 
@@ -145,12 +246,30 @@ namespace MUHelper
             return;
         }
 
+        if (!ParisPermissions::Current().Online.Allows(Category::Enabled))
+        {
+            TriggerStop();
+            Stop();
+            return;
+        }
         if (Hero->SafeZone)
         {
             g_ConsoleDebug->Write(MCD_NORMAL, L"[MU Helper] Entered safezone. Stopping.");
             TriggerStop();
             return;
         }
+
+        const auto options = OnlineOptions(m_config);
+        if (routineMap != gMapManager.WorldActive)
+        {
+            routineMap = gMapManager.WorldActive;
+            routineResumeAt = GetTickCount64() + 1000ULL * options.MapDelaySeconds;
+            m_posOriginal = {Hero->PositionX, Hero->PositionY};
+            m_iCurrentTarget = -1;
+            m_iCurrentItem = MAX_ITEMS;
+            DeleteAllTargets();
+        }
+        if (options.MapDelaySeconds > 0 && GetTickCount64() < routineResumeAt) return;
 
         Work();
 
@@ -180,6 +299,13 @@ namespace MUHelper
             if (Hero->Movement || Hero->JumpTime > 0)
             {
                 ConsumePotion();
+                return;
+            }
+
+            const int leash = OnlineOptions(m_config).MovementRadius;
+            if (!WithinRoutineRadius(m_posOriginal, Hero->PositionX, Hero->PositionY, leash))
+            {
+                SimulateMove(m_posOriginal);
                 return;
             }
 
@@ -230,11 +356,13 @@ namespace MUHelper
         {
             return;
         }
+        if (!WithinRoutineRadius(m_posOriginal, pTarget->PositionX, pTarget->PositionY,
+            OnlineOptions(m_config).MovementRadius)) return;
 
         int iDistance = ComputeDistanceFromTarget(pTarget);
 
         if ((iDistance <= m_iHuntingDistance)
-            || (bIsAttacking && m_config.bLongRangeCounterAttack))
+            || (bIsAttacking && m_config.bLongRangeCounterAttack && Allowed(Feature::LongRangeCounterAttack)))
         {
             _targetsLock.lock();
 
@@ -248,7 +376,7 @@ namespace MUHelper
             _targetsLock.unlock();
         }
 
-        if (m_config.bUseSelfDefense && IsMonster(pTarget))
+        if (m_config.bUseSelfDefense && Allowed(Feature::SelfDefense) && IsMonster(pTarget))
         {
             m_iCurrentTarget = iTargetId;
         }
@@ -398,7 +526,7 @@ namespace MUHelper
 
     int CMuHelper::ActivatePet()
     {
-        if (!m_config.bUseDarkRaven)
+        if (!m_config.bUseDarkRaven || !Allowed(Feature::DarkRaven))
         {
             return 1;
         }
@@ -427,12 +555,12 @@ namespace MUHelper
 
     int CMuHelper::Buff()
     {
-        if (!HasAssignedBuffSkill())
+        if (!HasAssignedBuffSkill() || !Allowed(Feature::Buffs))
         {
             return 1;
         }
 
-        if (m_config.bSupportParty && g_pPartyManager->IsPartyActive())
+        if (m_config.bSupportParty && Allowed(Feature::PartySupport) && g_pPartyManager->IsPartyActive())
         {
             m_iCurrentBuffPartyIndex %= PartyNumber;
 
@@ -593,7 +721,7 @@ namespace MUHelper
         int64_t iLife = CharacterAttribute->Life;
         int64_t iLifeMax = CharacterAttribute->LifeMax;
 
-        if (m_config.bUseHealPotion && iLifeMax > 0 && iLife > 0)
+        if (m_config.bUseHealPotion && Allowed(Feature::HealthPotion) && iLifeMax > 0 && iLife > 0)
         {
             int64_t iRemaining = (iLife * 100 + iLifeMax - 1) / iLifeMax;
             if (iRemaining <= m_config.iPotionThreshold)
@@ -631,7 +759,7 @@ namespace MUHelper
 
     int CMuHelper::Heal()
     {
-        if (!m_config.bAutoHeal)
+        if (!m_config.bAutoHeal || !Allowed(Feature::AutoHeal))
         {
             return 1;
         }
@@ -642,7 +770,7 @@ namespace MUHelper
             return 1;
         }
 
-        if (m_config.bAutoHealParty && g_pPartyManager->IsPartyActive())
+        if (m_config.bAutoHealParty && Allowed(Feature::PartySupport) && g_pPartyManager->IsPartyActive())
         {
             m_iCurrentHealPartyIndex %= PartyNumber;
 
@@ -692,7 +820,7 @@ namespace MUHelper
 
     int CMuHelper::DrainLife()
     {
-        if (!m_config.bUseDrainLife)
+        if (!m_config.bUseDrainLife || !Allowed(Feature::DrainLife))
         {
             return 1;
         }
@@ -721,7 +849,7 @@ namespace MUHelper
 
     int CMuHelper::RepairEquipments()
     {
-        if (!m_config.bRepairItem)
+        if (!m_config.bRepairItem || !Allowed(Feature::Repair))
         {
             return 1;
         }
@@ -743,7 +871,8 @@ namespace MUHelper
             const auto cost = CalcSelfRepairCost(ItemValue(item, 2), item->Durability, maximum, item->Type);
             if (cost <= CharacterMachine->Gold)
             {
-                SocketClient->ToGameServer()->SendRepairItemRequest(slot, 1);
+                const BYTE repairFlag = ParisPermissions::Current().Received ? ParisPermissions::AutomaticRepair : 1;
+                SocketClient->ToGameServer()->SendRepairItemRequest(slot, repairFlag);
             }
         }
 
@@ -758,7 +887,7 @@ namespace MUHelper
             {
                 CleanupTargets();
 
-                if (m_config.bLongRangeCounterAttack)
+                if (m_config.bLongRangeCounterAttack && Allowed(Feature::LongRangeCounterAttack))
                 {
                     m_iCurrentTarget = GetFarthestAttackingTarget();
                 }
@@ -775,7 +904,7 @@ namespace MUHelper
             }
         }
 
-        if (m_config.bUseCombo)
+        if (m_config.bUseCombo && Allowed(Feature::Combo) && Allowed(Feature::ConditionalSkills))
         {
             return SimulateComboAttack();
         }
@@ -790,7 +919,7 @@ namespace MUHelper
             }
         }
 
-        if (m_config.bFallbackBasicAttack)
+        if (m_config.bFallbackBasicAttack && Allowed(Feature::BasicAttackFallback))
         {
             if (!Hero->Movement)
             {
@@ -803,8 +932,9 @@ namespace MUHelper
 
     ActionSkillType CMuHelper::SelectAttackSkill()
     {
+        const bool allowConditional = Allowed(Feature::ConditionalSkills);
         const size_t safeSize = std::min({m_config.aiSkill.size(), m_config.aiSkillCondition.size(), m_config.aiSkillInterval.size()});
-        for (int i = 1; i < (int)safeSize; i++)
+        for (int i = 1; allowConditional && i < (int)safeSize; i++)
         {
             const int iSkillId = m_config.aiSkill[i];
             if (iSkillId <= 0 || iSkillId >= MAX_SKILLS)
@@ -846,7 +976,8 @@ namespace MUHelper
             }
         }
 
-        if (m_config.aiSkill[0] > 0)
+        if (m_config.aiSkill[0] > 0 && (Allowed(Feature::BasicAttackFallback)
+            || !allowConditional || (m_config.aiSkill[1] == 0 && m_config.aiSkill[2] == 0)))
         {
             return (ActionSkillType)m_config.aiSkill[0];
         }
@@ -879,6 +1010,18 @@ namespace MUHelper
 
     int CMuHelper::SimulateSkill(ActionSkillType iSkill, bool bTargetRequired, int iTarget)
     {
+        const auto options = OnlineOptions(m_config);
+        const auto now = GetTickCount64();
+        if (options.SkillPauseMs > 0 && now < nextParisSkill) return 0;
+        if (options.MovementRadius > 0 && bTargetRequired && iTarget != -1)
+        {
+            const auto* target = FindCharacterByKey(iTarget);
+            if (!target || !WithinRoutineRadius(m_posOriginal, target->PositionX, target->PositionY, options.MovementRadius))
+            {
+                DeleteTarget(iTarget);
+                return 0;
+            }
+        }
         if (m_config.iHuntingRange == 0 && bTargetRequired && iTarget != Hero->Key)
         {
             const int index = FindCharacterIndex(iTarget);
@@ -903,6 +1046,9 @@ namespace MUHelper
         const SkillResult result =
             GameLogic::Automation::CastSkill(iSkill, bTargetRequired, iTarget, true, m_iHuntingDistance);
 
+        if (result == SkillResult::Cast)
+            nextParisSkill = now + options.SkillPauseMs;
+
         if (iTarget != -1 && GameLogic::Automation::ShouldForgetTarget(result))
         {
             DeleteTarget(iTarget);
@@ -924,7 +1070,12 @@ namespace MUHelper
             return 0;
         }
 
+        const auto pause = OnlineOptions(m_config).SkillPauseMs;
+        const auto now = GetTickCount64();
+        if (pause > 0 && now < nextParisSkill) return 0;
+
         const AttackResult result = GameLogic::Automation::AttackObject(iTarget, false, m_iHuntingDistance);
+        if (result == AttackResult::Attacked) nextParisSkill = now + pause;
 
         if (GameLogic::Automation::ShouldForgetTarget(result))
         {
@@ -938,7 +1089,8 @@ namespace MUHelper
     {
         if (m_config.iHuntingRange == 0) return 1;
 
-        if (m_config.bReturnToOriginalPosition && m_iSecondsAway > m_config.iMaxSecondsAway)
+        if (m_config.bReturnToOriginalPosition && Allowed(Feature::ReturnToOriginalPosition)
+            && m_iSecondsAway > m_config.iMaxSecondsAway)
         {
             if (!SimulateMove(m_posOriginal))
             {
@@ -1021,6 +1173,8 @@ namespace MUHelper
 
     int CMuHelper::ObtainItem()
     {
+        const auto options = OnlineOptions(m_config);
+        if (!options.Has(ParisOptions::Pickup::Enabled) || !Allowed(Feature::AutoPickup)) return 1;
         if (m_iCurrentItem == MAX_ITEMS)
         {
             m_iCurrentItem = SelectItemToObtain();
@@ -1030,16 +1184,29 @@ namespace MUHelper
             }
         }
 
+        if (!ShouldObtainItem(m_iCurrentItem))
+        {
+            m_iCurrentItem = MAX_ITEMS;
+            return 1;
+        }
+
+        const auto& position = Items[m_iCurrentItem].Object.Position;
+        const int x = static_cast<int>(position[0] / TERRAIN_SCALE);
+        const int y = static_cast<int>(position[1] / TERRAIN_SCALE);
+        if (!WithinRoutineRadius(m_posOriginal, x, y, options.MovementRadius))
+        {
+            m_iCurrentItem = MAX_ITEMS;
+            return 1;
+        }
         if (m_config.iHuntingRange == 0)
         {
-            const auto& position = Items[m_iCurrentItem].Object.Position;
-            const int distance = ComputeDistanceBetween({Hero->PositionX, Hero->PositionY},
-                {static_cast<int>(position[0] / TERRAIN_SCALE), static_cast<int>(position[1] / TERRAIN_SCALE)});
+            const int distance = ComputeDistanceBetween({Hero->PositionX, Hero->PositionY}, {x, y});
             if (distance > 1) { DeleteItem(m_iCurrentItem); return 1; }
         }
         using GameLogic::Automation::PickupResult;
         const PickupResult result = GameLogic::Automation::PickUpItem(
-            m_iCurrentItem, m_iObtainingDistance, m_pickupPolicySupported.load(std::memory_order_relaxed));
+            m_iCurrentItem, m_iObtainingDistance,
+            options.Present || ParisPermissions::Current().Received || m_pickupPolicySupported.load(std::memory_order_relaxed));
 
         switch (result)
         {
@@ -1066,16 +1233,61 @@ namespace MUHelper
     {
         ITEM_t* pDrop = &Items[iItemId];
         ITEM* pItem = &pDrop->Item;
+        if (!pDrop->Object.Live || pItem->Type < 0 || pItem->Type >= MAX_ITEM) return false;
 
-        if ((m_config.bPickZen && IsMoneyItem(pItem))
-            || (m_config.bPickJewel && GameLogic::Items::IsJewelItem(pItem))
-            || (m_config.bPickAncient && IsAncientItem(pItem))
-            || (m_config.bPickExcellent && IsExcellentItem(pItem)))
+        const auto& rules = ParisPermissions::Current().Online;
+        const auto options = ParisOptions::Read(m_config);
+        const bool pickNearby = m_config.bPickAllItems && rules.Allows(Feature::PickupNearby);
+        const bool pickSelected = rules.Allows(Feature::PickupSelected) && (!options.Present || m_config.bPickSelectItems);
+        if (!rules.Allows(Feature::AutoPickup) || (!pickNearby && !pickSelected)) return false;
+
+        const bool money = IsMoneyItem(pItem);
+        const bool jewel = GameLogic::Items::IsJewelItem(pItem) || pItem->Type == ITEM_GEMSTONE
+            || pItem->Type == ITEM_JEWEL_OF_HARMONY || pItem->Type == ITEM_LOWER_REFINE_STONE
+            || pItem->Type == ITEM_HIGHER_REFINE_STONE;
+        const bool ancient = IsAncientItem(pItem);
+        const bool excellent = IsExcellentItem(pItem);
+        const bool equipment = ItemAttribute[pItem->Type].m_byItemSlot < MAX_EQUIPMENT;
+        const auto category = money ? Category::Zen : jewel ? Category::Jewels : ancient ? Category::Ancient
+            : excellent ? Category::Excellent : equipment ? Category::Common : Category::Other;
+        if (!rules.Allows(category)) return false;
+
+        if (options.Present)
+        {
+            if (!options.Has(ParisOptions::Pickup::Enabled)) return false;
+            _itemsLock.lock();
+            const bool manual = manualDropsMap == gMapManager.WorldActive && manualDrops[iItemId];
+            _itemsLock.unlock();
+            if (manual) return rules.Allows(Feature::PickupPlayerDrops) && options.Has(ParisOptions::Pickup::Player);
+            if (pickNearby) return true;
+            if (!money && !jewel)
+            {
+                if ((options.Has(ParisOptions::Pickup::Set) && rules.Allows(Feature::PickupSet) && ancient)
+                    || (options.Has(ParisOptions::Pickup::Normal) && equipment && !ancient && !excellent)
+                    || (options.Has(ParisOptions::Pickup::Other) && !equipment)) return true;
+
+                if (equipment && options.Rarities != 0)
+                {
+                    const auto& rarity = GameLogic::Items::Rarity::Current();
+                    const int count = GameLogic::Items::Rarity::ExcellentCount(pItem->ExcellentFlags);
+                    const int grade = std::min(3, count);
+                    if ((options.Rarities & (1 << grade)) != 0 && rules.Allows(ParisPermissions::Rarity(grade))
+                        && !rarity.Tiers[grade].Name.empty()
+                        && (rarity.CategoryByItem[pItem->Type] >= 0
+                            || GameLogic::Items::Progression::TierFor(pItem->Type, count) > 0)) return true;
+                }
+            }
+        }
+
+        if (pickSelected && ((m_config.bPickZen && money)
+            || (m_config.bPickJewel && (options.Present ? jewel : GameLogic::Items::IsJewelItem(pItem)))
+            || (m_config.bPickAncient && ancient)
+            || (m_config.bPickExcellent && excellent)))
         {
             return true;
         }
 
-        if (m_config.bPickExtraItems)
+        if (pickSelected && m_config.bPickExtraItems && rules.Allows(Feature::PickupNamed))
         {
             std::wstring strDisplayName = GetItemDisplayName(pItem);
 
@@ -1097,12 +1309,15 @@ namespace MUHelper
             }
         }
 
-        return m_config.bPickAllItems;
+        return pickNearby;
     }
 
     void CMuHelper::AddItem(int iItemId, POINT posWhere)
     {
+        if (iItemId < 0 || iItemId >= MAX_ITEMS) return;
         _itemsLock.lock();
+        PrepareManualDrops();
+        manualDrops[iItemId] = false;
         m_setItems.insert(iItemId);
         _itemsLock.unlock();
     }
@@ -1111,6 +1326,7 @@ namespace MUHelper
     {
         _itemsLock.lock();
         m_setItems.erase(iItemId);
+        if (iItemId >= 0 && iItemId < MAX_ITEMS) manualDrops[iItemId] = false;
         _itemsLock.unlock();
 
         if (iItemId == m_iCurrentItem)
@@ -1122,7 +1338,8 @@ namespace MUHelper
     int CMuHelper::SelectItemToObtain()
     {
         int iClosestItemId = MAX_ITEMS;
-        int iMinDistance = m_config.iObtainingRange;
+        int iMinDistance = m_config.iObtainingRange + 1;
+        const int radius = OnlineOptions(m_config).MovementRadius;
 
         std::set<int> setItems;
         {
@@ -1140,6 +1357,7 @@ namespace MUHelper
 
             int iItemX = (int)(Items[iItemId].Object.Position[0] / TERRAIN_SCALE);
             int iItemY = (int)(Items[iItemId].Object.Position[1] / TERRAIN_SCALE);
+            if (!WithinRoutineRadius(m_posOriginal, iItemX, iItemY, radius)) continue;
 
             int iDistance = ComputeDistanceBetween({ Hero->PositionX, Hero->PositionY }, { iItemX, iItemY });
             if (m_config.iHuntingRange == 0 && iDistance > 1) continue;

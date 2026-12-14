@@ -15,7 +15,7 @@ namespace mu::ui::window
 {
     class CManager;
 
-    // Static strings, set once when the model is created.
+    // Labels of the current language and theme.
     struct MuHelperDetailLabels
     {
         Rml::String titleActivation, titleRecovery, titleParty;
@@ -102,6 +102,8 @@ namespace mu::ui::window
         void BuildRmlUi();
         void SyncRmlModel();
         void BlurFocusedField();
+        void RefreshLabels();
+        static void OnLocaleChanged(void* context) noexcept;
 
         CManager* m_pNewUIMng = nullptr;
 

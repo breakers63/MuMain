@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "UI/NPCs/BuffDetails.h"
 #include "UI/HUD/BuffStrip.h"
+#include "UI/HUD/BuffTooltip.h"
 #include "I18N/All.h"
 
 #include "Engine/Object/ZzzCharacter.h"
@@ -14,7 +15,6 @@
 #include "UI/Scaling/UITransform.h"
 #include "UI/Dialogs/ConfirmRequest.h"
 #include "Network/Server/WSclient.h"
-#include "Core/Utilities/StringUtils.h"
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Event.h>
 #include <algorithm>
@@ -137,19 +137,6 @@ namespace
         }
     }
 
-    // One @spritesheet rect per 20x28 tile, 10 columns wide (generated in buff_strip.rcss). The
-    // real art is 200x224 (10x8 tiles) padded to a 256x256 texture, so tile indices are clamped to
-    // 89 (rows 0-8) -- ids beyond that already go out of UV [0,1] range in the original too.
-    const int kMaxTileIndex = 89; // rows 0-8, 10 cols
-    Rml::String BuildIconDecorator(eBuffState buff)
-    {
-        const int buffId = static_cast<int>(buff);
-        const bool isAtlas1 = (buffId < 81); // eBuff_Berserker, matches RenderBuffIcon()'s own branch
-        const int rawIndex = isAtlas1 ? (buffId - 1) : (buffId - 81);
-        const int tileIndex = std::min(std::max(rawIndex, 0), kMaxTileIndex);
-        return "image(" + Rml::String(isAtlas1 ? "atlas1-" : "atlas2-") + std::to_string(tileIndex) + ")";
-    }
-
     // The skill whose buff a right-click offers to cancel; 0 if it can't be cancelled.
     int CancellableSkill(eBuffState buff)
     {
@@ -164,51 +151,7 @@ namespace
         }
     }
 
-    // The original's tooltip rows (RenderBuffTooltip()): the buff's name in bold blue, its
-    // description lines, then the remaining duration in purple if it has one.
-    std::vector<UI::RmlBridge::Tooltip::Line> BuildTooltip(eBuffState buff)
-    {
-        using UI::RmlBridge::Tooltip::LineColor;
-        if(buff==eBuffNone) {
-            const auto& vip=UI::BuffDetails::entries[0];
-            std::vector<UI::RmlBridge::Tooltip::Line> result;
-            UI::RmlBridge::Tooltip::Line title;title.text=StringUtils::WideToNarrow(vip.text.c_str());title.color=LineColor::Blue;title.bold=true;result.push_back(title);
-            UI::RmlBridge::Tooltip::Line time;const auto remaining=UI::BuffDetails::Time(0);time.text=StringUtils::WideToNarrow((remaining.empty()?std::wstring(L"VIP permanente"):L"Tiempo restante: "+remaining).c_str());time.color=LineColor::Purple;result.push_back(time);return result;
-        }
 
-        std::vector<UI::RmlBridge::Tooltip::Line> lines;
-        std::list<std::wstring> tooltipinfo;
-        g_BuffToolTipString(tooltipinfo, buff);
-        bool first = true;
-        for (const std::wstring& source : tooltipinfo)
-        {
-            std::wstring text = source;
-            for (auto at = text.find(L"%%"); at != std::wstring::npos; at = text.find(L"%%", at + 1)) text.replace(at, 2, L"%");
-            if (text.empty() || text == L"\n") continue;
-            UI::RmlBridge::Tooltip::Line line;
-            line.text = StringUtils::WideToNarrow(text.c_str());
-            if (first)
-            {
-                line.color = LineColor::Blue;
-                line.bold = true;
-            }
-            first = false;
-            lines.push_back(std::move(line));
-        }
-
-        std::wstring bufftime;
-        g_BuffStringTime(buff, bufftime);
-        if (!bufftime.empty())
-        {
-            wchar_t durLine[128] = {};
-            mu_swprintf(durLine, I18N::Game::DurationPeriodS, bufftime.c_str());
-            UI::RmlBridge::Tooltip::Line line;
-            line.text = StringUtils::WideToNarrow(durLine);
-            line.color = LineColor::Purple;
-            lines.push_back(std::move(line));
-        }
-        return lines;
-    }
 }
 
 CBuffStrip::CBuffStrip()
@@ -333,12 +276,12 @@ void CBuffStrip::SyncRmlModel()
     {
         BuffEntry entry;
 
-        entry.decorator = BuildIconDecorator(buff);
+        entry.decorator = UI::BuffTooltip::IconDecorator(buff);
         model.buffs.push_back(entry);
     }
 
     if(!UI::BuffDetails::entries[0].text.empty() && UI::BuffDetails::Remaining(0)!=0) {
-        m_ShownBuffs.push_back(eBuffNone);BuffEntry vip;vip.decorator="image(atlas1-28)";model.buffs.push_back(vip);
+        m_ShownBuffs.push_back(eBuffNone);BuffEntry vip;vip.decorator=UI::BuffTooltip::IconDecorator(eBuffNone);model.buffs.push_back(vip);
     }
     m_RmlView.MarkDirty("buffs");
     SyncTooltip();
@@ -353,9 +296,8 @@ void CBuffStrip::SyncTooltip()
         return;
     }
     // Native RenderTipTextList() hung the box from the icon's centre, 20 of its 28 units down.
-    UI::RmlBridge::ElementTooltip::Placement placement;
-    placement.anchorAt = 20.f / 28.f;
-    m_Tooltip.Show(BuildTooltip(static_cast<eBuffState>(m_ShownBuffs[slot])), placement);
+    constexpr float iconAnchor = 20.f / 28.f;
+    UI::BuffTooltip::ShowForEffect(m_ShownBuffs[slot], m_Tooltip, iconAnchor);
 }
 
 void CBuffStrip::OnBuffRightClick(int slot)

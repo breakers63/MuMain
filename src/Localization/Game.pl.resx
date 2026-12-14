@@ -11930,7 +11930,7 @@
     <comment>legacy_id=3521</comment>
   </data>
   <data name="Set Item" xml:space="preserve">
-    <value>Ustaw przedmiot</value>
+    <value>Przedmiot zestawu</value>
     <comment>legacy_id=3522</comment>
   </data>
   <data name="Excellent Item" xml:space="preserve">
@@ -12002,11 +12002,11 @@
     <comment>legacy_id=3541</comment>
   </data>
   <data name="Pre-con" xml:space="preserve">
-    <value>Przed kon</value>
+    <value>Warunek aktywacji</value>
     <comment>legacy_id=3543</comment>
   </data>
   <data name="Sub-con" xml:space="preserve">
-    <value>Subkont</value>
+    <value>Liczba przeciwników</value>
     <comment>legacy_id=3544</comment>
   </data>
   <data name="Auto Potion" xml:space="preserve">
@@ -12030,7 +12030,7 @@
     <comment>legacy_id=3550</comment>
   </data>
   <data name="Time Space of Casting Buff" xml:space="preserve">
-    <value>Przestrzeń czasowa rzucania wzmocnienia</value>
+    <value>Odstęp między wzmocnieniami</value>
     <comment>legacy_id=3551</comment>
   </data>
   <data name="Activation Skill" xml:space="preserve">

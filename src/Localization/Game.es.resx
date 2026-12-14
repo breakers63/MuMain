@@ -393,7 +393,7 @@
     <comment>legacy_id=98</comment>
   </data>
   <data name="Combo" xml:space="preserve">
-    <value>combinado</value>
+    <value>Combo</value>
     <comment>legacy_id=99,3512</comment>
   </data>
   <data name="Zen" xml:space="preserve">
@@ -772,7 +772,7 @@
     <comment>legacy_id=189</comment>
   </data>
   <data name="Party" xml:space="preserve">
-    <value>Fiesta</value>
+    <value>Grupo</value>
     <comment>legacy_id=190,944,3515,3554</comment>
   </data>
   <data name="Type /party with the mouse cursor on" xml:space="preserve">
@@ -1434,7 +1434,7 @@
     <value>Modo ventana</value>
   </data>
   <data name="Close388" xml:space="preserve">
-    <value>Cerca</value>
+    <value>Cerrar</value>
     <comment>legacy_id=388,1002</comment>
   </data>
   <data name="Volume" xml:space="preserve">
@@ -11930,7 +11930,7 @@
     <comment>legacy_id=3521</comment>
   </data>
   <data name="Set Item" xml:space="preserve">
-    <value>Establecer elemento</value>
+    <value>Ítems de set</value>
     <comment>legacy_id=3522</comment>
   </data>
   <data name="Excellent Item" xml:space="preserve">
@@ -12002,11 +12002,11 @@
     <comment>legacy_id=3541</comment>
   </data>
   <data name="Pre-con" xml:space="preserve">
-    <value>pre-con</value>
+    <value>Condición inicial</value>
     <comment>legacy_id=3543</comment>
   </data>
   <data name="Sub-con" xml:space="preserve">
-    <value>Sub-con</value>
+    <value>Cantidad de enemigos</value>
     <comment>legacy_id=3544</comment>
   </data>
   <data name="Auto Potion" xml:space="preserve">
@@ -12022,7 +12022,7 @@
     <comment>legacy_id=3548</comment>
   </data>
   <data name="Buff Support" xml:space="preserve">
-    <value>Soporte de mejora</value>
+    <value>Apoyo de mejoras</value>
     <comment>legacy_id=3549</comment>
   </data>
   <data name="HP Status of Party Members" xml:space="preserve">
@@ -12030,7 +12030,7 @@
     <comment>legacy_id=3550</comment>
   </data>
   <data name="Time Space of Casting Buff" xml:space="preserve">
-    <value>Espacio temporal de la mejora de lanzamiento</value>
+    <value>Intervalo entre mejoras</value>
     <comment>legacy_id=3551</comment>
   </data>
   <data name="Activation Skill" xml:space="preserve">
@@ -13338,4 +13338,7 @@
     <value>Subsuelo de Karutan</value>
   </data>
 
+  <data name="BasicAttackFallback" xml:space="preserve">
+    <value>Ataque básico si falla</value>
+  </data>
 </root>

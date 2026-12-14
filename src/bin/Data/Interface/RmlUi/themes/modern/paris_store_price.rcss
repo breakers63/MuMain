@@ -1,5 +1,15 @@
 /* OpenGL sell dialog: a centered modal, 300:430, over the player's inventory. */
-@spritesheet price-details { src: "../../../Paris_SellDetails.tga"; price-publish: 0px 0px 282px 77px; price-cancel: 300px 0px 260px 77px; price-zen: 581px 0px 45px 43px; price-crest: 650px 0px 152px 89px; price-heading: 0px 100px 391px 44px; }
+@spritesheet price-details {
+ src: "../../../Paris_SellDetails.tga";
+ price-publish-left: 0px 0px 25px 77px;
+ price-publish-middle: 30px 0px 20px 77px;
+ price-publish-right: 257px 0px 25px 77px;
+ price-cancel-left: 300px 0px 25px 77px;
+ price-cancel-middle: 329px 0px 20px 77px;
+ price-cancel-right: 535px 0px 25px 77px;
+ price-zen: 581px 0px 45px 43px;
+ price-crest: 650px 0px 152px 89px;
+}
 @spritesheet price-paris { src: "../../../Paris_EiffelCoin.tga"; price-paris: 0px 0px 64px 80px; }
 @spritesheet price-frame { src: "../../../Paris_Stats.tga";
  price-tl: 0.0px 0.0px 20.0px 20.0px;
@@ -19,7 +29,7 @@
 .price-frame-tl, .price-frame-t, .price-frame-tr { top: 0; height: 3.7209%; } .price-frame-bl, .price-frame-b, .price-frame-br { bottom: 0; height: 3.7209%; }
 .price-frame-t, .price-frame-b { left: 5.3333%; width: 89.3333%; } .price-frame-l, .price-frame-r { top: 3.7209%; height: 92.5581%; width: 5.3333%; } .price-frame-l { left: 0; } .price-frame-r { right: 0; }
 .price-crest { position: absolute; left: 38.6667%; top: -4.4186%; width: 22.6667%; height: 9.3023%; decorator: image(price-crest); }
-.price-heading { position: absolute; left: 20.6667%; top: 6.2791%; width: 58.6667%; height: 4.6512%; decorator: image(price-heading); }
+.price-heading { display: block; position: absolute; left: 15%; top: 5.7%; width: 70%; height: 5.3%; font-family: "Cinzel"; font-size: 14dp; font-weight: bold; text-transform: uppercase; text-align: center; color: #f7d478; }
 .price-header-line { position: absolute; left: 10.6667%; top: 12.7907%; width: 78.6667%; height: 1dp; background-color: #8c712d; }
 .price-close { position: absolute; left: 88.6667%; top: 3.0233%; width: 7.3333%; height: 5.1163%; color: #eac76c; border: 1dp #ba922c; text-align: center; line-height: 22dp; font-size: 1.8rem; background-color: #070807; cursor: pointer; }
 .price-item-frame { position: absolute; left: 34%; top: 13.9535%; width: 32%; height: 22.3256%; border: 3dp #a6822c; background-color: #030403; box-sizing: border-box; }
@@ -35,8 +45,17 @@
 .price-currency-icon { position: absolute; left: 5%; top: 0; width: 20dp; height: 26dp; }
 .zen .price-currency-icon { decorator: image(price-zen); height: 22dp; } .paris .price-currency-icon { decorator: image(price-paris); }
 .price-status { position: absolute; left: 8%; top: 85.3488%; width: 84%; text-align: center; color: #ffd376; font-size: .9rem; }
-.price-publish, .price-cancel { position: absolute; top: 88.8372%; height: 7.907%; cursor: pointer; }
-.price-publish { left: 8%; width: 41.3333%; decorator: image(price-publish); } .price-cancel { left: 54.6667%; width: 37.3333%; decorator: image(price-cancel); }
+.price-publish, .price-cancel { position: absolute; top: 88.8372%; height: 7.907%; border: 0; padding: 0 5dp; color: #fff0cf; font-family: "Liberation Sans"; font-size: 10dp; font-weight: bold; line-height: 1.15em; text-align: center; cursor: pointer; }
+.price-publish { left: 8%; width: 41.3333%; decorator: image(price-publish-middle); }
+.price-cancel { left: 54.6667%; width: 37.3333%; decorator: image(price-cancel-middle); }
+.price-button-left, .price-button-right { display: block; position: absolute; top: 0; height: 100%; width: 10dp; pointer-events: none; }
+.price-button-left { left: 0; }
+.price-button-right { right: 0; }
+.price-publish .price-button-left { decorator: image(price-publish-left); }
+.price-publish .price-button-right { decorator: image(price-publish-right); }
+.price-cancel .price-button-left { decorator: image(price-cancel-left); }
+.price-cancel .price-button-right { decorator: image(price-cancel-right); }
+.price-action-label { position: relative; pointer-events: none; }
 .price-publish:hover, .price-cancel:hover { opacity: .85; }
 .price-frame-tl { decorator: image(price-tl); }
 .price-frame-t { decorator: image(price-t); }

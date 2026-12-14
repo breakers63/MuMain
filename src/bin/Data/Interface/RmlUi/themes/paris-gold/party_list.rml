@@ -1,0 +1,53 @@
+<rml>
+	<!-- bound-geometry: health and shield bar fills show each member's remaining percentage. -->
+<head>
+	<title>Party List</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="party_list.rcss"/>
+	<link type="text/rcss" href="party_hud_buffs.rcss"/>
+</head>
+<body>
+	<div id="panel" class="paris-party" data-model="party_list">
+		<span class="party-frame" aria-hidden="true">
+			<span class="party-corner party-top-left"></span><span class="party-corner party-top-right"></span>
+			<span class="party-corner party-bottom-left"></span><span class="party-corner party-bottom-right"></span>
+		</span>
+		<button class="party-heading" data-event-click="party_toggle"
+		        data-class-collapsed="collapsed" data-attr-aria-expanded="collapsed ? 'false' : 'true'">
+			<span class="party-heading-label">{{party_title}}</span>
+			<span class="party-heading-chevron"></span>
+		</button>
+		<div class="party-cards" data-if="!collapsed">
+			<div class="card" data-for="card : cards" data-class-leader="card.leader" data-class-absent="card.absent"
+			     data-class-defense="card.defense_buff" data-class-selected="card.selected">
+				<div class="party-actions" data-event-mouseover="party_follow_hover">
+					<input type="button" value="×" class="card-leave" data-attrif-disabled="!card.show_leave"
+					       data-event-click="party_leave(card.index)"/>
+					<input type="button" value="&#187;" class="card-follow" data-attrif-disabled="!card.can_follow" data-class-following="card.following"
+					        data-attr-data-hint="card.follow_hint" data-attr-aria-label="card.follow_hint"
+					        data-event-click="party_follow(card.index)"/>
+				</div>
+				<div class="party-card-top">
+					<div class="party-member">
+						<span class="card-name">{{card.name}}</span>
+						<span class="party-crown" data-if="card.leader" aria-hidden="true"><span></span><span></span><span></span><span class="party-crown-base"></span></span>
+					</div>
+					<div class="card-buffs">
+						<div class="card-buff" data-for="b : card.buffs" data-style-decorator="b"></div>
+					</div>
+				</div>
+				<div class="party-bars">
+					<div class="party-bar party-hp">
+						<div class="party-bar-fill" data-style-width="card.health_percent + '%'"></div>
+					</div>
+					<div class="party-bar party-sd">
+						<div class="party-bar-fill" data-if="card.shield_available" data-style-width="card.shield_percent + '%'"></div>
+					</div>
+				</div>
+				<div class="party-member-hit" aria-hidden="true"
+				     data-event-mouseover="party_hover(card.index)" data-event-mouseout="party_unhover"></div>
+			</div>
+		</div>
+	</div>
+</body>
+</rml>

@@ -210,6 +210,49 @@
 .mh-slot { position: absolute; width: 32px; height: 38px; cursor: pointer; pointer-events: auto; decorator: image(mh-slot-box); }
 .mh-slot-icon { position: absolute; left: 6px; top: 6px; width: 20px; height: 28px; pointer-events: none; }
 
+@spritesheet paris-helper-layout {
+	src: "../../../Paris_MuHelperLayout.tga";
+	paris-helper-frame: 0px 0px 250px 510px;
+	paris-helper-frame-trimmed: 2px 0px 246px 506px;
+	paris-helper-title-back: 42px 90px 166px 22px;
+	paris-helper-off: 258px 0px 222px 32px;
+	paris-helper-skill-socket: 258px 173px 56px 56px;
+	paris-helper-detail-button: 258px 35px 142px 51px;
+	paris-helper-detail-button-over: 258px 89px 142px 51px;
+	paris-helper-detail-check: 258px 143px 26px 26px;
+	paris-helper-detail-checked: 287px 143px 26px 26px;
+	paris-helper-detail-exit: 320px 173px 57px 56px;
+}
+#panel.paris-helper-panel { decorator: none; }
+#panel.paris-helper-detail { decorator: image(paris-helper-frame); }
+.mhc-frame {
+	position: absolute;
+	left: 0.8%;
+	right: 0.8%;
+	top: 0;
+	bottom: 0.78%;
+	decorator: image(paris-helper-frame-trimmed);
+	pointer-events: none;
+}
+#panel.paris-helper-panel .frame-piece, #panel.paris-helper-detail .frame-piece { display: none; }
+#panel.paris-helper-panel #title { display: none; }
+#panel.paris-helper-detail #title { top: 19px; color: #f8d883; }
+#panel.paris-helper-detail .paris-helper-title-back {
+	position: absolute; left: 30px; top: 15px; width: 132px; height: 18px;
+	decorator: image(paris-helper-title-back); pointer-events: none;
+}
+#panel.paris-helper-panel #frame_corner_close, #panel.paris-helper-detail #frame_corner_close {
+	top: 12px; right: 4px; width: 21px; height: 23px;
+}
+#panel.paris-helper-panel .mh-slot { decorator: image(paris-helper-skill-socket); }
+#panel.paris-helper-panel #paris-off-helper {
+	decorator: image(paris-helper-off);
+	background-color: transparent;
+	border-width: 0;
+	color: transparent;
+}
+#panel.paris-helper-panel #paris-off-helper:hover { filter: brightness(1.15); }
+
 /* The extension-function note under the second and third tabs, 0xFF00B4FF in the engine's
    A|B|G|R packing -- orange, not blue. */
 .mh-orange { color: rgb(255, 180, 0); }
@@ -235,3 +278,17 @@
 .mh-tab.active { background-color: #3b2b0c; border-color: #e4b83b; }
 @spritesheet paris-helper-close-sheet { src: "stats-close.tga"; paris-helper-close: 0px 0px 74px 64px; }
 #btn_exit { decorator: image(paris-helper-close); width: 32px; height: 29px; }
+
+/* Keep detail-window gauges and hit rectangles as they are, using the same control art as the main Helper. */
+#panel.paris-helper-detail .mh-pane .p-fill-tab { background-color: #322619; }
+#panel.paris-helper-detail .mh-pane .p-fill-body { background-color: rgba(17, 14, 11, 230); }
+#panel.paris-helper-detail .mh-pane .mh-text,
+#panel.paris-helper-detail .mh-title,
+#panel.paris-helper-detail .mh-btn-label { color: #f7db92; }
+#panel.paris-helper-detail .mh-check .checkbox-box { decorator: image(paris-helper-detail-check); }
+#panel.paris-helper-detail .mh-check .checkbox-box.checked { decorator: image(paris-helper-detail-checked); }
+#panel.paris-helper-detail .mh-btn-igs { decorator: image(paris-helper-detail-button); }
+#panel.paris-helper-detail .mh-btn-igs:hover,
+#panel.paris-helper-detail .mh-btn-igs:active { decorator: image(paris-helper-detail-button-over); }
+#panel.paris-helper-detail #btn_exit { decorator: image(paris-helper-detail-exit); width: 26px; height: 26px; }
+#panel.paris-helper-detail #btn_exit:hover { filter: brightness(1.2); }

@@ -26,6 +26,10 @@
 
 #include <math.h>
 
+#include <array>
+
+#include <cmath>
+
 #include <iterator>
 
 #include <vector>
@@ -3240,6 +3244,65 @@ void FaceTexture(int Texture, float xf, float yf, bool Water, bool Scale)
 
 int WaterTextureNumber = 0;
 
+using CausticQuad = std::array<mu::Vertex3D, 4>;
+static std::vector<CausticQuad> s_rankedAtlansCaustics;
+
+static float RankedAtlansCausticStrength(int terrainIndex)
+{
+    constexpr int sand = 22;
+    constexpr int shoal = 23;
+    constexpr int reef = 24;
+    constexpr int noDetail = 255;
+    const auto materialStrength = [](int material)
+    {
+        if (material == sand || material == shoal)
+            return 0.30f;
+        return material == reef ? 0.12f : 0.f;
+    };
+
+    const float base = materialStrength(TerrainMappingLayer1[terrainIndex]);
+    const int detail = TerrainMappingLayer2[terrainIndex];
+    if (detail == noDetail)
+        return base;
+    return std::lerp(base, materialStrength(detail), TerrainMappingAlpha[terrainIndex]);
+}
+
+static void QueueRankedAtlansCaustic(float xf, float yf)
+{
+    const int indices[] = {TerrainIndex1, TerrainIndex2, TerrainIndex3, TerrainIndex4};
+    std::array<float, 4> strengths{};
+    std::ranges::transform(indices, strengths.begin(), RankedAtlansCausticStrength);
+    if (std::ranges::none_of(strengths, [](float strength) { return strength > 0.f; }))
+        return;
+
+    const int texture = BITMAP_WATER + WaterTextureNumber;
+    if (!Bitmaps.FindTexture(texture))
+        return;
+    FaceTexture(texture - BITMAP_MAPTILE, xf, yf, false, true);
+
+    CausticQuad quad;
+    for (std::size_t i = 0; i < quad.size(); ++i)
+    {
+        const float* position = TerrainVertex[i];
+        const float* uv = TerrainTextureCoord[i];
+        const float strength = strengths[i];
+        quad[i] = {position[0], position[1], position[2], 0.f, 0.f, 1.f,
+                   uv[0], uv[1], mu::PackABGR(strength, strength, strength, 1.f)};
+    }
+    s_rankedAtlansCaustics.push_back(quad);
+}
+
+static void RenderRankedAtlansCaustics()
+{
+    if (s_rankedAtlansCaustics.empty())
+        return;
+    EnableAlphaBlend();
+    BindTexture(BITMAP_WATER + WaterTextureNumber);
+    for (const CausticQuad& quad : s_rankedAtlansCaustics)
+        mu::GetRenderer().RenderQuad3D(quad, 0u);
+    s_rankedAtlansCaustics.clear();
+}
+
 
 
 static bool HasTerrainGrassCard(int layer)
@@ -3352,6 +3415,9 @@ void RenderTerrainFace(float xf, float yf, int xi, int yi, float lodf)
             }
 
         }
+
+        if (gMapManager.WorldActive == WD_86PARIS_RANKED_ATLANS)
+            QueueRankedAtlansCaustic(xf, yf);
 
     }
 
@@ -6651,6 +6717,7 @@ void RenderTerrain(bool EditFlag)
     RenderTerrainFrustrum(EditFlag);
 
     RenderLayerFaces();
+    RenderRankedAtlansCaustics();
 
     //
 

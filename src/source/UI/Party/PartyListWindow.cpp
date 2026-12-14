@@ -7,6 +7,7 @@
 
 #include "UI/Party/PartyListWindow.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Dialogs/ParisWindowGroup.h"
 
 #include "Engine/Object/ZzzInventory.h"
 #include "Character/CharacterManager.h"
@@ -16,6 +17,7 @@
 
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
+#include "UI/HUD/ResourceGauge.h"
 #include "UI/Party/PartyListLayout.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlPointer.h"
@@ -77,7 +79,7 @@ void CPartyListWindow::Release()
 
 int CPartyListWindow::GetSelectedCharacter()
 {
-    if (m_iSelectedCharacter == -1)
+    if (m_iSelectedCharacter < 0 || m_iSelectedCharacter >= PartyNumber)
         return -1;
 
     return Party[m_iSelectedCharacter].index;
@@ -110,11 +112,14 @@ bool CPartyListWindow::BtnProcess()
         // The card under the pointer, from the document's hover (party_hover).
         if (i == m_HoveredCard)
         {
+            const int characterIndex = Party[i].index;
+            if (characterIndex < 0 || characterIndex >= MAX_CHARACTERS_CLIENT)
+                continue;
             m_iSelectedCharacter = i;
 
             if (SelectedCharacter == -1) {
-                CHARACTER* c = &CharactersClient[Party[i].index];
-                if (c && c != Hero) {
+                CHARACTER* c = &CharactersClient[characterIndex];
+                if (c != Hero) {
                     UI::Chat::CreateChat(c->ID, L"", c);
                 }
             }
@@ -206,12 +211,26 @@ void CPartyListWindow::BindRmlModel(Rml::DataModelConstructor& c, PartyListRmlMo
     card.RegisterMember("selected", &PartyListCardEntry::selected);
     card.RegisterMember("show_leave", &PartyListCardEntry::showLeave);
     card.RegisterMember("health_length", &PartyListCardEntry::healthLength);
+    card.RegisterMember("health_percent", &PartyListCardEntry::healthPercent);
+    card.RegisterMember("shield_percent", &PartyListCardEntry::shieldPercent);
+    card.RegisterMember("shield_available", &PartyListCardEntry::shieldAvailable);
     card.RegisterMember("can_follow", &PartyListCardEntry::canFollow);
     card.RegisterMember("following", &PartyListCardEntry::following);
     card.RegisterMember("follow_hint", &PartyListCardEntry::followHint);
     card.RegisterMember("index", &PartyListCardEntry::index);
     c.RegisterArray<std::vector<PartyListCardEntry>>();
     c.Bind("cards", &model.cards);
+    c.Bind("party_title", &model.title);
+    c.Bind("collapsed", &model.collapsed);
+
+    c.BindEventCallback("party_toggle", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+    {
+        if (HasOpenParisWindow()) return;
+        m_UserCollapsed = !m_UserCollapsed;
+        m_RmlView.GetModel().collapsed = m_UserCollapsed;
+        m_HoveredCard = m_iSelectedCharacter = -1;
+        m_RmlView.MarkDirty("collapsed");
+    });
 
     c.BindEventCallback("party_follow", [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args)
     {
@@ -251,10 +270,76 @@ void CPartyListWindow::SyncRmlModel()
 
     const bool visible = IsVisible() && PartyNumber > 0;
     UI::RmlBridge::SyncDocumentVisibilityInFront(m_RmlView.Document(), visible);
+    auto& model = m_RmlView.GetModel();
+    if (PartyNumber <= 0) m_UserCollapsed = false;
+    const bool collapsed = visible && (m_UserCollapsed || HasOpenParisWindow());
+    if (model.collapsed != collapsed)
+    {
+        model.collapsed = collapsed;
+        m_HoveredCard = m_iSelectedCharacter = -1;
+        m_RmlView.MarkDirty("collapsed");
+    }
     if (!visible)
         return;
 
+    const char* locale = I18N::GetCurrentLocale();
+    const auto* label = locale && std::string_view(locale) == "es" ? L"Grupo" : I18N::Game::Party;
+    auto title = StringUtils::WideToNarrow(label) + " (" + std::to_string(PartyNumber) + ")";
+    if (model.title != title)
+    {
+        model.title = std::move(title);
+        m_RmlView.MarkDirty("party_title");
+    }
+    if (model.collapsed)
+    {
+        if (!model.cards.empty())
+        {
+            model.cards.clear();
+            m_RmlView.MarkDirty("cards");
+        }
+        return;
+    }
     SyncCards();
+}
+
+static void SyncPartyCardVitals(PartyListCardEntry& card, const PARTY_t& member,
+    const Network::Paris::PartyFinder::MemberStatus* status, bool ownCharacter)
+{
+    using UI::HUD::MakeResourceGauge;
+    using namespace UI::Party::List;
+    card.healthLength = HealthBarLength(member.stepHP);
+    card.healthPercent = card.healthLength / static_cast<float>(HealthBarWidth) * 100.f;
+
+    if (ownCharacter && CharacterAttribute)
+    {
+        const auto health = MakeResourceGauge(CharacterAttribute->Life, CharacterAttribute->LifeMax);
+        const DWORD maximumShield = CharacterAttribute->ShieldMax > 0 ? CharacterAttribute->ShieldMax
+            : (gCharacterManager.IsMasterLevel(Hero->Class) ? Master_Level_Data.wMaxShield : 0);
+        const auto shield = MakeResourceGauge(CharacterAttribute->Shield, maximumShield);
+        if (health.maximum > 0) card.healthPercent = health.fraction * 100.f;
+        card.shieldAvailable = shield.maximum > 0;
+        card.shieldPercent = shield.fraction * 100.f;
+    }
+    else if (status && status->maximumShield > 0)
+    {
+        card.shieldAvailable = true;
+        card.shieldPercent = MakeResourceGauge(status->shield, status->maximumShield).fraction * 100.f;
+    }
+    else if (!ownCharacter && member.index >= 0 && member.index < MAX_CHARACTERS_CLIENT)
+    {
+        // The roster's map byte can be stale after a warp. The live viewport is current, but
+        // its character slot can be reused between the party search and this frame's update.
+        const auto& character = CharactersClient[member.index];
+        const auto& object = character.Object;
+        const float shield = character.ShieldStatus;
+        if (object.Live && object.Visible && object.Kind == KIND_PLAYER && object.Alpha > 0.f
+            && character.Dead == 0 && member.Name[0] != L'\0' && wcscmp(member.Name, character.ID) == 0
+            && shield >= 0.f && shield <= 1.f)
+        {
+            card.shieldAvailable = true;
+            card.shieldPercent = shield * 100.f;
+        }
+    }
 }
 
 void CPartyListWindow::SyncCards()
@@ -275,14 +360,15 @@ void CPartyListWindow::SyncCards()
         card.absent = member.index == -1;
         card.selected = !card.absent && m_iSelectedCharacter == i;
         card.showLeave = CanLeave(i);
-        card.canFollow = Network::Paris::PartyFinder::Data.followEnabled && wcscmp(member.Name, Hero->ID) != 0;
+        const bool ownCharacter = wcscmp(member.Name, Hero->ID) == 0;
+        card.canFollow = Network::Paris::PartyFinder::Data.followEnabled && !ownCharacter;
         card.following = GameLogic::Social::PartyFollow::IsFollowing(member.Name);
         card.followHint = StringUtils::WideToNarrow(card.following ? I18N::Game::PartyFinderStop : I18N::Game::PartyFinderFollow);
-        card.healthLength = HealthBarLength(member.stepHP);
-        if (Network::Paris::PartyFinder::Data.showBuffs)
-            if (const auto* status = Network::Paris::PartyFinder::FindMember(card.name))
-                for (int id : status->buffs)
-                    card.buffs.push_back("image(atlas" + std::to_string(id < 81 ? 1 : 2) + "-" + std::to_string(id < 81 ? id-1 : id-81) + ")");
+        const auto* status = Network::Paris::PartyFinder::FindMember(card.name);
+        SyncPartyCardVitals(card, member, status, ownCharacter);
+        if (status && Network::Paris::PartyFinder::Data.showBuffs)
+            for (int id : status->buffs)
+                card.buffs.push_back("image(atlas" + std::to_string(id < 81 ? 1 : 2) + "-" + std::to_string(id < 81 ? id-1 : id-81) + ")");
         if (member.index >= 0 && member.index < MAX_CHARACTERS_CLIENT)
         {
             OBJECT* memberObject = &CharactersClient[member.index].Object;
@@ -297,17 +383,7 @@ void CPartyListWindow::SyncCards()
     }
 
     PartyListRmlModel& model = m_RmlView.GetModel();
-    const bool changed = cards.size() != model.cards.size() ||
-                         !std::equal(cards.begin(), cards.end(), model.cards.begin(),
-                                     [](const PartyListCardEntry& a, const PartyListCardEntry& b)
-                                     {
-                                         return a.buffs == b.buffs && a.name == b.name && a.nameTextPx == b.nameTextPx &&
-                                                a.absent == b.absent && a.defenseBuff == b.defenseBuff &&
-                                                a.selected == b.selected && a.showLeave == b.showLeave &&
-                                                a.canFollow == b.canFollow && a.following == b.following &&
-                                                a.healthLength == b.healthLength;
-                                     });
-    if (!changed)
+    if (cards == model.cards)
         return;
 
     model.cards = std::move(cards);

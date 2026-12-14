@@ -772,7 +772,7 @@
     <comment>legacy_id=189</comment>
   </data>
   <data name="Party" xml:space="preserve">
-    <value>Party</value>
+    <value>Grupo</value>
     <comment>legacy_id=190,944,3515,3554</comment>
   </data>
   <data name="Type /party with the mouse cursor on" xml:space="preserve">
@@ -11862,7 +11862,7 @@
     <comment>legacy_id=3501</comment>
   </data>
   <data name="Setting" xml:space="preserve">
-    <value>Setting</value>
+    <value>Mga setting</value>
     <comment>legacy_id=3502</comment>
   </data>
   <data name="Save Setting" xml:space="preserve">
@@ -11882,7 +11882,7 @@
     <comment>legacy_id=3507</comment>
   </data>
   <data name="Long-Distance Counter Attack" xml:space="preserve">
-    <value>Long-Distance Counter Attack</value>
+    <value>Gumanti sa malayuang atake</value>
     <comment>legacy_id=3508</comment>
   </data>
   <data name="Original Position" xml:space="preserve">
@@ -11906,7 +11906,7 @@
     <comment>legacy_id=3514</comment>
   </data>
   <data name="Auto Heal" xml:space="preserve">
-    <value>Auto Heal</value>
+    <value>Awtomatikong magpagaling</value>
     <comment>legacy_id=3516,3546</comment>
   </data>
   <data name="Drain Life" xml:space="preserve">
@@ -11930,7 +11930,7 @@
     <comment>legacy_id=3521</comment>
   </data>
   <data name="Set Item" xml:space="preserve">
-    <value>Itakda ang Item</value>
+    <value>Item ng set</value>
     <comment>legacy_id=3522</comment>
   </data>
   <data name="Excellent Item" xml:space="preserve">
@@ -11970,7 +11970,7 @@
     <comment>legacy_id=3533</comment>
   </data>
   <data name="Auto Attack" xml:space="preserve">
-    <value>Auto Attack</value>
+    <value>Awtomatikong umatake</value>
     <comment>legacy_id=3534</comment>
   </data>
   <data name="Attack Together" xml:space="preserve">
@@ -12002,15 +12002,15 @@
     <comment>legacy_id=3541</comment>
   </data>
   <data name="Pre-con" xml:space="preserve">
-    <value>Pre-con</value>
+    <value>Kondisyon ng pag-atake</value>
     <comment>legacy_id=3543</comment>
   </data>
   <data name="Sub-con" xml:space="preserve">
-    <value>Sub-con</value>
+    <value>Bilang ng mga halimaw</value>
     <comment>legacy_id=3544</comment>
   </data>
   <data name="Auto Potion" xml:space="preserve">
-    <value>Auto Potion</value>
+    <value>Awtomatikong gumamit ng gayuma</value>
     <comment>legacy_id=3545</comment>
   </data>
   <data name="HP Status" xml:space="preserve">
@@ -12018,11 +12018,11 @@
     <comment>legacy_id=3547</comment>
   </data>
   <data name="Heal Support" xml:space="preserve">
-    <value>Heal Support</value>
+    <value>Suporta sa pagpapagaling</value>
     <comment>legacy_id=3548</comment>
   </data>
   <data name="Buff Support" xml:space="preserve">
-    <value>Buff Support</value>
+    <value>Suporta sa mga buff</value>
     <comment>legacy_id=3549</comment>
   </data>
   <data name="HP Status of Party Members" xml:space="preserve">
@@ -12030,7 +12030,7 @@
     <comment>legacy_id=3550</comment>
   </data>
   <data name="Time Space of Casting Buff" xml:space="preserve">
-    <value>Time Space ng Casting Buff</value>
+    <value>Pagitan ng paggamit ng buff</value>
     <comment>legacy_id=3551</comment>
   </data>
   <data name="Activation Skill" xml:space="preserve">
@@ -12038,7 +12038,7 @@
     <comment>legacy_id=3552</comment>
   </data>
   <data name="Auto Recovery" xml:space="preserve">
-    <value>Auto Recovery</value>
+    <value>Awtomatikong paggaling</value>
     <comment>legacy_id=3553</comment>
   </data>
   <data name="Monster Within Hunting range" xml:space="preserve">
@@ -12194,7 +12194,7 @@
     <comment>legacy_id=3592</comment>
   </data>
   <data name="PVP Counterattack" xml:space="preserve">
-    <value>PVP Counterattack</value>
+    <value>Gumanti sa PvP</value>
     <comment>legacy_id=3593</comment>
   </data>
   <data name="Use Elite Mana Potion" xml:space="preserve">
@@ -13338,4 +13338,7 @@
     <value>Karutan Underground</value>
   </data>
 
+  <data name="BasicAttackFallback" xml:space="preserve">
+    <value>Karaniwang atake kapag pumalya</value>
+  </data>
 </root>

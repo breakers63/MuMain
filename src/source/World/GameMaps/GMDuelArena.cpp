@@ -172,12 +172,8 @@ void CGMDuelArena::RenderAfterObjectMesh(OBJECT* o, BMD* b, bool ExtraMon) {}
 
 bool IsDuelArena()
 {
-    if (gMapManager.WorldActive == WD_64DUELARENA)
-    {
-        return true;
-    }
-
-    return false;
+    return gMapManager.WorldActive == WD_64DUELARENA
+        || IsParisRankedArenaMap(gMapManager.WorldActive);
 }
 
 bool CGMDuelArena::SetCurrentActionMonster(CHARACTER* c, OBJECT* o)

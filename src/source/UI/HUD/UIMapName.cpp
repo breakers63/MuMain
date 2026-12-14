@@ -4,11 +4,13 @@
 
 #include "stdafx.h"
 #include "UIMapName.h"
+#include "Core/Utilities/StringUtils.h"
 #include "World/MapInfra/MapManager.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "Render/Sprites/GlobalBitmap.h"
+#include "Render/Text/CUIRenderText.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlTheme.h"
 
@@ -34,6 +36,11 @@
 namespace
 {
     constexpr float kImageTop = 220.0f;
+
+    bool UsesDuelistaTitle(int map)
+    {
+        return IsParisRankedArenaMap(map) || map == WD_76PARIS_DUELISTA_LOBBY;
+    }
 }
 
 CUIMapName::CUIMapName()
@@ -150,6 +157,15 @@ void CUIMapName::ShowMapName()
         return;
     }
 
+    if (UsesDuelistaTitle(gMapManager.WorldActive))
+    {
+        m_nOldWorld = gMapManager.WorldActive;
+#ifdef ASG_ADD_GENS_SYSTEM
+        m_bStrife = false;
+#endif
+        return;
+    }
+
     if (m_nOldWorld != gMapManager.WorldActive)
     {
         const auto image = m_mapImgPath.find(gMapManager.WorldActive);
@@ -224,6 +240,18 @@ void CUIMapName::Render()
 
     if (HIDE == m_eState)
         return;
+    if (UsesDuelistaTitle(gMapManager.WorldActive))
+    {
+        const auto textColor = g_pRenderText->GetTextColor();
+        const auto backgroundColor = g_pRenderText->GetBgColor();
+        g_pRenderText->SetTextColor(244, 216, 151, static_cast<BYTE>(255.f * m_fAlpha));
+        g_pRenderText->SetBgColor(0, 0, 0, 0);
+        g_pRenderText->RenderText(0, static_cast<int>(kImageTop),
+            gMapManager.GetMapName(gMapManager.WorldActive), 640, 0, RT3_SORT_CENTER);
+        g_pRenderText->SetTextColor(textColor);
+        g_pRenderText->SetBgColor(backgroundColor);
+        return;
+    }
     RenderNative();
 }
 
@@ -299,9 +327,24 @@ void CUIMapName::SyncView()
         return;
 
     using UI::MapName::MapNameRmlModel;
+    const bool rankedArena = UsesDuelistaTitle(gMapManager.WorldActive);
+    if (auto* banner = m_RmlView.Document()->GetElementById("banner"))
+    {
+        banner->SetClass("ranked-arena", rankedArena);
+        banner->SetClass("ranked-battle", IsParisRankedArenaMap(gMapManager.WorldActive));
+    }
+    if (rankedArena)
+    {
+        if (auto* heading = m_RmlView.Document()->GetElementById("ranked-arena-name"))
+        {
+            const auto name = StringUtils::WideToNarrow(gMapManager.GetMapName(gMapManager.WorldActive));
+            if (heading->GetInnerRML() != name)
+                heading->SetInnerRML(name);
+        }
+    }
     SyncMapNameField(m_RmlView.Binder(), &MapNameRmlModel::alpha, "alpha", std::clamp(m_fAlpha, 0.0f, 1.0f));
     SyncMapNameField(m_RmlView.Binder(), &MapNameRmlModel::imageSource, "image_source",
-                     BitmapSource(BITMAP_INTERFACE_EX + 45));
+                     rankedArena ? Rml::String() : BitmapSource(BITMAP_INTERFACE_EX + 45));
 #ifdef ASG_ADD_GENS_SYSTEM
     SyncMapNameField(m_RmlView.Binder(), &MapNameRmlModel::strife, "strife", m_bStrife);
     SyncMapNameField(m_RmlView.Binder(), &MapNameRmlModel::strifeSource, "strife_source",

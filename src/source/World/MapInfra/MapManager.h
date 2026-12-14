@@ -61,13 +61,32 @@ enum ENUM_WORLD
     WD_72EMPIREGUARDIAN4 = 72,
     WD_73NEW_LOGIN_SCENE = 73,
     WD_74NEW_CHARACTER_SCENE = 74,
+    WD_75PARIS_RANKED_ARENA = 75,
+    WD_76PARIS_DUELISTA_LOBBY = 76,
     WD_77NEW_LOGIN_SCENE = 77,
     WD_78NEW_CHARACTER_SCENE = 78,
     WD_79UNITEDMARKETPLACE = 79,
     WD_80KARUTAN1 = 80,
     WD_81KARUTAN2 = 81,
+    WD_82PARIS_RANKED_LORENCIA = 82,
+    WD_83PARIS_RANKED_TARKAN = 83,
+    WD_85PARIS_RANKED_DEVIAS = 85,
+    WD_86PARIS_RANKED_ATLANS = 86,
     NUM_WD
 };
+
+constexpr bool IsParisDuelistaLobbyChair(int map, int model)
+{
+    constexpr int chair = 204; // World77 placement type for Object205.bmd.
+    return map == WD_76PARIS_DUELISTA_LOBBY && model == chair;
+}
+
+constexpr bool IsParisRankedArenaMap(int map)
+{
+    return map == WD_75PARIS_RANKED_ARENA || map == WD_82PARIS_RANKED_LORENCIA
+        || map == WD_83PARIS_RANKED_TARKAN || map == WD_85PARIS_RANKED_DEVIAS
+        || map == WD_86PARIS_RANKED_ATLANS;
+}
 
 class CMapManager
 {

@@ -1718,9 +1718,7 @@ MSG MainLoop()
         SDL_Event event;
         int messageProcessed = 0;
 
-        // Per-frame mouse-state reset (was done per-message in WndProc): clear a
-        // stale double-click and a pop whose position the cursor has moved off.
-        MouseLButtonDBClick = false;
+        // Clear a pop whose position the cursor has moved off.
         if (MouseLButtonPop && (g_iMousePopPosition_x != MouseX || g_iMousePopPosition_y != MouseY))
             MouseLButtonPop = false;
 
@@ -1888,6 +1886,9 @@ MSG MainLoop()
 #endif
                 ConsumeDiagnosticFrameCapture();
             }
+            // An event pump iteration can run between two rendered frames.
+            // Keep SDL's double-click edge until the scene has had a chance to read it.
+            MouseLButtonDBClick = false;
         }
         else
         {

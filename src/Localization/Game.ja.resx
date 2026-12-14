@@ -11416,4 +11416,181 @@
     <value>Karutan Underground</value>
   </data>
 
+  <data name="Activation Skill" xml:space="preserve">
+    <value>発動スキル</value>
+  </data>
+  <data name="Activation Skill 1" xml:space="preserve">
+    <value>発動スキル1</value>
+  </data>
+  <data name="Activation Skill 2" xml:space="preserve">
+    <value>発動スキル2</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="Add Extra Item" xml:space="preserve">
+    <value>追加アイテムを指定</value>
+  </data>
+  <data name="Attack Together" xml:space="preserve">
+    <value>一緒に攻撃</value>
+  </data>
+  <data name="Auto accept - Friend" xml:space="preserve">
+    <value>フレンド登録を自動承認</value>
+  </data>
+  <data name="Auto accept - Guild Member" xml:space="preserve">
+    <value>ギルドメンバーを自動承認</value>
+  </data>
+  <data name="Auto Attack" xml:space="preserve">
+    <value>自動攻撃</value>
+  </data>
+  <data name="Auto Heal" xml:space="preserve">
+    <value>自動回復</value>
+  </data>
+  <data name="Auto Potion" xml:space="preserve">
+    <value>ポーション自動使用</value>
+  </data>
+  <data name="Auto Recovery" xml:space="preserve">
+    <value>自動回復設定</value>
+  </data>
+  <data name="BasicAttackFallback" xml:space="preserve">
+    <value>スキルが使えない時は通常攻撃</value>
+  </data>
+  <data name="Basic Skill" xml:space="preserve">
+    <value>基本スキル</value>
+  </data>
+  <data name="Buff Duration" xml:space="preserve">
+    <value>バフを維持</value>
+  </data>
+  <data name="Buff Duration for All Party Members" xml:space="preserve">
+    <value>全パーティーメンバーのバフを維持</value>
+  </data>
+  <data name="Buff Support" xml:space="preserve">
+    <value>バフ支援</value>
+  </data>
+  <data name="Cease Attack" xml:space="preserve">
+    <value>攻撃停止</value>
+  </data>
+  <data name="Delay" xml:space="preserve">
+    <value>待ち時間</value>
+  </data>
+  <data name="Distance" xml:space="preserve">
+    <value>距離</value>
+  </data>
+  <data name="Drain Life" xml:space="preserve">
+    <value>ライフドレイン</value>
+  </data>
+  <data name="Excellent Item" xml:space="preserve">
+    <value>エクセレントアイテム</value>
+  </data>
+  <data name="HP Status" xml:space="preserve">
+    <value>HPのしきい値</value>
+  </data>
+  <data name="HP Status of Party Members" xml:space="preserve">
+    <value>パーティーメンバーのHPしきい値</value>
+  </data>
+  <data name="Heal Support" xml:space="preserve">
+    <value>回復支援</value>
+  </data>
+  <data name="Hunting" xml:space="preserve">
+    <value>狩り</value>
+  </data>
+  <data name="InOrderToUseComboSkill" xml:space="preserve">
+    <value>コンボを使うには基本スキルと発動スキル1・2を設定してください。</value>
+  </data>
+  <data name="Initialization" xml:space="preserve">
+    <value>初期化</value>
+  </data>
+  <data name="Jewel/Gem" xml:space="preserve">
+    <value>宝石</value>
+  </data>
+  <data name="Long-Distance Counter Attack" xml:space="preserve">
+    <value>遠距離からの攻撃に反撃</value>
+  </data>
+  <data name="Monster Attacking Me" xml:space="preserve">
+    <value>自分を攻撃中のモンスター</value>
+  </data>
+  <data name="Monster Within Hunting range" xml:space="preserve">
+    <value>狩り範囲内のモンスター</value>
+  </data>
+  <data name="More Than 2 Mobs" xml:space="preserve">
+    <value>モンスターが2体を超える</value>
+  </data>
+  <data name="More Than 3 Mobs" xml:space="preserve">
+    <value>モンスターが3体を超える</value>
+  </data>
+  <data name="More than 4 mobs" xml:space="preserve">
+    <value>モンスターが4体を超える</value>
+  </data>
+  <data name="More than 5 mobs" xml:space="preserve">
+    <value>モンスターが5体を超える</value>
+  </data>
+  <data name="No Extension Function Being Used" xml:space="preserve">
+    <value>使用中の拡張機能はありません</value>
+  </data>
+  <data name="Obtaining" xml:space="preserve">
+    <value>アイテム取得</value>
+  </data>
+  <data name="Official MU Helper" xml:space="preserve">
+    <value>公式MUヘルパー</value>
+  </data>
+  <data name="Official MU Helper Setting" xml:space="preserve">
+    <value>MUヘルパーの設定</value>
+  </data>
+  <data name="Original Position" xml:space="preserve">
+    <value>開始位置に戻る</value>
+  </data>
+  <data name="Other Settings" xml:space="preserve">
+    <value>その他の設定</value>
+  </data>
+  <data name="PVP Counterattack" xml:space="preserve">
+    <value>PvPで反撃</value>
+  </data>
+  <data name="Pick All Near Items" xml:space="preserve">
+    <value>周囲のアイテムをすべて拾う</value>
+  </data>
+  <data name="Pick Selected Items" xml:space="preserve">
+    <value>指定したアイテムを拾う</value>
+  </data>
+  <data name="Potion" xml:space="preserve">
+    <value>ポーション</value>
+  </data>
+  <data name="Pre-con" xml:space="preserve">
+    <value>発動条件</value>
+  </data>
+  <data name="Preference of Party Heal" xml:space="preserve">
+    <value>パーティーメンバーの回復を優先</value>
+  </data>
+  <data name="Range" xml:space="preserve">
+    <value>範囲</value>
+  </data>
+  <data name="Repair Item" xml:space="preserve">
+    <value>装備を修理</value>
+  </data>
+  <data name="Save Setting" xml:space="preserve">
+    <value>設定を保存</value>
+  </data>
+  <data name="Set Item" xml:space="preserve">
+    <value>セットアイテム</value>
+  </data>
+  <data name="Setting" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Start Official MU Helper" xml:space="preserve">
+    <value>MUヘルパーを開始</value>
+  </data>
+  <data name="Stop Official MU Helper" xml:space="preserve">
+    <value>MUヘルパーを停止</value>
+  </data>
+  <data name="Sub-con" xml:space="preserve">
+    <value>必要なモンスター数</value>
+  </data>
+  <data name="Time Space of Casting Buff" xml:space="preserve">
+    <value>バフの使用間隔</value>
+  </data>
+  <data name="Use Dark Spirits" xml:space="preserve">
+    <value>ダークスピリットを使用</value>
+  </data>
+  <data name="Used Extension function" xml:space="preserve">
+    <value>使用中の拡張機能</value>
+  </data>
 </root>

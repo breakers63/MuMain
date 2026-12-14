@@ -4899,6 +4899,10 @@ OBJECT* CreateObject(int Type, vec3_t Position, vec3_t Angle, float Scale)
     }
     break;
     }
+    if (IsParisDuelistaLobbyChair(gMapManager.WorldActive, Type))
+    {
+        CreateOperate(o);
+    }
     return o;
 }
 

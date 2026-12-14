@@ -1,0 +1,88 @@
+@spritesheet paris-buff-card {
+    src: "../../../Paris_BuffTooltip.tga";
+    buff-card-tl: 0px 0px 40px 40px;
+    buff-card-tr: 44px 0px 40px 40px;
+    buff-card-bl: 88px 0px 40px 40px;
+    buff-card-br: 132px 0px 40px 40px;
+    buff-card-top: 0px 48px 80px 25px;
+    buff-card-bottom: 0px 80px 80px 25px;
+    buff-card-hourglass: 88px 48px 32px 40px;
+    buff-card-heart: 128px 48px 48px 44px;
+}
+
+#tooltip_panel.tt-hidden, #tooltip_buff_card.tt-hidden { display: none; }
+
+#tooltip_buff_card {
+    position: absolute;
+    display: block;
+    box-sizing: border-box;
+    width: 199dp;
+    max-width: 94vw;
+    max-height: 91vh;
+    padding: 4dp 8dp 5dp;
+    overflow: hidden;
+    pointer-events: none;
+    border: 1px #bc8e3e;
+    background-color: #0d0b08;
+    color: #faf4e5;
+    font-family: "token(font-buff-display)";
+    font-size: 8.6dp;
+    line-height: 1.17;
+}
+
+.tt-buff-trim { display: block; position: absolute; width: 10dp; height: 10dp; z-index: 1; }
+.tt-buff-tl { top: 0; left: 0; decorator: image(buff-card-tl); }
+.tt-buff-tr { top: 0; right: 0; decorator: image(buff-card-tr); }
+.tt-buff-bl { bottom: 0; left: 0; decorator: image(buff-card-bl); }
+.tt-buff-br { bottom: 0; right: 0; decorator: image(buff-card-br); }
+.tt-buff-top, .tt-buff-bottom { left: 50%; margin-left: -12dp; width: 24dp; height: 6dp; }
+.tt-buff-top { top: 0; decorator: image(buff-card-top); }
+.tt-buff-bottom { bottom: 0; decorator: image(buff-card-bottom); }
+
+.tt-buff-row { display: block; white-space: normal; word-break: break-word; }
+.tt-buff-title, .tt-buff-time, .tt-buff-status { padding-left: 36dp; }
+.tt-buff-title {
+    color: #eebd5b;
+    font-size: 12.5dp;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 2dp;
+}
+.tt-buff-icon {
+    display: block;
+    position: absolute;
+    top: 9dp;
+    left: 12dp;
+    width: 24dp;
+    height: 25dp;
+    border: 1px #cea64d;
+    background-color: #211c15;
+}
+.tt-buff-hourglass {
+    display: inline-block;
+    width: 7dp;
+    height: 8dp;
+    margin-right: 3dp;
+    vertical-align: middle;
+    decorator: image(buff-card-hourglass);
+}
+.tt-buff-value { margin-left: 2dp; }
+.tt-buff-time .tt-buff-value { color: #eebd5b; }
+.tt-buff-effect { position: relative; padding: 2dp 0 0 23dp; color: #d7cbb6; }
+.tt-buff-time + .tt-buff-effect, .tt-buff-status + .tt-buff-effect, .tt-buff-title + .tt-buff-effect {
+    border-top: 1px #af7f36;
+    margin-top: 4dp;
+    padding-top: 4dp;
+}
+.tt-buff-title + .tt-buff-effect { margin-top: 16dp; }
+.tt-buff-heart {
+    display: block;
+    position: absolute;
+    left: 5dp;
+    bottom: 0;
+    width: 14dp;
+    height: 13dp;
+    decorator: image(buff-card-heart);
+}
+.tt-buff-positive { color: #30ff47; }
+.tt-buff-negative { color: #f76b51; }

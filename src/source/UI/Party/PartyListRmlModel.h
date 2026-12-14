@@ -21,11 +21,17 @@ struct PartyListCardEntry
     bool canFollow = false, following = false;
     Rml::String followHint;
     float healthLength = 0.f; // reference px of the health bar's texture shown
+    float healthPercent = 0.f;
+    float shieldPercent = 0.f;
+    bool shieldAvailable = false;
     int index = 0;            // position in Party[]
+    bool operator==(const PartyListCardEntry&) const = default;
 };
 
 struct PartyListRmlModel
 {
     std::vector<PartyListCardEntry> cards;
+    Rml::String title;
+    bool collapsed = false;
 };
 } // namespace mu::ui::window

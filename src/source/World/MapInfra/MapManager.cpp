@@ -3,6 +3,7 @@
 #include "stdafx.h"
 
 #include "World/MapInfra/MapManager.h"
+#include "World/MapInfra/RankedArenaPlaces.h"
 
 #include "Camera/CameraMove.h"
 
@@ -282,11 +283,15 @@ void CMapManager::Load() // OK
 
         break;
 
+    case WD_83PARIS_RANKED_TARKAN:
     case WD_8TARKAN:
 
         LoadBitmap(L"Object9\\sand01.jpg", BITMAP_CHROME + 2, GL_LINEAR, GL_REPEAT);
 
         LoadBitmap(L"Object9\\sand02.jpg", BITMAP_CHROME + 3, GL_LINEAR, GL_REPEAT);
+
+        if (this->WorldActive == WD_83PARIS_RANKED_TARKAN)
+            break;
 
         LoadBitmap(L"Object9\\Impack03.jpg", BITMAP_IMPACT, GL_LINEAR, GL_CLAMP_TO_EDGE);
 
@@ -3560,6 +3565,47 @@ const wchar_t* CMapManager::GetMapName(int iMap)
 
         return (I18N::Game::SantaSVillage);
 
+    }
+
+    if (IsParisRankedArenaMap(iMap))
+    {
+        using namespace World::RankedArenaPlaces;
+        Room room = Room::Unnamed;
+        switch (iMap)
+        {
+        case WD_82PARIS_RANKED_LORENCIA: room = Room::Lorencia; break;
+        case WD_83PARIS_RANKED_TARKAN: room = Room::Tarkan; break;
+        case WD_85PARIS_RANKED_DEVIAS: room = Room::Devias; break;
+        case WD_86PARIS_RANKED_ATLANS: room = Room::Atlans; break;
+        case WD_75PARIS_RANKED_ARENA:
+            if (WorldActive == iMap && SceneFlag == MAIN_SCENE && Hero)
+                room = RoomAt(Hero->PositionX, Hero->PositionY);
+            break;
+        }
+        const char* locale = I18N::GetCurrentLocale();
+        const std::string_view language = locale ? locale : "en";
+        const wchar_t* sceneName = nullptr;
+        switch (room)
+        {
+        case Room::Lorencia: sceneName = language == "es" ? L"Lorencia" : I18N::Game::Lorencia; break;
+        case Room::Tarkan: sceneName = language == "es" ? L"Tarkan" : I18N::Game::Tarkan; break;
+        case Room::Atlans: sceneName = language == "es" ? L"Atlans" : I18N::Game::Atlans; break;
+        case Room::Devias: sceneName = I18N::Game::Devias; break;
+        case Room::Unnamed: break;
+        }
+        const wchar_t* prefix = Title(Area::Arena, language);
+        if (!sceneName || !*sceneName)
+            return prefix;
+
+        thread_local wchar_t label[96];
+        mu_swprintf(label, L"%ls - %ls", prefix, sceneName);
+        return label;
+    }
+
+    if (iMap == WD_76PARIS_DUELISTA_LOBBY)
+    {
+        const char* locale = I18N::GetCurrentLocale();
+        return World::RankedArenaPlaces::Title(World::RankedArenaPlaces::Area::Lobby, locale ? locale : "en");
     }
 
     if (iMap == WD_64DUELARENA)

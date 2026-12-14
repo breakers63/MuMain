@@ -111,6 +111,39 @@
 #extension_used { left: 20px; top: 347px; }
 #extension_none { left: 20px; top: 365px; }
 
+/* Paris helper options sit inside the existing 190-unit panel and use the panel's own scale. */
+.paris-helper-pick-native.hidden, .paris-helper-pick-rules.hidden { display: none; }
+.paris-helper-rules-button, #paris-off-helper {
+	position: absolute;
+	left: 19px;
+	width: 151px;
+	height: 22px;
+	border: 1px #9e7541;
+	background-color: #302112;
+	color: #fbd78a;
+	font-weight: bold;
+	pointer-events: auto;
+}
+.paris-helper-rules-button { top: 342px; }
+#paris-off-helper { top: 365px; }
+.paris-helper-rules-button:hover, #paris-off-helper:hover { background-color: #543715; }
+.paris-helper-pick-rules, .paris-helper-routine {
+	position: absolute;
+	left: 19px;
+	width: 151px;
+	color: #f0dec0;
+}
+.paris-helper-pick-rules { top: 78px; }
+.paris-helper-routine { top: 153px; }
+.paris-helper-option { display: flex; align-items: center; min-height: 14px; }
+.paris-helper-option span { margin-left: 4px; }
+.paris-helper-disabled { opacity: 0.52; }
+.paris-helper-check { pointer-events: auto; }
+.paris-helper-field { display: flex; align-items: center; margin-top: 3px; min-height: 15px; }
+.paris-helper-field label { flex: 1 1 auto; min-width: 0; }
+.paris-helper-field input { width: 33px; min-height: 12px; pointer-events: auto; }
+.paris-helper-field span { width: 10px; }
+
 /* --- Footer ------------------------------------------------------------------------------------ */
 #btn_save, #btn_save_label { left: 120px; top: 388px; }
 #btn_init, #btn_init_label { left: 65px;  top: 388px; }

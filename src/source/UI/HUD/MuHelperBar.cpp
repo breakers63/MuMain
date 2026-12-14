@@ -60,6 +60,8 @@ bool CMuHelperBar::Create(CManager* pNewUIMng)
 void CMuHelperBar::BindRmlModel(Rml::DataModelConstructor& c, MuHelperBarRmlModel& model)
 {
     c.Bind("position_text", &model.positionText);
+    c.Bind("position_world", &model.world);
+    c.Bind("position_ranked", &model.rankedArena);
     c.Bind("coordinates_text", &model.coordinatesText);
     c.Bind("mu_helper_active", &model.muHelperActive);
     c.Bind("config_hint", &model.configHint);
@@ -150,7 +152,17 @@ void CMuHelperBar::SyncPositionModel()
 
     model.positionX = m_CurHeroPosition.x;
     model.positionY = m_CurHeroPosition.y;
-    model.world = world;
+    if (model.world != world)
+    {
+        model.world = world;
+        m_RmlView.MarkDirty("position_world");
+        const bool rankedArena = IsParisRankedArenaMap(world);
+        if (model.rankedArena != rankedArena)
+        {
+            model.rankedArena = rankedArena;
+            m_RmlView.MarkDirty("position_ranked");
+        }
+    }
     wchar_t text[255]{};
     mu_swprintf(text, L"%ls (%d , %d)", gMapManager.GetMapName(world), model.positionX, model.positionY);
     model.positionText = StringUtils::WideToNarrow(text);

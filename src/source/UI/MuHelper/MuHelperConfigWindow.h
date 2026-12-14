@@ -2,6 +2,7 @@
 
 #include "UI/Core/WindowObject.h"
 #include "UI/MuHelper/MuHelperShared.h"
+#include "UI/RmlBridge/RmlElementTooltip.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
 #include <RmlUi/Core/Types.h>
@@ -62,7 +63,17 @@ namespace mu::ui::window
         int index = 0;
     };
 
-    // Static strings, set once when the model is created.
+    struct MuHelperParisOption
+    {
+        int id = 0;
+        Rml::String label;
+        bool enabled = false;
+        bool allowed = true;
+
+        bool operator==(const MuHelperParisOption&) const = default;
+    };
+
+    // Labels of the current language and theme.
     struct MuHelperConfigLabels
     {
         Rml::String title, tabHunting, tabObtaining, tabOther;
@@ -72,6 +83,7 @@ namespace mu::ui::window
         Rml::String usePet, party, autoHeal, drainLife, ravenCease, ravenAuto, ravenTogether;
         Rml::String repair, pickAll, pickSelected, pickJewel, pickAncient, pickZen, pickExcellent, pickExtra;
         Rml::String autoFriend, autoGuild, autoDefend;
+        Rml::String pickupRules, movementRadius, mapDelay, skillPause;
         Rml::String setting, add, remove, save, init, closeTip;
     };
 
@@ -93,6 +105,11 @@ namespace mu::ui::window
         Rml::String skill3Delay;
         Rml::String itemName;
         std::vector<MuHelperExtraItem> extraItems;
+        std::vector<MuHelperParisOption> pickupRules;
+        std::vector<MuHelperParisOption> behaviorRules;
+        Rml::String movementRadius, mapDelay, skillPause;
+        bool showPickupRules = false;
+        bool allowRadius = true, allowMapDelay = true, allowSkillPause = true;
 
         MuHelperConfigLabels labels;
     };
@@ -149,6 +166,10 @@ namespace mu::ui::window
         void OnSlotClick(int slot);
         void OnSlotClear(int slot);
         void SelectTab(int tab);
+        void ToggleParisOption(int id);
+        void SyncParisOptions(const MUHelper::ConfigData& config, bool relocalize = false);
+        void RefreshLabels();
+        static void OnLocaleChanged(void* context) noexcept;
         void AddExtraItem();
         void RemoveExtraItem();
 
@@ -168,6 +189,7 @@ namespace mu::ui::window
         std::array<int, SkillSlotCount> m_aiSelectedSkills{};
         Rml::String m_selectedExtraItem;
         bool m_bExtraItemsDirty = true;
+        UI::RmlBridge::ElementTooltip m_BuffTooltip;
 
         void BindRmlModel(Rml::DataModelConstructor& c, MuHelperConfigRmlModel& model);
         // After every build: the field filters and limits the theme cannot set.

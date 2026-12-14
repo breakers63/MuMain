@@ -1,4 +1,5 @@
 <rml>
+	<!-- rml-contract-optional-callback: party_toggle: The Classic-style Paris HUD is the collapsible variant. -->
 	<!-- bound-geometry: each card's health bar is a length from the member's health -->
 <head>
 	<title>Party List</title>

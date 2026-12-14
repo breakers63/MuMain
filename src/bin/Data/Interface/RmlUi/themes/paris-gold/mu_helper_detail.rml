@@ -1,0 +1,125 @@
+<rml>
+	<!-- bound-geometry: the three HP gauges fill in proportion to their configured thresholds. -->
+<head>
+	<title>MU Helper Detail</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="docked_panel_frame.rcss"/>
+	<link type="text/rcss" href="mu_helper_common.rcss"/>
+	<link type="text/rcss" href="mu_helper_detail.rcss"/>
+</head>
+<body>
+	<div id="panel" class="paris-helper-detail" data-model="mu_helper_detail">
+		<div class="paris-helper-title-back"></div>
+		<div id="mhd_native" class="counter-scaled">
+			<div id="mhd_heading">
+				<span data-class-hidden="!(page == 2 || page == 3)">{{labels.title_activation}}</span>
+				<span data-class-hidden="!(page == 4 || page == 5 || page == 6)">{{labels.title_recovery}}</span>
+				<span data-class-hidden="page != 7 &amp;&amp; page != 8">{{labels.title_party}}</span>
+			</div>
+
+			<div id="mhd_content" class="scroll-pane">
+				<div class="mhd-page" data-class-hidden="!(page == 2 || page == 3)">
+					<div class="mhd-section">
+						<div class="mhd-section-title">{{labels.pane_precon}}</div>
+						<div id="precon_range" class="mhd-choice" data-event-click="muhelper_detail_precon(0)">
+							<div class="mhd-check" data-class-checked="precon == 0"></div>
+							<span>{{labels.precon_hunt_range}}</span>
+						</div>
+						<div id="precon_attacking" class="mhd-choice" data-event-click="muhelper_detail_precon(1)">
+							<div class="mhd-check" data-class-checked="precon == 1"></div>
+							<span>{{labels.precon_attacking}}</span>
+						</div>
+					</div>
+					<div class="mhd-section">
+						<div class="mhd-section-title">{{labels.pane_subcon}}</div>
+						<div id="subcon_two" class="mhd-choice" data-event-click="muhelper_detail_subcon(0)">
+							<div class="mhd-check" data-class-checked="subcon == 0"></div><span>{{labels.subcon_two}}</span>
+						</div>
+						<div id="subcon_three" class="mhd-choice" data-event-click="muhelper_detail_subcon(1)">
+							<div class="mhd-check" data-class-checked="subcon == 1"></div><span>{{labels.subcon_three}}</span>
+						</div>
+						<div id="subcon_four" class="mhd-choice" data-event-click="muhelper_detail_subcon(2)">
+							<div class="mhd-check" data-class-checked="subcon == 2"></div><span>{{labels.subcon_four}}</span>
+						</div>
+						<div id="subcon_five" class="mhd-choice" data-event-click="muhelper_detail_subcon(3)">
+							<div class="mhd-check" data-class-checked="subcon == 3"></div><span>{{labels.subcon_five}}</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="mhd-page" data-class-hidden="!(page == 4 || page == 5 || page == 6)">
+					<div class="mhd-section">
+						<div class="mhd-section-title">{{labels.pane_auto_potion}}</div>
+						<div id="gauge_potion" class="mhd-gauge">
+							<div class="mhd-gauge-inner">
+								<div class="mhd-gauge-fill" data-style-width="potion_level * 10 + '%'"></div>
+							</div>
+							<div class="mhd-gauge-value">{{potion_level * 10}}%</div>
+							<div class="level-gauge-hit" data-event-mousedown="muhelper_detail_gauge(0)"
+							     data-event-drag="muhelper_detail_gauge(0)" data-event-mousescroll="muhelper_detail_gauge(0)"></div>
+						</div>
+						<div class="mhd-gauge-label">{{labels.hp_status}}</div>
+					</div>
+					<div class="mhd-section" data-class-hidden="page != 4 &amp;&amp; page != 5">
+						<div class="mhd-section-title">
+							<span data-class-hidden="page != 4">{{labels.pane_auto_heal}}</span>
+							<span data-class-hidden="page != 5">{{labels.pane_drain_life}}</span>
+						</div>
+						<div id="gauge_heal" class="mhd-gauge">
+							<div class="mhd-gauge-inner">
+								<div class="mhd-gauge-fill" data-style-width="heal_level * 10 + '%'"></div>
+							</div>
+							<div class="mhd-gauge-value">{{heal_level * 10}}%</div>
+							<div class="level-gauge-hit" data-event-mousedown="muhelper_detail_gauge(1)"
+							     data-event-drag="muhelper_detail_gauge(1)" data-event-mousescroll="muhelper_detail_gauge(1)"></div>
+						</div>
+						<div class="mhd-gauge-label">{{labels.hp_status}}</div>
+					</div>
+				</div>
+
+				<div class="mhd-page" data-class-hidden="page != 7 &amp;&amp; page != 8">
+					<div class="mhd-section" data-class-hidden="page != 8">
+						<div class="mhd-section-title">{{labels.pane_heal_support}}</div>
+						<div id="party_heal" class="mhd-choice" data-event-click="muhelper_detail_party_heal">
+							<div class="mhd-check" data-class-checked="party_heal"></div>
+							<span>{{labels.party_heal}}</span>
+						</div>
+						<div id="gauge_party_heal" class="mhd-gauge">
+							<div class="mhd-gauge-inner">
+								<div class="mhd-gauge-fill" data-style-width="party_heal_level * 10 + '%'"></div>
+							</div>
+							<div class="mhd-gauge-value">{{party_heal_level * 10}}%</div>
+							<div class="level-gauge-hit" data-event-mousedown="muhelper_detail_gauge(2)"
+							     data-event-drag="muhelper_detail_gauge(2)" data-event-mousescroll="muhelper_detail_gauge(2)"></div>
+						</div>
+						<div class="mhd-gauge-label">{{labels.hp_status_party}}</div>
+					</div>
+					<div class="mhd-section">
+						<div class="mhd-section-title">{{labels.pane_buff_support}}</div>
+						<div id="party_duration" class="mhd-choice" data-event-click="muhelper_detail_party_duration">
+							<div class="mhd-check" data-class-checked="party_duration"></div>
+							<span>{{labels.party_duration}}</span>
+						</div>
+						<div class="mhd-interval">
+							<span>{{labels.time_space}}</span>
+							<input id="buff_interval" type="text" class="text-field text-field--numeric"
+							       data-class-hidden="page != 7" data-value="buff_interval"/>
+							<input id="buff_interval_elf" type="text" class="text-field text-field--numeric"
+							       data-class-hidden="page != 8" data-value="buff_interval"/>
+							<span>s</span>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div id="mhd_footer">
+				<button id="btn_exit" type="button" data-event-click="muhelper_detail_close"
+				        data-attr-data-hint="labels.close_tip" data-attr-aria-label="labels.close_tip"></button>
+				<button id="btn_init" type="button" data-event-click="muhelper_detail_init">{{labels.init}}</button>
+				<button id="btn_save" type="button" data-event-click="muhelper_detail_save">{{labels.save}}</button>
+			</div>
+		</div>
+		<div id="frame_corner_close" data-event-click="muhelper_detail_close" data-attr-data-hint="labels.close_tip"></div>
+	</div>
+</body>
+</rml>

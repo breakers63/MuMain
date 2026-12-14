@@ -12,7 +12,7 @@
 #include "Network/Paris/ParisBattlePassProtocol.h"
 #include "Network/Paris/ParisRequests.h"
 #include "UI/Dialogs/ParisBattlePassWindow.h"
-#include "UI/Dialogs/ParisBountyBoardWindow.h"
+#include "UI/Dialogs/ParisRankingWindow.h"
 #include "UI/Dialogs/ParisGmEventsWindow.h"
 #include "Network/Paris/ResetProtocol.h"
 #include "Network/Paris/SoulProtocol.h"
@@ -838,7 +838,7 @@ void mu::ui::window::ShowParisCustomMenuDialog()
         {L"Soul System", [] { if (g_pParisSoulWindow) g_pParisSoulWindow->OpenWindow(); }},
         {L"Subastas", [] { if (g_pParisAuctionWindow) g_pParisAuctionWindow->OpenWindow(); }},
         {L"RGB", [] { if (g_pParisItemDyeWindow) g_pParisItemDyeWindow->OpenWindow(); }},
-        {L"Asesinatos", [] { if (g_pParisBountyBoardWindow) g_pParisBountyBoardWindow->OpenWindow(); }},
+        {L"Duelista", [] { if (g_pParisRankingWindow) g_pParisRankingWindow->OpenArenaWindow(); }},
     };
 
     for (const Entry& entry : entries)

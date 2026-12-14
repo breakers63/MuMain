@@ -27,11 +27,27 @@
 #include <RmlUi/Core/Event.h>
 
 #include <algorithm>
+#include <array>
 #include <numeric>
 #include <random>
 
 namespace mu::ui::window
 {
+
+namespace
+{
+    constexpr std::string_view OffHelperTag = "off_helper_preview";
+    // Matches the field order built by OffHelperPreview.cpp.
+    constexpr std::array OffHelperFields{
+        "off_character", "off_location", "off_time_label", "off_time",
+        "off_quota_label", "off_quota", "off_used_label", "off_used",
+        "off_fee_label", "off_fee", "off_combat", "off_hunting",
+        "off_basic_label", "off_basic", "off_activation_label", "off_activation",
+        "off_buffs_label", "off_buffs", "off_potions_label", "off_potions",
+        "off_range_label", "off_range", "off_pickup_label", "off_pickup",
+        "off_other_label", "off_other", "off_notice",
+    };
+}
 
 CGenericConfirmDialog* g_pGenericConfirmDialog = nullptr;
 
@@ -94,6 +110,15 @@ void CGenericConfirmDialog::BindRmlModel(Rml::DataModelConstructor& c, GenericDi
     c.Bind("has_tall_panel", &model.hasTallPanel);
     c.Bind("paris_sale", &model.parisSale);
     c.Bind("shop_notice", &model.shopNotice);
+    c.BindFunc("off_helper_preview", [this](Rml::Variant& value) { value = m_Active.tag == OffHelperTag; });
+    for (std::size_t index = 0; index < OffHelperFields.size(); ++index)
+    {
+        c.BindFunc(OffHelperFields[index], [this, index](Rml::Variant& value) {
+            value = m_Active.tag == OffHelperTag && index < m_Active.lines.size()
+                ? StringUtils::WideToNarrow(m_Active.lines[index].text.c_str())
+                : Rml::String();
+        });
+    }
 
     c.BindEventCallback("gcd_primary_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { m_bPrimaryClicked = true; });
@@ -213,6 +238,10 @@ void CGenericConfirmDialog::Activate(GenericDialogConfig cfg, DialogId id)
 
     if (m_RmlView.Document())
     {
+        m_RmlView.MarkDirty("off_helper_preview");
+        if (m_Active.tag == OffHelperTag)
+            for (const auto* field : OffHelperFields)
+                m_RmlView.MarkDirty(field);
         SyncRmlModel();
         // Modal: blocks the game world/other UI from stealing focus or clicks while this is open.
         m_RmlView.Document()->Show(Rml::ModalFlag::Modal, Rml::FocusFlag::Document);

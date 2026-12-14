@@ -68,6 +68,12 @@ namespace UI::RmlBridge::Tooltip
         int sourceColor = -1;
         std::string customColor;
         std::string customBackground;
+
+        // Used by the buff-card presentation only.
+        enum class BuffRole { None, Title, Time, Status, Effect };
+        BuffRole buffRole = BuffRole::None;
+        std::string buffValue;
+        std::string buffIcon;
     };
 
     // Where the tooltip is anchored before edge-clamping: BelowLeft grows down-right from
@@ -124,7 +130,8 @@ namespace UI::RmlBridge::Tooltip
         enum class Box
         {
             TipTextList,
-            ButtonHint
+            ButtonHint,
+            BuffCard,
         };
         Box box = Box::TipTextList;
 

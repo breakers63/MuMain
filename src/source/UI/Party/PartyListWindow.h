@@ -56,6 +56,7 @@ namespace mu::ui::window
         int m_PendingFollow = -1;
         // The card under the pointer (the document's party_hover), -1 for none.
         int m_HoveredCard = -1;
+        bool m_UserCollapsed = false;
 
     public:
         CPartyListWindow();

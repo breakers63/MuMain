@@ -48,6 +48,7 @@ void ElementTooltip::Show(std::vector<Tooltip::Line> lines, const Placement& pla
     Tooltip::Config config;
     config.lines = std::move(lines);
     config.box = placement.box;
+    config.refreshEachFrame = config.box == Tooltip::Config::Box::BuffCard;
     config.anchor = placement.anchor;
     config.anchorX = offset.x + size.x / 2.f;
     config.anchorY = offset.y + size.y * placement.anchorAt;

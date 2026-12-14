@@ -7,6 +7,7 @@
 #include "Network/Paris/ItemRarityProtocol.h"
 #include "UI/RmlBridge/RmlTooltip.h"
 #include "Data/Translation/MultiLanguage.h"
+#include "Data/Translation/ParisMarketText.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Core/Globals/_struct.h"
 #include <algorithm>
@@ -18,6 +19,7 @@ namespace
 {
 using namespace GameLogic::Items::Rarity;
 using UI::RmlBridge::Tooltip::Line;
+namespace MarketText = Data::Translation::ParisMarket;
 
 std::string Color(const std::array<int, 3>& value)
 {
@@ -62,12 +64,20 @@ void AppendLore(std::vector<Line>& lines, const Configuration& config, const tag
 }
 
 void AppendHeader(UI::RmlBridge::Tooltip::Config& tooltip, std::vector<Line>& output,
-                  const Configuration& config, const tagITEM& item, int tier, int language, bool categorized)
+                  const Configuration& config, const tagITEM& item, int tier, int language, bool categorized, bool market)
 {
     if ((categorized || GameLogic::Items::Progression::TierFor(item.Type, tier > 0) > 0) && !config.Tiers[tier].Name.empty())
     {
         const auto& style = config.Tiers[tier];
-        Line label{.text = StringUtils::WideToNarrow(TooltipLabel(item.Type, tier, language).c_str()), .bold = true};
+        auto text = TooltipLabel(item.Type, tier, language);
+        if (market)
+        {
+            text = MarketText::RarityName(tier, Localized(style.Name, style.NameTranslations, language));
+            const int rank = GameLogic::Items::Progression::TierFor(item.Type, tier > 0);
+            if (rank > 0)
+                text += std::wstring(L" - ") + MarketText::Get(MarketText::Label::Tier) + L" " + std::to_wstring(rank);
+        }
+        Line label{.text = StringUtils::WideToNarrow(text.c_str()), .bold = true};
         label.customColor = Color(style.Color);
         label.customBackground = Color(style.Background);
         output.push_back(std::move(label));
@@ -93,15 +103,17 @@ void AppendTrace(std::vector<Line>& output,const tagITEM& item,int language)
     }
 }
 
-void AppendBonuses(std::vector<Line>& lines, const Category& category, const tagITEM& item, int tier, int language)
+void AppendBonuses(std::vector<Line>& lines, const Category& category, const tagITEM& item, int tier, int language, bool market)
 {
     if (category.Bonuses.empty()) return;
     using UI::RmlBridge::Tooltip::LineColor;
     lines.push_back({.kind = Line::Kind::HalfSpacer});
     constexpr const wchar_t* Headings[] = {L"SPECIAL OPTIONS", L"OPÇÕES ESPECIAIS", L"OPCIONES ESPECIALES"};
-    lines.push_back({.text = StringUtils::WideToNarrow(Headings[language]), .color = LineColor::Yellow, .bold = true});
+    const auto* heading = market ? MarketText::Get(MarketText::Label::SpecialOptions) : Headings[language];
+    lines.push_back({.text = StringUtils::WideToNarrow(heading), .color = LineColor::Yellow, .bold = true});
     lines.back().sourceColor = TEXT_COLOR_YELLOW;
     constexpr const wchar_t* Locked[] = {L"requires", L"requer", L"requiere"};
+    const auto* requirement = market ? MarketText::Get(MarketText::Label::Requires) : Locked[language];
     for (const auto& bonus : category.Bonuses)
     {
         const auto& label = Localized(bonus.Label, bonus.LabelTranslations, language);
@@ -109,22 +121,21 @@ void AppendBonuses(std::vector<Line>& lines, const Category& category, const tag
         if (item.Level >= bonus.Level)
             swprintf_s(text, L"%ls +%g%ls", label.c_str(), bonus.Values[tier], bonus.Percent ? L"%" : L"");
         else
-            swprintf_s(text, L"%ls +%g%ls (%ls +%d)", label.c_str(), bonus.Values[tier], bonus.Percent ? L"%" : L"", Locked[language], bonus.Level);
+            swprintf_s(text, L"%ls +%g%ls (%ls +%d)", label.c_str(), bonus.Values[tier], bonus.Percent ? L"%" : L"", requirement, bonus.Level);
         lines.push_back({.text = StringUtils::WideToNarrow(text), .color = item.Level >= bonus.Level ? LineColor::Green : LineColor::Gray});
         lines.back().sourceColor = item.Level >= bonus.Level ? TEXT_COLOR_GREEN : TEXT_COLOR_GRAY;
     }
 }
-}
-
-void Decorate(UI::RmlBridge::Tooltip::Config& tooltip, const tagITEM& item)
+void DecorateFromCache(UI::RmlBridge::Tooltip::Config& tooltip, const tagITEM& item, bool showTrace)
 {
-    Network::Paris::ItemRarity::Refresh();
     const auto& config = Current();
-    const int language = std::clamp(CMultiLanguage::GetSingletonPtr() ? CMultiLanguage::GetSingletonPtr()->GetLanguage() : 0, 0, 2);
+    const bool market = !showTrace;
+    const int language = market ? MarketText::LegacyLocaleIndex() :
+        std::clamp(CMultiLanguage::GetSingletonPtr() ? CMultiLanguage::GetSingletonPtr()->GetLanguage() : 0, 0, 2);
     const int tier = std::min(3, ExcellentCount(item.ExcellentFlags));
     const bool categorized = item.Type >= 0 && item.Type < MaximumItemTypes && config.CategoryByItem[item.Type] >= 0;
     std::vector<Line> output;
-    AppendHeader(tooltip, output, config, item, tier, language, categorized);
+    AppendHeader(tooltip, output, config, item, tier, language, categorized, market);
     AppendLore(output, config, item, 0);
     if (!tooltip.lines.empty())
     {
@@ -133,7 +144,7 @@ void Decorate(UI::RmlBridge::Tooltip::Config& tooltip, const tagITEM& item)
         output.insert(output.end(), std::make_move_iterator(tooltip.lines.begin() + 1), std::make_move_iterator(tooltip.lines.end()));
     }
     AppendLore(output, config, item, 2);
-    if (config.Enabled && categorized) AppendBonuses(output, config.Categories[config.CategoryByItem[item.Type]], item, tier, language);
+    if (config.Enabled && categorized) AppendBonuses(output, config.Categories[config.CategoryByItem[item.Type]], item, tier, language, market);
     AppendLore(output, config, item, 3);
     AppendLore(output, config, item, 4);
     for (auto& line : output)
@@ -142,7 +153,19 @@ void Decorate(UI::RmlBridge::Tooltip::Config& tooltip, const tagITEM& item)
         if (color >= 0 && color < static_cast<int>(config.Styles.size()))
             ApplyStyle(line, config.Styles[color]);
     }
-    AppendTrace(output,item,language);
+    if (showTrace) AppendTrace(output, item, language);
     tooltip.lines = std::move(output);
+}
+}
+
+void Decorate(UI::RmlBridge::Tooltip::Config& tooltip, const tagITEM& item)
+{
+    Network::Paris::ItemRarity::Refresh();
+    DecorateFromCache(tooltip, item, true);
+}
+
+void DecorateForMarket(UI::RmlBridge::Tooltip::Config& tooltip, const tagITEM& item)
+{
+    DecorateFromCache(tooltip, item, false);
 }
 }

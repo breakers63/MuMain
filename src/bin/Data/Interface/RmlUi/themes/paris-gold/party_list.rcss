@@ -1,0 +1,231 @@
+@spritesheet paris-party-trim {
+	src: "../../../Paris_Stats.tga";
+	party-top-left: 0px 0px 20px 20px;
+	party-top-right: 228px 0px 20px 20px;
+	party-bottom-left: 0px 504px 20px 20px;
+	party-bottom-right: 228px 504px 20px 20px;
+}
+
+#panel.paris-party {
+	--party-content-width: min(150dp, 42vw);
+	--party-width: calc(var(--party-content-width) + var(--party-rail) - 5dp);
+	--party-top: max(33dp, calc(var(--workspace-top, 0px) + 3dp));
+	--party-gap: min(2dp, .45vh);
+	--party-header: min(21dp, 4.8vh);
+	/* Allocate five rows plus the frame margin above the first Paris sidebar button. */
+	--party-row: min(31dp, calc((37.7083vh - var(--party-top) - var(--party-header) - 5dp - 2 * var(--party-gap)) / 5));
+	--party-bar-height: min(4.5dp, calc(var(--party-row) * .16));
+	--party-rail: min(12dp, calc(var(--party-row) * .58));
+	--party-action-size: min(8dp, calc(var(--party-row) * .39));
+	--party-action-gap: min(1.5dp, calc(var(--party-row) * .08));
+	position: absolute;
+	box-sizing: border-box;
+	left: max(6dp, calc(var(--world-right, 100%) - 6dp - var(--party-width)));
+	top: var(--party-top);
+	width: var(--party-width);
+	font-family: "Liberation Sans";
+	color: #fff1cc;
+	pointer-events: none;
+	background-color: #0d0b08;
+	border: 1px #a06d22;
+	decorator: linear-gradient(to bottom, #110e09, #0c0b09 45%, #110c07);
+}
+
+.paris-party .party-heading, .paris-party .card {
+	position: relative;
+	box-sizing: border-box;
+	background-color: transparent;
+	border: 0;
+	pointer-events: auto;
+}
+
+.paris-party .party-frame, .paris-party .party-corner {
+	display: block;
+	position: absolute;
+	pointer-events: none;
+}
+.paris-party .party-frame {
+	left: 1px;
+	right: 1px;
+	top: 1px;
+	bottom: 1px;
+	border: 1px #4b310c;
+	border-top-color: #e9ad47;
+	border-bottom-color: #cc9236;
+}
+.paris-party .party-corner { width: min(8dp, 1.75vh); height: min(8dp, 1.75vh); }
+.paris-party .party-top-left { left: -2px; top: -2px; decorator: image(party-top-left); }
+.paris-party .party-top-right { right: -2px; top: -2px; decorator: image(party-top-right); }
+.paris-party .party-bottom-left { left: -2px; bottom: -2px; decorator: image(party-bottom-left); }
+.paris-party .party-bottom-right { right: -2px; bottom: -2px; decorator: image(party-bottom-right); }
+
+.paris-party .party-heading {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	height: var(--party-header);
+	padding: 0 9dp;
+	color: #ffe8ae;
+	text-align: left;
+	font-weight: bold;
+	font-size: min(10dp, 2.2vh);
+	cursor: pointer;
+}
+
+.paris-party .party-heading-label { white-space: nowrap; pointer-events: none; }
+.paris-party .party-heading-chevron {
+	position: absolute;
+	top: calc(50% - 1.5dp);
+	right: 11dp;
+	width: 4dp;
+	height: 4dp;
+	border-top: 2px #ffe092;
+	border-left: 2px #ffe092;
+	transform: rotate(45deg);
+	pointer-events: none;
+}
+.paris-party .party-heading.collapsed .party-heading-chevron { transform: rotate(225deg); }
+
+.paris-party .party-cards {
+	display: block;
+	margin: 0 7dp var(--party-gap) 2dp;
+	border-top: 1px #a97932;
+}
+.paris-party .card {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	height: var(--party-row);
+	padding: min(3dp, calc(var(--party-row) * .105)) 2dp min(4dp, calc(var(--party-row) * .125)) calc(var(--party-rail) + 2dp);
+}
+.paris-party .party-member-hit {
+	position: absolute;
+	left: var(--party-rail);
+	top: 0;
+	right: 0;
+	bottom: 0;
+	pointer-events: auto;
+}
+.paris-party .card + .card { border-top: 1px #5c3d1c; }
+.paris-party .card.absent .card-name { color: #b2a48f; }
+.paris-party .card.selected, .paris-party .card:hover { background-color: #35261380; }
+.paris-party .card.defense .card-name { color: #cde6bd; }
+.paris-party .party-card-top, .paris-party .party-member {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+}
+.paris-party .party-card-top { justify-content: space-between; overflow: hidden; }
+.paris-party .party-member { flex: 1 1 0; overflow: hidden; }
+.paris-party .card-name {
+	flex: 0 1 auto;
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	font-size: min(10dp, calc(var(--party-row) * .39));
+	font-weight: bold;
+	line-height: 1.02;
+}
+.paris-party .leader .card-name {
+	color: #ffdc61;
+	font-weight: bold;
+}
+.paris-party .party-crown {
+	display: block;
+	position: relative;
+	flex: 0 0 auto;
+	width: min(8dp, 1.65vh);
+	height: min(5.5dp, 1.2vh);
+	margin-left: 2dp;
+}
+.paris-party .party-crown span {
+	display: block;
+	position: absolute;
+	top: 32%;
+	width: 28%;
+	height: 42%;
+	background-color: #ffdc61;
+	transform: rotate(45deg);
+}
+.paris-party .party-crown span:nth-child(1) { left: 0; }
+.paris-party .party-crown span:nth-child(2) { left: 36%; top: 10%; }
+.paris-party .party-crown span:nth-child(3) { right: 0; }
+.paris-party .party-crown span.party-crown-base {
+	left: 5%;
+	top: 55%;
+	width: 90%;
+	height: 40%;
+	border-bottom: 1px #b98726;
+	transform: none;
+}
+.paris-party .party-bars { display: block; flex: 0 0 auto; }
+.paris-party .party-bar {
+	display: block;
+	height: var(--party-bar-height);
+	box-sizing: border-box;
+	border: 1px #5e3d15;
+	border-radius: 1px;
+	background-color: #120504;
+	overflow: hidden;
+}
+.paris-party .party-bar + .party-bar { margin-top: min(2dp, calc(var(--party-row) * .055)); }
+.paris-party .party-bar.party-sd { background-color: #120c04; }
+.paris-party .party-bar-fill {
+	display: block;
+	height: 100%;
+	box-sizing: border-box;
+	border-top: 1px #ff7559;
+	background-color: #db0c09;
+}
+.paris-party .party-sd .party-bar-fill {
+	border-top-color: #ffe057;
+	background-color: #fa9409;
+}
+.paris-party .card.absent .party-hp .party-bar-fill { border-top-color: #ad5544; background-color: #8c211a; }
+.paris-party .card.absent .party-sd .party-bar-fill { border-top-color: #a99350; background-color: #90631f; }
+
+.paris-party .party-actions {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: var(--party-rail);
+	box-sizing: border-box;
+	border-right: 1px #7c5525;
+	background-color: #100c07;
+	pointer-events: auto;
+}
+
+.paris-party .card-follow, .paris-party .card-leave {
+	display: block;
+	position: absolute;
+	left: calc((100% - var(--party-action-size)) / 2);
+	width: var(--party-action-size);
+	height: var(--party-action-size);
+	box-sizing: border-box;
+	padding: 0;
+	background-color: #1b1208;
+	border: 1px #a67b34;
+	font-family: "Liberation Sans";
+	font-size: calc(var(--party-action-size) * .93);
+	line-height: calc(var(--party-action-size) - 2px);
+	font-weight: bold;
+	text-align: center;
+	color: #ffe274;
+	pointer-events: auto;
+	cursor: pointer;
+}
+.paris-party .card-leave {
+	top: calc((100% - var(--party-action-gap)) / 2 - var(--party-action-size));
+	color: #ff7659;
+}
+.paris-party .card-follow { top: calc((100% + var(--party-action-gap)) / 2); }
+.paris-party .card-follow.following { color: #b6ec8b; }
+.paris-party .card-follow:hover, .paris-party .card-leave:hover { background-color: #3b2813; }
+.paris-party .card-follow:focus, .paris-party .card-leave:focus { border-color: #edca7f; }
+.paris-party .card-follow:disabled, .paris-party .card-leave:disabled {
+	background-color: #18130d;
+	border-color: #594423;
+	color: #927e5d;
+	cursor: arrow;
+}

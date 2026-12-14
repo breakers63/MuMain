@@ -187,10 +187,23 @@
 	atlas2-89: 180px 224px 20px 28px;
 }
 
-.card { margin-top: 10px; }
-.card-buffs { position: absolute; left: 3px; top: -9px; width: 72px; height: 8px; pointer-events: none; }
-.card-buff { display: inline-block; width: 7px; height: 8px; margin-right: 1px; pointer-events: none; }
-
-.card { margin-top: 14px; overflow: visible; }
-.card-buffs { top: -13px; height: 12px; width: 77px; z-index: 10; overflow: visible; }
-.card-buff { width: 9px; height: 12px; margin-right: 1px; }
+.paris-party .card-buffs {
+	display: flex;
+	flex: 0 1 auto;
+	justify-content: flex-end;
+	align-items: center;
+	max-width: 48%;
+	margin-left: 2dp;
+	overflow: hidden;
+	pointer-events: none;
+}
+.paris-party .card-buff {
+	display: block;
+	flex: 0 0 auto;
+	width: min(11dp, calc(var(--party-row) * .49));
+	height: min(12.5dp, calc(var(--party-row) * .52));
+	box-sizing: border-box;
+	border: 1px #85602c;
+	pointer-events: none;
+}
+.paris-party .card-buff + .card-buff { margin-left: 1dp; }

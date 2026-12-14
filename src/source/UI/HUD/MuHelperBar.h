@@ -59,6 +59,7 @@ namespace mu::ui::window
             Rml::String coordinatesText;
             int positionX = -1, positionY = -1, world = -1;
             Rml::String positionText;   // "MapName (x, y)"
+            bool rankedArena = false;
             bool muHelperActive = false; // drives which of Start/Stop is shown
             Rml::String configHint;
             Rml::String startHint;

@@ -9,6 +9,7 @@
 	<link type="text/rcss" href="mu_helper_config.rcss"/>
 </head>
 <body>
+	<!-- rml-contract-optional-id: mhc_body: the Legacy settings use fixed positions and scroll only the extra item list. -->
 	<!-- The MU Helper's configuration window (CMuHelperConfigWindow), docked in the first right-hand column.
 	     Three tabs over one staged copy of the bot's settings. Every position is native's own
 	     m_Pos + K from the draw and registration calls it replaces, in reference px under the root
@@ -19,7 +20,7 @@
 
 	     Which class-specific controls show is `features`, resolved in C++
 	     (UI::MuHelper::ResolveClassFeatures) -- a game rule, so it never lives in a theme. -->
-	<div id="panel" data-model="mu_helper_config">
+	<div id="panel" class="paris-helper-panel" data-model="mu_helper_config">
 		<div class="frame-piece frame-top"></div>
 		<div class="frame-piece frame-left"></div>
 		<div class="frame-piece frame-right"></div>
@@ -80,13 +81,14 @@
 			<div id="cb_party" class="mh-check" data-class-hidden="!features.party"><div class="checkbox-box" data-class-checked="checks.party" data-event-click="muhelper_toggle('party')"></div><span class="sharp-text mh-text marquee checkbox-label" data-style-font-size="text_px + 'px'">{{labels.party}}</span></div>
 			<div id="btn_party_setting" class="mh-btn-setting" data-class-hidden="!features.party" data-event-click="muhelper_button('party_setting')"></div><span id="btn_party_setting_label" class="sharp-text mh-text marquee mh-center mh-btn-label mh-btn-label-setting" data-class-hidden="!features.party" data-style-font-size="text_px + 'px'">{{labels.setting}}</span>
 			<div id="cb_buff_duration" class="mh-check"><div class="checkbox-box" data-class-checked="checks.buff_duration" data-event-click="muhelper_toggle('buff_duration')"></div><span class="sharp-text mh-text marquee checkbox-label" data-style-font-size="text_px + 'px'">{{labels.buff_duration}}</span></div>
-			<div id="slot_3" class="mh-slot" data-event-click="muhelper_slot(3)" data-event-mouseup="muhelper_slot_clear(3)"><div class="mh-slot-icon" data-style-decorator="slots.s3"></div></div>
-			<div id="slot_4" class="mh-slot" data-event-click="muhelper_slot(4)" data-event-mouseup="muhelper_slot_clear(4)"><div class="mh-slot-icon" data-style-decorator="slots.s4"></div></div>
-			<div id="slot_5" class="mh-slot" data-event-click="muhelper_slot(5)" data-event-mouseup="muhelper_slot_clear(5)"><div class="mh-slot-icon" data-style-decorator="slots.s5"></div></div>
+			<div id="slot_3" data-event-mouseover="muhelper_buff_enter(3)" data-event-mouseout="muhelper_buff_leave" class="mh-slot" data-event-click="muhelper_slot(3)" data-event-mouseup="muhelper_slot_clear(3)"><div class="mh-slot-icon" data-style-decorator="slots.s3"></div></div>
+			<div id="slot_4" data-event-mouseover="muhelper_buff_enter(4)" data-event-mouseout="muhelper_buff_leave" class="mh-slot" data-event-click="muhelper_slot(4)" data-event-mouseup="muhelper_slot_clear(4)"><div class="mh-slot-icon" data-style-decorator="slots.s4"></div></div>
+			<div id="slot_5" data-event-mouseover="muhelper_buff_enter(5)" data-event-mouseout="muhelper_buff_leave" class="mh-slot" data-event-click="muhelper_slot(5)" data-event-mouseup="muhelper_slot_clear(5)"><div class="mh-slot-icon" data-style-decorator="slots.s5"></div></div>
 		</div>
 
 		<!-- Item pick-up -->
 		<div class="mhc-tab" data-class-hidden="active_tab != 1">
+<div class="paris-helper-pick-native" data-class-hidden="show_pickup_rules">
 			<div id="box_o_range" class="mh-box"><div class="b b-fill"></div><div class="b b-tl"></div><div class="b b-tr"></div><div class="b b-bl"></div><div class="b b-br"></div><div class="b b-top"></div><div class="b b-right"></div><div class="b b-bottom"></div><div class="b b-left"></div></div>
 			<div id="box_o_repair" class="mh-box"><div class="b b-fill"></div><div class="b b-tl"></div><div class="b b-tr"></div><div class="b b-bl"></div><div class="b b-br"></div><div class="b b-top"></div><div class="b b-right"></div><div class="b b-bottom"></div><div class="b b-left"></div></div>
 			<div id="box_o_mode" class="mh-box"><div class="b b-fill"></div><div class="b b-tl"></div><div class="b b-tr"></div><div class="b b-bl"></div><div class="b b-br"></div><div class="b b-top"></div><div class="b b-right"></div><div class="b b-bottom"></div><div class="b b-left"></div></div>
@@ -113,6 +115,14 @@
 			</div>
 			<div id="btn_delete_item" class="mh-btn-setting" data-event-click="muhelper_button('delete_item')"></div><span id="btn_delete_item_label" class="sharp-text mh-text marquee mh-center mh-btn-label mh-btn-label-setting" data-style-font-size="text_px + 'px'">{{labels.remove}}</span>
 		</div>
+<div class="paris-helper-pick-rules" data-class-hidden="!show_pickup_rules">
+<div class="paris-helper-option" data-for="option : paris_pickup_rules" data-class-paris-helper-disabled="!option.allowed">
+				<input type="checkbox" class="paris-helper-check" data-attrif-checked="option.enabled" data-attrif-disabled="!option.allowed" data-event-click="muhelper_paris_option(option.id)"/>
+				<span>{{option.label}}</span>
+			</div>
+</div>
+<button class="paris-helper-rules-button" data-class-active="show_pickup_rules" data-event-click="muhelper_button('pickup_rules')">{{labels.pickup_rules}}</button>
+</div>
 
 		<!-- Other settings -->
 		<div class="mhc-tab" data-class-hidden="active_tab != 2">
@@ -121,16 +131,19 @@
 			<div id="cb_auto_friend" class="mh-check"><div class="checkbox-box" data-class-checked="checks.auto_friend" data-event-click="muhelper_toggle('auto_friend')"></div><span class="sharp-text mh-text marquee checkbox-label" data-style-font-size="text_px + 'px'">{{labels.auto_friend}}</span></div>
 			<div id="cb_auto_guild" class="mh-check"><div class="checkbox-box" data-class-checked="checks.auto_guild" data-event-click="muhelper_toggle('auto_guild')"></div><span class="sharp-text mh-text marquee checkbox-label" data-style-font-size="text_px + 'px'">{{labels.auto_guild}}</span></div>
 			<div id="cb_auto_defend" class="mh-check"><div class="checkbox-box" data-class-checked="checks.auto_defend" data-event-click="muhelper_toggle('auto_defend')"></div><span class="sharp-text mh-text marquee checkbox-label" data-style-font-size="text_px + 'px'">{{labels.auto_defend}}</span></div>
-		</div>
+		<div class="paris-helper-routine">
+<div class="paris-helper-option" data-for="option : paris_behavior_rules" data-class-paris-helper-disabled="!option.allowed">
+				<input type="checkbox" class="paris-helper-check" data-attrif-checked="option.enabled" data-attrif-disabled="!option.allowed" data-event-click="muhelper_paris_option(option.id)"/>
+				<span>{{option.label}}</span>
+			</div>
+<div class="paris-helper-field"><label for="paris_movement_radius">{{labels.movement_radius}}</label><input id="paris_movement_radius" class="text-field text-field--numeric" type="text" data-value="paris_movement_radius" data-attrif-disabled="!allow_movement_radius"/><span></span></div>
+<div class="paris-helper-field"><label for="paris_map_delay">{{labels.map_delay}}</label><input id="paris_map_delay" class="text-field text-field--numeric" type="text" data-value="paris_map_delay" data-attrif-disabled="!allow_map_delay"/><span> s</span></div>
+<div class="paris-helper-field"><label for="paris_skill_pause">{{labels.skill_pause}}</label><input id="paris_skill_pause" class="text-field text-field--numeric" type="text" data-value="paris_skill_pause" data-attrif-disabled="!allow_skill_pause"/><span> ms</span></div>
+</div>
+</div>
 
-		<!-- The extension-function note native drew under the second and third tabs. -->
-		<div class="mhc-tab" data-class-hidden="active_tab == 0">
-			<div id="box_extension" class="mh-box"><div class="b b-fill"></div><div class="b b-tl"></div><div class="b b-tr"></div><div class="b b-bl"></div><div class="b b-br"></div><div class="b b-top"></div><div class="b b-right"></div><div class="b b-bottom"></div><div class="b b-left"></div></div>
-			<span id="extension_used" class="sharp-text mh-text marquee" data-style-font-size="text_px + 'px'">{{labels.extension_used}}</span>
-			<span id="extension_none" class="sharp-text mh-text marquee mh-orange" data-style-font-size="text_px + 'px'">{{labels.extension_none}}</span>
-		</div>
-
-		<div id="btn_save" class="mh-btn-igs" data-event-click="muhelper_button('save')"></div><span id="btn_save_label" class="sharp-text mh-text marquee mh-center mh-btn-label mh-btn-label-igs" data-style-font-size="text_px + 'px'">{{labels.save}}</span>
+		<button id="paris-off-helper" data-event-click="muhelper_button('off_helper')">OFF Helper</button>
+<div id="btn_save" class="mh-btn-igs" data-event-click="muhelper_button('save')"></div><span id="btn_save_label" class="sharp-text mh-text marquee mh-center mh-btn-label mh-btn-label-igs" data-style-font-size="text_px + 'px'">{{labels.save}}</span>
 		<div id="btn_init" class="mh-btn-igs" data-event-click="muhelper_button('init')"></div><span id="btn_init_label" class="sharp-text mh-text marquee mh-center mh-btn-label mh-btn-label-igs" data-style-font-size="text_px + 'px'">{{labels.init}}</span>
 
 		<div id="btn_exit" data-event-click="muhelper_button('close')" data-attr-data-hint="labels.close_tip"></div>

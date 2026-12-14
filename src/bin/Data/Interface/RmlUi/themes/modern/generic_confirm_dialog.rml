@@ -4,12 +4,14 @@
 	<title>Generic Confirm Dialog</title>
 	<link type="text/rcss" href="base.rcss"/>
 	<link type="text/rcss" href="generic_confirm_dialog.rcss"/>
+	<link type="text/rcss" href="../../off_helper_preview.rcss"/>
+	<link type="text/template" href="../../off_helper_preview.rml"/>
 </head>
-<body>
+<body template="off_helper_preview">
 	<!-- Modern theme's own copy of the generic confirm dialog -- per-theme file since the
 	     forged-dialog shell structure differs by theme. Keep ids/data-model/event-callback names
 	     in sync with ../../generic_confirm_dialog.rml. -->
-	<div id="panel" class="center-both" data-model="generic_confirm_dialog" data-class-tall="has_tall_panel" data-class-sale="paris_sale">
+	<div id="panel" class="center-both" data-model="generic_confirm_dialog" data-class-off-helper-active="off_helper_preview" data-class-tall="has_tall_panel" data-class-sale="paris_sale">
 		<div class="modern-shell-edge"></div>
 		<div class="modern-groove"></div>
 		<div class="gcd-well"></div>

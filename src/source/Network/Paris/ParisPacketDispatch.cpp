@@ -17,15 +17,20 @@
 #include "Network/Paris/RankUserProtocol.h"
 #include "Network/Paris/CustomRankingProtocol.h"
 #include "Network/Paris/RankingInspectionProtocol.h"
+#include "Network/Paris/RankedArenaBadges.h"
+#include "Network/Paris/RankedArenaClient.h"
 #include "Network/Paris/SoulProtocol.h"
 #include "Network/Paris/VipProtocol.h"
 #include "Network/Paris/ItemRarityProtocol.h"
 #include "Network/Paris/WarpRequirements.h"
+#include "MUHelper/ParisMuHelperOptions.h"
+#include "MUHelper/ParisMuHelperPermissions.h"
 
 #include <mutex>
 #include <unordered_map>
 #include <utility>
 #include <vector>
+#include <SDL3/SDL_timer.h>
 
 namespace Network::Paris
 {
@@ -42,6 +47,27 @@ std::mutex g_handlerMutex;
 std::unordered_map<std::uint64_t, Registration> g_handlers;
 std::unordered_map<std::uint64_t, TextHandler> g_textHandlers;
 std::uint64_t g_nextRegistration = 1;
+
+constexpr std::uint8_t HelperPlayerDrops = 0xF3;
+constexpr std::uint8_t HelperPlayerDropsVersion = 1;
+constexpr int HelperPlayerDropHeaderSize = 7;
+constexpr int HelperPlayerDropEntrySize = 2;
+
+void ReceiveHelperPlayerDrops(std::span<const std::uint8_t> packet)
+{
+    if (packet.size() < HelperPlayerDropHeaderSize || packet[5] != HelperPlayerDropsVersion)
+        return;
+
+    const auto drops = packet.subspan(HelperPlayerDropHeaderSize);
+    if (drops.size() != packet[6] * HelperPlayerDropEntrySize)
+        return;
+
+    for (std::size_t index = 0; index < drops.size(); index += HelperPlayerDropEntrySize)
+    {
+        const auto id = (static_cast<unsigned>(drops[index]) << 8) | drops[index + 1];
+        MUHelper::MarkParisHelperPlayerDrop(id);
+    }
+}
 } // namespace
 
 std::uint64_t RegisterHandler(std::uint8_t head, std::uint8_t subcode, PacketHandler handler)
@@ -126,6 +152,26 @@ void Dispatch(const std::uint8_t* packet, int size)
         return;
 
     const std::uint8_t subcode = packet[subcodeOffset];
+    if (head == RankedArena::HeadCode && shortPacket && subcode == RankedArena::ResponseCode)
+    {
+        (void)RankedArena::ReceiveStandings({packet, static_cast<std::size_t>(size)});
+        return;
+    }
+    if (head == RankedArena::HeadCode && shortPacket && subcode == RankedArenaBadges::ResponseCode)
+    {
+        (void)RankedArenaBadges::Receive({packet, static_cast<std::size_t>(size)}, SDL_GetTicks());
+        return;
+    }
+    if (head == 0xFA && shortPacket && subcode == MUHelper::ParisPermissions::ReplyCode)
+    {
+        MUHelper::ParisPermissions::Receive(packet, size);
+        return;
+    }
+    if (head == 0xFA && longPacket && subcode == HelperPlayerDrops)
+    {
+        ReceiveHelperPlayerDrops(std::span(packet, static_cast<std::size_t>(size)));
+        return;
+    }
     if (longPacket && head == 0xFA && subcode == 0xEC)
     {
         (void)BossDamage::Receive(packet, size);

@@ -1,0 +1,7 @@
+/* The ranked map prefix needs a wider location readout; the helper controls keep their spacing. */
+#panel.duelist-arena { width: 275dp; }
+#panel.duelist-arena #seg_b { width: 180dp; }
+#panel.duelist-arena #seg_c { left: 202dp; }
+#panel.duelist-arena #text { width: 200dp; font-size: 8dp; }
+#panel.duelist-arena #btn_config { left: 221dp; }
+#panel.duelist-arena #btn_start, #panel.duelist-arena #btn_stop { left: 239dp; }

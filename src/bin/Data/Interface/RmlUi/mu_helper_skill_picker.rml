@@ -18,7 +18,8 @@
 	<div id="panel" data-model="mu_helper_skill_picker"
 	     data-style-left="origin_x + 'px'" data-style-top="origin_y + 'px'"
 	     data-style-transform="'scale(' + scale + ')'" data-style---root-scale="scale" data-class-attack="attack">
-		<div class="mhsp-entry slot slot--filled" data-for="e : entries" data-event-click="mhsp_pick(it_index)">
+		<div class="mhsp-entry slot slot--filled" data-for="e : entries" data-event-click="mhsp_pick(it_index)"
+		     data-event-mouseover="mhsp_hover(it_index)" data-event-mouseout="mhsp_leave">
 			<div class="mhsp-icon" data-style-decorator="e.decorator"></div>
 		</div>
 	</div>

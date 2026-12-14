@@ -1,0 +1,205 @@
+@spritesheet paris-duelist-marks {
+    src: "../RankedArena/duelist.tga";
+    duelist-f: 0px 0px 96px 112px;
+    duelist-e: 96px 0px 96px 112px;
+    duelist-d: 192px 0px 96px 112px;
+    duelist-c: 288px 0px 96px 112px;
+    duelist-b: 384px 0px 96px 112px;
+    duelist-a: 0px 112px 96px 112px;
+    duelist-s: 96px 112px 96px 112px;
+    duelist-s-plus: 192px 112px 96px 112px;
+    duelist-sss: 288px 112px 96px 112px;
+    duelist-star: 384px 112px 96px 112px;
+}
+
+@spritesheet paris-arena-frame {
+    src: "../Paris_Stats.tga";
+    arena-frame-full: 0px 0px 248px 524px;
+    arena-frame-inner: 20px 20px 208px 484px;
+}
+@spritesheet paris-arena-widgets {
+    src: "../Paris_RankingWidgetsV5.tga";
+    arena-widget-selected: 0px 0px 96px 32px;
+    arena-widget-normal: 100px 0px 96px 32px;
+}
+
+.paris-ranking .ranking-tabs { left: 24%; width: 52%; }
+.paris-ranking .tab-reset,
+.paris-ranking .tab-guild,
+.paris-ranking .tab-mission,
+.paris-ranking .tab-arena { position: absolute; top: 0; width: 23%; height: 100%; }
+.paris-ranking .tab-reset { left: 0; }
+.paris-ranking .tab-guild { left: 25.7%; }
+.paris-ranking .tab-mission { left: 51.3%; }
+.paris-ranking .tab-arena { left: 77%; decorator: image(arena-widget-normal); }
+.paris-ranking .tab-arena.active { decorator: image(arena-widget-selected); color: #fff4cf; }
+#panel.paris-ranking.arena { top: 1.25%; }
+.paris-ranking.arena .ranking-background {
+    decorator: ninepatch(arena-frame-full, arena-frame-inner, 1.0);
+    pointer-events: none;
+}
+.paris-ranking.arena .ranking-close {
+    left: 95.2%; top: 2.5%; width: 2.67%; height: 3.57%;
+    decorator: image(arena-widget-normal); text-align: center; line-height: 14.9dp;
+}
+.paris-ranking.arena .ranking-tabs { left: 31.867%; top: 7.857%; width: 44.267%; height: 4.464%; }
+.paris-ranking.arena .ranking-tab {
+    font-family: "Times New Roman"; font-size: 7.5dp; line-height: 18.67dp;
+}
+.paris-ranking.arena .tab-reset,
+.paris-ranking.arena .tab-guild,
+.paris-ranking.arena .tab-mission { width: 27.108%; }
+.paris-ranking.arena .tab-reset { left: 0; }
+.paris-ranking.arena .tab-guild { left: 28.012%; }
+.paris-ranking.arena .tab-mission { left: 56.024%; }
+.paris-ranking.arena .tab-arena { left: 84.036%; width: 15.964%; }
+
+.ranking-arena-content {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    font-size: 8.5dp;
+}
+.ranking-arena-heading,
+.ranking-arena-stats,
+.ranking-arena-status,
+.ranking-arena-modes,
+.ranking-arena-note,
+.ranking-arena-labels,
+.ranking-arena-standings,
+.ranking-arena-empty,
+.ranking-arena-footer {
+    position: absolute;
+    display: block;
+    left: 3.6%;
+    width: 92.8%;
+    box-sizing: border-box;
+}
+.ranking-arena-heading {
+    top: 2.143%; height: 5%; line-height: 20.9dp;
+    text-align: center; font-family: "Times New Roman"; font-size: 17dp;
+    font-weight: bold; text-transform: uppercase; color: #f2d78e;
+}
+.ranking-arena-stats {
+    top: 14.821%; height: 11.607%;
+    background-color: #0e0d09; border-width: 1px; border-color: #473719;
+}
+.ranking-arena-stat { display: block; position: absolute; top: 0; width: 16.666%; height: 100%; }
+.ranking-arena-personal { left: 0; }
+.stat-points { left: 16.666%; }
+.stat-wins { left: 33.333%; }
+.stat-losses { left: 50%; }
+.stat-resets { left: 66.666%; }
+.stat-streak { left: 83.333%; }
+.arena-stat-label,
+.arena-stat-value,
+.arena-stat-shield {
+    display: block; position: absolute; left: 0; width: 100%; text-align: center;
+    white-space: nowrap;
+}
+.arena-stat-label {
+    top: 7%; height: 36%; line-height: 15dp;
+    color: #efcd81; font-family: "Times New Roman"; font-size: 8dp; font-weight: bold; text-transform: uppercase;
+}
+.arena-stat-value,
+.arena-stat-shield { top: 48%; height: 39%; line-height: 18dp; }
+.arena-stat-value { color: #fbf7ee; font-size: 9.5dp; font-weight: bold; }
+.arena-stat-shield .duelist-mark { width: 15.43dp; height: 18dp; }
+
+.ranking-arena-status {
+    top: 26.429%; height: 2.750%; line-height: 11.50dp;
+    text-align: center; color: #f1d58c; font-weight: bold; white-space: nowrap; overflow: hidden;
+}
+.ranking-arena-modes { top: 29.464%; height: 4.821%; z-index: 2; }
+.ranking-arena-note {
+    top: 34.643%; height: 2.321%; line-height: 9.7dp;
+    color: #c3ae87; font-size: 7.1dp; white-space: nowrap; overflow: hidden;
+}
+.ranking-arena-content .arena-button {
+    position: absolute; display: block; top: 0; height: 100%; box-sizing: border-box;
+    border-width: 0; background-color: transparent; padding: 0;
+    decorator: image(arena-widget-normal); pointer-events: auto; cursor: pointer;
+    text-align: center; white-space: nowrap; font-family: "Times New Roman"; font-size: 8.4dp;
+    font-weight: bold; line-height: 20.16dp; color: #f5deb0;
+}
+.ranking-arena-content .arena-button:hover { decorator: image(arena-widget-selected); color: #fff4d2; }
+.ranking-arena-content .arena-button:disabled { opacity: .58; cursor: arrow; }
+.ranking-arena-primary,
+.arena-mode-doubles,
+.arena-mode-triples { width: 18%; }
+.ranking-arena-primary { left: 24.5%; }
+.arena-mode-doubles { left: 43.5%; }
+.arena-mode-triples { left: 62.5%; }
+.arena-refresh { right: 0; width: 18%; }
+.arena-map-field { position: absolute; left: 0; top: 0; width: 23%; height: 100%; }
+.arena-map-field label {
+    position: absolute; left: 0; top: 0; width: 32%; height: 100%;
+    font-family: "Liberation Sans"; font-size: 8.3dp; line-height: 20.16dp;
+    font-weight: bold; color: #f0d79e; white-space: nowrap; overflow: hidden;
+}
+.arena-map-select {
+    position: absolute; left: 35%; top: 0; width: 65%; height: 100%;
+    box-sizing: border-box; padding: 0;
+    border: 1px #95713a; background-color: #1c150b;
+    color: #fff2d1; font-family: "Liberation Sans"; font-size: 8.3dp;
+    line-height: 19dp; pointer-events: auto; cursor: pointer;
+}
+.arena-map-select:hover { border-color: #deae59; }
+.arena-map-select:disabled { opacity: .60; cursor: arrow; }
+.arena-map-select selectvalue { padding-left: 4dp; padding-right: 10dp; white-space: nowrap; overflow: hidden; }
+.arena-map-select selectarrow { width: 9dp; height: 16dp; }
+.arena-map-select selectbox { background-color: #171008; border: 1px #95713a; }
+.arena-map-select option { padding-left: 4dp; color: #fff2d1; white-space: nowrap; }
+.arena-map-select option:hover, .arena-map-select option:checked { background-color: #382810; color: #fff5d9; }
+
+.ranking-arena-labels {
+    top: 37.321%; height: 4.821%; line-height: 20.16dp;
+    background-color: #2b1f09; border-width: 1px; border-color: #ab833d;
+    color: #f1d58f; font-family: "Times New Roman"; font-size: 8dp; font-weight: bold; text-transform: uppercase;
+}
+.ranking-arena-standings { top: 42.679%; height: 47.857%; overflow: hidden; }
+.ranking-arena-row {
+    display: block; position: relative; width: 100%; height: 20.9dp; margin-bottom: 2.5dp;
+    box-sizing: border-box; background-color: #141109; border-width: 1px; border-color: #3c2e18;
+    line-height: 20.9dp; font-size: 8.5dp; color: #f2ebd8;
+}
+.ranking-arena-row:nth-child(even) { background-color: #100e0a; }
+.ranking-arena-labels > span,
+.ranking-arena-row > span {
+    display: block; position: absolute; top: 0; height: 100%; overflow: hidden;
+    text-align: center; white-space: nowrap;
+}
+.ranking-arena-content .ra-position { left: .862%; width: 10.776%; }
+.ranking-arena-content .ra-character { left: 12.787%; width: 23.563%; text-align: left; }
+.ranking-arena-content .ra-rank { left: 36.638%; width: 9.770%; }
+.ranking-arena-content .ra-points { left: 46.983%; width: 16.523%; }
+.ranking-arena-content .ra-wins { left: 64.368%; width: 16.523%; }
+.ranking-arena-content .ra-losses { left: 81.897%; width: 16.523%; }
+.ranking-arena-row .duelist-mark { width: 13.71dp; height: 16dp; }
+.ranking-arena-empty {
+    top: 53.929%; height: 4.286%; line-height: 17.92dp;
+    text-align: center; color: #efebdc; font-size: 8.5dp;
+}
+.ranking-arena-footer { top: 91.964%; height: 4.643%; }
+.ranking-arena-footer .arena-button { width: 17.96%; line-height: 19.41dp; }
+.arena-previous { left: 22.70%; }
+.arena-next { left: 59.34%; }
+.arena-page-number {
+    display: block; position: absolute; left: 40.66%; width: 18.68%; height: 100%;
+    text-align: center; line-height: 19.41dp; color: #f3d88e; font-weight: bold;
+}
+
+.duelist-mark { display: inline-block; width: 13.71dp; height: 16dp; vertical-align: middle; margin-right: 5dp; }
+.duelist-mark-0 { decorator: image(duelist-f); }
+.duelist-mark-1 { decorator: image(duelist-e); }
+.duelist-mark-2 { decorator: image(duelist-d); }
+.duelist-mark-3 { decorator: image(duelist-c); }
+.duelist-mark-4 { decorator: image(duelist-b); }
+.duelist-mark-5 { decorator: image(duelist-a); }
+.duelist-mark-6 { decorator: image(duelist-s); }
+.duelist-mark-7 { decorator: image(duelist-s-plus); }
+.duelist-mark-8 { decorator: image(duelist-sss); }
+.duelist-mark-9 { decorator: image(duelist-star); }

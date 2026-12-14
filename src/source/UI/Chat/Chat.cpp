@@ -53,6 +53,7 @@
 #include "Core/Text/WideString.h"
 #include "Render/Text/CUIRenderText.h"
 #include "Render/Models/PlatformBadges.h"
+#include "UI/Character/RankedArenaNameplate.h"
 
 namespace UI::Chat
 {
@@ -297,8 +298,11 @@ void RenderBoolean(int x, int y, CHAT* c)
 
     g_pRenderText->SetFont(bGmMode ? g_hFontBold : g_hFont);
     const int nameWidth = g_pRenderText->MeasureText(c->ID, lstrlen(c->ID)).cx;
-    const auto plate = UI::Character::NamePlateLayout::Arrange(RenderPos.x, RenderBoxSize.cx, nameWidth,
-        RenderPos.y, iLineHeight, nameBlockTop, c->Owner->Object.Kind == KIND_PLAYER, 1.f);
+    const bool player = c->Owner->Object.Kind == KIND_PLAYER;
+    const auto duelRank = UI::Character::RankedArenaNameplate::Observe(player ? c->Owner->ID : nullptr);
+    const int rankWidth = static_cast<int>(std::ceil(UI::Character::RankedArenaNameplate::ExtraWidth(iLineHeight, duelRank)));
+    const auto plate = UI::Character::NamePlateLayout::Arrange(RenderPos.x, RenderBoxSize.cx - rankWidth, nameWidth,
+        RenderPos.y, iLineHeight, nameBlockTop, player, 1.f);
     const int centeredNameX = plate.NameX;
     int textEnd = centeredNameX + nameWidth;
     const int nameTop = RenderPos.y;
@@ -320,7 +324,8 @@ void RenderBoolean(int x, int y, CHAT* c)
             g_pRenderText->RenderText(centeredNameX, RenderPos.y, c->ID, nameWidth, iLineHeight, RT3_SORT_LEFT);
         RenderPos.y += iLineHeight;
     }
-    ParisPlatform::Queue(c->ID, textEnd, nameTop, iLineHeight, iLineHeight, c->Owner == Hero);
+    UI::Character::RankedArenaNameplate::Queue(textEnd, nameTop, iLineHeight, duelRank);
+    ParisPlatform::Queue(c->ID, textEnd + rankWidth, nameTop, iLineHeight, iLineHeight, c->Owner == Hero);
 
     }
 
@@ -630,6 +635,7 @@ void MoveChat()
 void RenderBooleans()
 {
     ParisPlatform::BeginFrame();
+    UI::Character::RankedArenaNameplate::BeginFrame();
     g_pRenderText->SetFont(g_hFont);
 
     for (int i = 0; i < MAX_CHAT; i++)
@@ -705,5 +711,6 @@ void RenderBooleans()
         }
     }
     ParisPlatform::Flush();
+    UI::Character::RankedArenaNameplate::Flush();
 }
 }

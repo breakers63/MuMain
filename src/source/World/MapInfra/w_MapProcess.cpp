@@ -44,6 +44,11 @@ void MapProcess::Init()
 
     CGMDuelArenaPtr duelarena = CGMDuelArena::Make();
     duelarena->AddMapIndex(WD_64DUELARENA);
+    duelarena->AddMapIndex(WD_75PARIS_RANKED_ARENA);
+    duelarena->AddMapIndex(WD_82PARIS_RANKED_LORENCIA);
+    duelarena->AddMapIndex(WD_83PARIS_RANKED_TARKAN);
+    duelarena->AddMapIndex(WD_85PARIS_RANKED_DEVIAS);
+    duelarena->AddMapIndex(WD_86PARIS_RANKED_ATLANS);
     Register(duelarena);
 
     CGMDoppelGanger1Ptr doppelganger1 = CGMDoppelGanger1::Make();

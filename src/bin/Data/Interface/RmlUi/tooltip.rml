@@ -4,13 +4,15 @@
 	<title>Tooltip</title>
 	<link type="text/rcss" href="base.rcss"/>
 	<link type="text/rcss" href="tooltip.rcss"/>
+	<link type="text/rcss" href="../../buff_icons.rcss"/>
+	<link type="text/rcss" href="../legacy/buff_tooltip.rcss"/>
 </head>
 <!-- The one shared tooltip document every window uses (native or RmlUi) -- see RmlTooltip.h's own
      comment for the full mechanism. #tooltip_panel's children must be exactly the data-for-generated
      line divs below, in order, with no other sibling before them -- RmlTooltip.cpp's
      width-measurement pass indexes panel->GetChild(i) against config.lines[i] directly. -->
 <body data-model="tooltip" data-style-left="pos_x + 'px'" data-style-top="pos_y + 'px'">
-	<div id="tooltip_panel" data-style-border-color="border_color" data-class-tt-centered="center_text">
+	<div id="tooltip_panel" data-class-tt-hidden="buff_card" data-style-border-color="border_color" data-class-tt-centered="center_text">
 		<div class="tt-line" data-for="line : lines" data-style-color="line.custom_color" data-style-background-color="line.custom_background"
 		     data-class-tt-blue="line.color_blue" data-class-tt-gray="line.color_gray"
 		     data-class-tt-red="line.color_red" data-class-tt-yellow="line.color_yellow"
@@ -22,6 +24,22 @@
 		     data-class-tt-half-spacer="line.is_half_spacer" data-class-tt-full-spacer="line.is_full_spacer"
 		>{{line.text}}</div>
 		<img id="tooltip_item_preview" style="display: none; position: absolute; top: 4dp; left: 50%; margin-left: -48dp; width: 96dp; height: 66dp;" />
+	</div>
+	<div id="tooltip_buff_card" data-class-tt-hidden="!buff_card">
+		<div class="tt-buff-trim tt-buff-tl"></div><div class="tt-buff-trim tt-buff-tr"></div>
+		<div class="tt-buff-trim tt-buff-bl"></div><div class="tt-buff-trim tt-buff-br"></div>
+		<div class="tt-buff-trim tt-buff-top"></div><div class="tt-buff-trim tt-buff-bottom"></div>
+		<div class="tt-buff-row" data-for="line : lines"
+		     data-class-tt-buff-title="line.buff_title" data-class-tt-buff-time="line.buff_time"
+		     data-class-tt-buff-status="line.buff_status" data-class-tt-buff-effect="line.buff_effect">
+			<span class="tt-buff-icon" data-if="line.buff_title &amp;&amp; line.buff_icon != ''" data-style-decorator="line.buff_icon"></span>
+			<span class="tt-buff-hourglass" data-if="line.buff_time"></span>
+			<span class="tt-buff-heart" data-if="line.buff_effect &amp;&amp; line.buff_icon != ''"></span>
+			<span>{{line.text}}</span>
+			<span class="tt-buff-separator" data-if="line.buff_value != ''">:</span>
+			<span class="tt-buff-value" data-if="line.buff_value != ''"
+			      data-class-tt-buff-positive="line.buff_positive" data-class-tt-buff-negative="line.buff_negative">{{line.buff_value}}</span>
+		</div>
 	</div>
 </body>
 </rml>

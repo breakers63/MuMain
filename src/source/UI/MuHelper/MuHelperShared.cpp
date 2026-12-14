@@ -3,7 +3,10 @@
 
 #include "Core/Globals/_enum.h"
 #include "Engine/Object/ZzzInfomation.h"
+#include "UI/HUD/BuffTooltip.h"
 #include "UI/HUD/Skills/SkillIconAtlas.h"
+#include "UI/HUD/Skills/SkillTooltip.h"
+#include "UI/RmlBridge/RmlElementTooltip.h"
 
 #include <cwchar>
 
@@ -13,6 +16,25 @@ namespace UI::MuHelper
     {
         static MUHelper::ConfigData config;
         return config;
+    }
+
+    void ShowBuffSkillHint(int skillType, UI::RmlBridge::ElementTooltip& tooltip)
+    {
+        if (skillType <= 0 || !CharacterAttribute)
+        {
+            tooltip.Hide();
+            return;
+        }
+        if (UI::BuffTooltip::ShowForSkill(skillType, tooltip)) return;
+        for (int slot = 0; slot < MAX_MAGIC; ++slot)
+        {
+            if (CharacterAttribute->Skill[slot] != skillType) continue;
+            UI::Skills::Tooltip::Model model;
+            if (UI::Skills::Tooltip::BuildModelForSlot(slot, model))
+                tooltip.Show(UI::Skills::Tooltip::ToRmlBridgeLines(model));
+            return;
+        }
+        tooltip.Hide();
     }
 
     int ParseIntInput(const wchar_t* text)

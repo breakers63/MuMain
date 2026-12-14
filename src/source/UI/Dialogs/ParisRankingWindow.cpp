@@ -4,6 +4,7 @@
 #include "Core/Utilities/StringUtils.h"
 #include "Network/Paris/CustomRankingProtocol.h"
 #include "Network/Paris/RankingInspectionProtocol.h"
+#include "Network/Paris/RankedArenaClient.h"
 #include "UI/Core/WindowCommon.h"
 #include "UI/Core/WindowManager.h"
 #include "UI/Core/WindowSystem.h"
@@ -30,6 +31,7 @@ namespace Ranking = Network::Paris::CustomRanking;
 namespace Inspection = Network::Paris::RankingInspection;
 constexpr DWORD InterfaceId = 0x5052414Eu;
 constexpr int PageSize = 8, MemberPageSize = 6;
+constexpr int ArenaTab = 3;
 constexpr std::array<int, 12> CardSlots{2, 3, 4, 5, 6, 0, 1, 7, 9, 10, 11, 8};
 constexpr const char* SlotNames[]{"ARMA", "ESCUDO", "CASCO", "ARMADURA", "PANTALÓN", "GUANTES", "BOTAS", "ALAS", "MASCOTA", "AMULETO", "ANILLO", "ANILLO"};
 Rml::String Text(const std::wstring& value) { return StringUtils::WideToNarrow(value.c_str()); }
@@ -94,6 +96,7 @@ void CParisRankingWindow::BindModel(Rml::DataModelConstructor& c, Model& model)
     BIND(tab); BIND(page); BIND(page_count); BIND(selected); BIND(memberPage); BIND(memberPages); BIND(missionSelected);
     BIND(empty); BIND(hasProfile); BIND(publicEquipment); BIND(ownPublic); BIND(preferenceReady);
 #undef BIND
+    BindArena(c, model.arena);
     BindActions(c);
 }
 void CParisRankingWindow::BindActions(Rml::DataModelConstructor& c)
@@ -134,11 +137,21 @@ void CParisRankingWindow::Show(bool show)
 }
 void CParisRankingWindow::OpenWindow()
 {
+    OpenTab(0);
+}
+void CParisRankingWindow::OpenArenaWindow()
+{
+    OpenTab(ArenaTab);
+}
+void CParisRankingWindow::OpenTab(int tab)
+{
     if (!m_RmlView.Ensure()) return;
     for (int i = 0; i < 12; ++i) if (!m_targets[i]) m_targets[i] = std::make_unique<UI::Items::ItemCameraTarget>(
         [this, i](const Rml::Vector2f& offset, const Rml::Vector2f& size) { DrawItem(i, offset, size); });
     for (auto& target : m_targets) target->SetContinuous(false);
-    Show(true); RequestTab(0); Inspection::RequestEquipment({}, 1);
+    Show(true);
+    RequestTab(tab);
+    Inspection::RequestEquipment({}, 1);
 }
 void CParisRankingWindow::CloseWindow() { Show(false); }
 bool CParisRankingWindow::UpdateMouseEvent() { return !IsVisible(); }
@@ -151,11 +164,16 @@ bool CParisRankingWindow::Update() { if (IsVisible()) SyncModel(); return true; 
 bool CParisRankingWindow::Render() { if (IsVisible()) { SyncModel(); UpdatePreviews(); } return true; }
 void CParisRankingWindow::RequestTab(int tab)
 {
-    if (tab < 0 || tab > 2) return;
+    if (tab < 0 || tab > ArenaTab) return;
     m_tab = tab; m_page = m_memberPage = m_selectedMember = 0; m_rowsDirty = true;
     auto& model = m_RmlView.GetModel(); model.tab = tab; model.selected = -1; model.query.clear();
     model.hasProfile = false; model.rows.clear(); model.missions.clear(); model.status = "Consultando el ranking…";
     m_handle.DirtyAllVariables();
+    if (tab == ArenaTab)
+    {
+        RequestArena(Network::Paris::RankedArena::Action::Status, 0);
+        return;
+    }
     if (tab == 2) Inspection::RequestCatalog();
     Ranking::Request(static_cast<Ranking::Tab>(tab));
 }
@@ -184,6 +202,12 @@ void CParisRankingWindow::SelectMission(int index)
 }
 void CParisRankingWindow::SyncModel()
 {
+    if (m_tab == ArenaTab)
+    {
+        SyncArena();
+        return;
+    }
+
     auto& model = m_RmlView.GetModel();
     if (m_seenList != Ranking::Received || m_query != model.query)
     { m_seenList = Ranking::Received; m_query = model.query; m_page = 0; m_rowsDirty = true; }

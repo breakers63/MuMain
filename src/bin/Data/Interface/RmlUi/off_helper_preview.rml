@@ -1,0 +1,93 @@
+<template name="off_helper_preview" content="gcd_content">
+<head>
+</head>
+<body>
+    <div id="gcd_content"></div>
+    <div data-model="generic_confirm_dialog">
+        <div class="ofh-overlay" data-if="off_helper_preview">
+            <div id="off-helper-dialog">
+                <div class="ofh-stone"></div>
+                <button class="ofh-close" data-event-click="gcd_cancel_click"
+                        data-attr-aria-label="cancel_label"></button>
+                <div class="ofh-frame">
+                    <div class="ofh-edge ofh-edge-top"></div>
+                    <div class="ofh-edge ofh-edge-bottom"></div>
+                    <div class="ofh-edge ofh-edge-left"></div>
+                    <div class="ofh-edge ofh-edge-right"></div>
+                    <div class="ofh-corner ofh-corner-tl"></div>
+                    <div class="ofh-corner ofh-corner-tr"></div>
+                    <div class="ofh-corner ofh-corner-bl"></div>
+                    <div class="ofh-corner ofh-corner-br"></div>
+                </div>
+                <div class="ofh-title">{{title}}</div>
+                <div class="ofh-content scroll-pane">
+                    <div class="ofh-character">
+                        <strong>{{off_character}}</strong>
+                        <span>{{off_location}}</span>
+                    </div>
+                    <div class="ofh-metrics">
+                        <div class="ofh-metric ofh-time">
+                            <span>{{off_time_label}}</span>
+                            <strong>{{off_time}}</strong>
+                        </div>
+                        <div class="ofh-metric">
+                            <span>{{off_quota_label}}</span>
+                            <strong>{{off_quota}}</strong>
+                        </div>
+                        <div class="ofh-metric">
+                            <span>{{off_used_label}}</span>
+                            <strong>{{off_used}}</strong>
+                        </div>
+                        <div class="ofh-metric ofh-fee">
+                            <span>{{off_fee_label}}</span>
+                            <strong>{{off_fee}}</strong>
+                        </div>
+                    </div>
+                    <div class="ofh-sections">
+                        <div class="ofh-section">
+                            <div class="ofh-section-title">{{off_combat}}</div>
+                            <div class="ofh-row">
+                                <div class="ofh-label">{{off_basic_label}}</div>
+                                <div class="ofh-value">{{off_basic}}</div>
+                            </div>
+                            <div class="ofh-row">
+                                <div class="ofh-label">{{off_activation_label}}</div>
+                                <div class="ofh-value">{{off_activation}}</div>
+                            </div>
+                            <div class="ofh-row">
+                                <div class="ofh-label">{{off_buffs_label}}</div>
+                                <div class="ofh-value">{{off_buffs}}</div>
+                            </div>
+                            <div class="ofh-row">
+                                <div class="ofh-label">{{off_potions_label}}</div>
+                                <div class="ofh-value">{{off_potions}}</div>
+                            </div>
+                        </div>
+                        <div class="ofh-section">
+                            <div class="ofh-section-title">{{off_hunting}}</div>
+                            <div class="ofh-row">
+                                <div class="ofh-label">{{off_range_label}}</div>
+                                <div class="ofh-value">{{off_range}}</div>
+                            </div>
+                            <div class="ofh-row">
+                                <div class="ofh-label">{{off_pickup_label}}</div>
+                                <div class="ofh-value">{{off_pickup}}</div>
+                            </div>
+                            <div class="ofh-row">
+                                <div class="ofh-label">{{off_other_label}}</div>
+                                <div class="ofh-value">{{off_other}}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ofh-notice" data-class-ofh-warning="!show_cancel">{{off_notice}}</div>
+                </div>
+                <div class="ofh-footer">
+                    <button class="ofh-button ofh-dismiss" data-if="show_cancel" data-event-click="gcd_cancel_click">{{cancel_label}}</button>
+                    <button class="ofh-button ofh-confirm" data-class-ofh-activate="show_cancel"
+                            data-event-click="gcd_primary_click">{{primary_label}}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</template>

@@ -8,6 +8,7 @@
 #include "UI/Core/WindowManager.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/MuHelper/MuHelperShared.h"
+#include "UI/MuHelper/ParisMuHelperText.h"
 #include "UI/RmlBridge/RmlSyncField.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlLevelGauge.h"
@@ -69,6 +70,7 @@ bool CMuHelperDetailWindow::Create(CManager* pNewUIMng)
     m_pNewUIMng->AddUIObj(INTERFACE_MUHELPER_EXT, this);
 
     BuildRmlUi();
+    I18N::RegisterLocaleObserver(&CMuHelperDetailWindow::OnLocaleChanged, this);
 
     ApplySavedConfig();
 
@@ -79,6 +81,7 @@ bool CMuHelperDetailWindow::Create(CManager* pNewUIMng)
 
 void CMuHelperDetailWindow::Release()
 {
+    I18N::UnregisterLocaleObserver(&CMuHelperDetailWindow::OnLocaleChanged, this);
     m_RmlView.Release();
 
     if (m_pNewUIMng)
@@ -386,8 +389,11 @@ void CMuHelperDetailWindow::BindRmlModel(Rml::DataModelConstructor& c, MuHelperD
         {
             g_pNewUISystem->Hide(INTERFACE_MUHELPER_EXT);
         });
+}
 
-    MuHelperDetailLabels& l = model.labels;
+void CMuHelperDetailWindow::RefreshLabels()
+{
+    MuHelperDetailLabels& l = m_RmlView.GetModel().labels;
     l.titleActivation = Narrow(I18N::Game::ActivationSkill);
     l.titleRecovery = Narrow(I18N::Game::AutoRecovery);
     l.titleParty = Narrow(I18N::Game::Party);
@@ -409,13 +415,24 @@ void CMuHelperDetailWindow::BindRmlModel(Rml::DataModelConstructor& c, MuHelperD
     l.partyHeal = Narrow(I18N::Game::PreferenceOfPartyHeal);
     l.partyDuration = Narrow(I18N::Game::BuffDurationForAllPartyMembers);
     l.timeSpace = Narrow(I18N::Game::TimeSpaceOfCastingBuff);
-    l.save = Narrow(I18N::Game::SaveSetting);
-    l.init = Narrow(I18N::Game::Initialization);
+    namespace Text = UI::Theme::ParisMuHelperText;
+    const bool parisTheme = UI::RmlBridge::GetActiveThemeName() == "paris-gold";
+    l.save = Narrow(parisTheme ? Text::Get(Text::Label::Save) : I18N::Game::SaveSetting);
+    l.init = Narrow(parisTheme ? Text::Get(Text::Label::Reset) : I18N::Game::Initialization);
     l.closeTip = Narrow(I18N::Game::Close388);
+    m_RmlView.MarkDirty("labels");
+}
+
+void CMuHelperDetailWindow::OnLocaleChanged(void* context) noexcept
+{
+    auto& window = *static_cast<CMuHelperDetailWindow*>(context);
+    if (window.m_RmlView.Document())
+        window.RefreshLabels();
 }
 
 void CMuHelperDetailWindow::OnRmlBuilt()
 {
+    RefreshLabels();
     UI::RmlBridge::AttachNumericInputFilter(m_RmlView.Document());
     // Set from code so the limit can't drift per theme.
     for (const char* id : BuffIntervalFieldIds)

@@ -6,7 +6,13 @@ namespace Network::Paris::PartyFinder
 {
 constexpr int PageSize = 4;
 struct Entry { std::string id, leader; int map = 0, members = 0, capacity = 0; };
-struct MemberStatus { std::string name; int level = 0, resets = 0, health = 0, maximumHealth = 0, mana = 0, maximumMana = 0; std::vector<int> buffs; };
+struct MemberStatus
+{
+    std::string name;
+    int level = 0, resets = 0, health = 0, maximumHealth = 0, mana = 0, maximumMana = 0;
+    std::vector<int> buffs;
+    int shield = 0, maximumShield = 0;
+};
 struct Snapshot
 {
     int request = 0, status = 0;

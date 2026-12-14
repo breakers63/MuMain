@@ -3,12 +3,10 @@
     "catalog": {
       "status": "Publicaciones actualizadas",
       "query": "",
-      "category": 255,
       "category_label": "",
       "currency": 255,
       "currency_label": "",
       "sort": 2,
-      "class_family": 255,
       "level": 255,
       "minimum_excellent": 0,
       "extra_filters": 0,
@@ -21,9 +19,12 @@
       "selected_seller": "Vendedor",
       "selected_price": "550,000 Zen",
       "selected_balance": "1,200,000 Zen",
-      "paris_coins": "500 Paris Coins",
-      "zen": "1,200,000 Zen",
+      "paris_coins": "0",
+      "zen": "1,997,900,314",
       "empty": false,
+      "search_pending": false,
+      "search_failed": false,
+      "primary_filter": "",
       "offer_count": 3,
       "page": 1,
       "page_count": 1,
@@ -40,7 +41,10 @@
           "luck": true,
           "skill": false,
           "excellent": false,
-          "ancient": false
+          "ancient": true,
+          "sockets": false,
+          "harmony": true,
+          "currency_icon": "market-currency-icon market-currency-0"
         },
         {
           "seller": "Vendedor",
@@ -52,7 +56,10 @@
           "luck": false,
           "skill": false,
           "excellent": true,
-          "ancient": false
+          "ancient": false,
+          "sockets": false,
+          "harmony": false,
+          "currency_icon": "market-currency-icon market-currency-2"
         },
         {
           "seller": "Vendedor",
@@ -64,19 +71,30 @@
           "luck": true,
           "skill": true,
           "excellent": false,
-          "ancient": false
+          "ancient": false,
+          "sockets": true,
+          "harmony": false,
+          "currency_icon": "market-currency-icon market-currency-1"
         }
       ],
       "details": [
         {
-          "label": "Defensa",
-          "value": "55",
+          "label": "LEGENDARIO - TIER 7",
+          "color": "#fff0ae",
+          "background": "#79550a",
+          "highlight": true
+        },
+        {
+          "label": "Defensa: 55",
+          "color": "#f3e8d5",
+          "background": "",
           "highlight": false
         },
         {
-          "label": "Suerte",
-          "value": "",
-          "highlight": true
+          "label": "Suerte (tasa de éxito de Jewel of Soul +25%)",
+          "color": "#80b3ff",
+          "background": "",
+          "highlight": false
         }
       ],
       "qualities": [
@@ -84,49 +102,278 @@
           "bit": 1,
           "label": "Excelente",
           "dot_class": "market-dot market-dot-excellent",
-          "picked": false
+          "picked": false,
+          "available": true
         },
         {
           "bit": 2,
           "label": "Ancient",
           "dot_class": "market-dot market-dot-ancient",
-          "picked": false
+          "picked": false,
+          "available": true
         },
         {
           "bit": 4,
           "label": "Luck",
           "dot_class": "market-dot market-dot-luck",
-          "picked": false
+          "picked": false,
+          "available": true
         },
         {
           "bit": 8,
           "label": "Skill",
           "dot_class": "market-dot market-dot-skill",
-          "picked": false
+          "picked": false,
+          "available": true
         },
         {
           "bit": 16,
           "label": "Sockets",
           "dot_class": "market-dot market-dot-sockets",
-          "picked": false
+          "picked": false,
+          "available": true
         },
         {
           "bit": 32,
           "label": "Harmony",
           "dot_class": "market-dot market-dot-harmony",
+          "picked": false,
+          "available": true
+        }
+      ],
+      "rarity": 255,
+      "rarity_available": true,
+      "level_limit": 15,
+      "excellent_limit": 3,
+      "sellers_available": true,
+      "seller_view": false,
+      "seller_items": false,
+      "seller_name": "",
+      "sellers": [],
+      "wallet_available": true,
+      "categories": [
+        {
+          "value": 7,
+          "name": "Cascos",
+          "caption": "Ca",
+          "classes": "market-icon-art market-category-0",
+          "picked": false
+        },
+        {
+          "value": 8,
+          "name": "Armaduras",
+          "caption": "Ar",
+          "classes": "market-icon-art market-category-1",
+          "picked": false
+        },
+        {
+          "value": 9,
+          "name": "Pantalones",
+          "caption": "Pa",
+          "classes": "market-icon-art market-category-2",
+          "picked": false
+        },
+        {
+          "value": 10,
+          "name": "Guantes",
+          "caption": "Gu",
+          "classes": "market-icon-art market-category-3",
+          "picked": false
+        },
+        {
+          "value": 11,
+          "name": "Botas",
+          "caption": "Bo",
+          "classes": "market-icon-art market-category-4",
+          "picked": false
+        },
+        {
+          "value": 13,
+          "name": "Accesorios",
+          "caption": "Ac",
+          "classes": "market-icon-art market-category-5",
+          "picked": false
+        },
+        {
+          "value": 0,
+          "name": "Espadas",
+          "caption": "Es",
+          "classes": "market-icon-art market-category-6",
+          "picked": false
+        },
+        {
+          "value": 2,
+          "name": "Mazas",
+          "caption": "Ce",
+          "classes": "market-icon-art market-category-7",
+          "picked": false
+        },
+        {
+          "value": 5,
+          "name": "Bastones",
+          "caption": "Ba",
+          "classes": "market-icon-art market-category-8",
+          "picked": false
+        },
+        {
+          "value": 4,
+          "name": "Arcos",
+          "caption": "Ab",
+          "classes": "market-icon-art market-category-9",
+          "picked": false
+        },
+        {
+          "value": 3,
+          "name": "Lanzas",
+          "caption": "La",
+          "classes": "market-icon-art market-category-10",
+          "picked": false
+        },
+        {
+          "value": 6,
+          "name": "Escudos",
+          "caption": "Ec",
+          "classes": "market-icon-art market-category-11",
+          "picked": false
+        },
+        {
+          "value": 12,
+          "name": "Alas",
+          "caption": "Al",
+          "classes": "market-icon-art market-category-12",
+          "picked": false
+        },
+        {
+          "value": 1,
+          "name": "Hachas",
+          "caption": "Ha",
+          "classes": "market-icon-art market-category-13",
+          "picked": false
+        },
+        {
+          "value": 14,
+          "name": "Joyas",
+          "caption": "Jo",
+          "classes": "market-icon-art market-category-14",
+          "picked": false
+        },
+        {
+          "value": 15,
+          "name": "Pergaminos",
+          "caption": "Pe",
+          "classes": "market-icon-art market-category-15",
           "picked": false
         }
-      ]
+      ],
+      "classes": [
+        {
+          "value": 0,
+          "name": "Dark Wizard",
+          "caption": "DW",
+          "classes": "market-icon-art market-class-0",
+          "picked": false
+        },
+        {
+          "value": 1,
+          "name": "Dark Knight",
+          "caption": "DK",
+          "classes": "market-icon-art market-class-1",
+          "picked": false
+        },
+        {
+          "value": 2,
+          "name": "Elf",
+          "caption": "EL",
+          "classes": "market-icon-art market-class-2",
+          "picked": false
+        },
+        {
+          "value": 3,
+          "name": "Magic Gladiator",
+          "caption": "MG",
+          "classes": "market-icon-art market-class-3",
+          "picked": false
+        },
+        {
+          "value": 4,
+          "name": "Dark Lord",
+          "caption": "DL",
+          "classes": "market-icon-art market-class-4",
+          "picked": false
+        },
+        {
+          "value": 5,
+          "name": "Summoner",
+          "caption": "SU",
+          "classes": "market-icon-art market-class-5",
+          "picked": false
+        },
+        {
+          "value": 6,
+          "name": "Rage Fighter",
+          "caption": "RF",
+          "classes": "market-icon-art market-class-6",
+          "picked": false
+        }
+      ],
+      "rarity_options": [
+        {
+          "value": 0,
+          "name": "COMÚN",
+          "color": "#cccccc"
+        },
+        {
+          "value": 1,
+          "name": "RARO",
+          "color": "#82aaff"
+        },
+        {
+          "value": 2,
+          "name": "ÉPICO",
+          "color": "#ff8585"
+        },
+        {
+          "value": 3,
+          "name": "LEGENDARIO",
+          "color": "#e7b94b"
+        }
+      ],
+      "jewels": [
+        {
+          "currency": "Bless",
+          "balance": "47",
+          "icon": "market-currency-icon market-currency-2"
+        },
+        {
+          "currency": "Soul",
+          "balance": "25",
+          "icon": "market-currency-icon market-currency-3"
+        },
+        {
+          "currency": "Life",
+          "balance": "8",
+          "icon": "market-currency-icon market-currency-4"
+        },
+        {
+          "currency": "Creation",
+          "balance": "12",
+          "icon": "market-currency-icon market-currency-5"
+        },
+        {
+          "currency": "Chaos",
+          "balance": "62",
+          "icon": "market-currency-icon market-currency-9"
+        }
+      ],
+      "selected_currency_icon": "market-currency-icon market-currency-0"
     },
     "purchase": {
       "status": "Publicaciones actualizadas",
       "query": "",
-      "category": 255,
       "category_label": "",
       "currency": 255,
       "currency_label": "",
       "sort": 2,
-      "class_family": 255,
       "level": 255,
       "minimum_excellent": 0,
       "extra_filters": 0,
@@ -139,9 +386,12 @@
       "selected_seller": "Vendedor",
       "selected_price": "550,000 Zen",
       "selected_balance": "1,200,000 Zen",
-      "paris_coins": "500 Paris Coins",
-      "zen": "1,200,000 Zen",
+      "paris_coins": "500",
+      "zen": "1,200,000",
       "empty": false,
+      "search_pending": false,
+      "search_failed": false,
+      "primary_filter": "",
       "offer_count": 3,
       "page": 1,
       "page_count": 1,
@@ -158,7 +408,10 @@
           "luck": true,
           "skill": false,
           "excellent": false,
-          "ancient": false
+          "ancient": true,
+          "sockets": false,
+          "harmony": true,
+          "currency_icon": "market-currency-icon market-currency-0"
         },
         {
           "seller": "Vendedor",
@@ -170,7 +423,10 @@
           "luck": false,
           "skill": false,
           "excellent": true,
-          "ancient": false
+          "ancient": false,
+          "sockets": false,
+          "harmony": false,
+          "currency_icon": "market-currency-icon market-currency-2"
         },
         {
           "seller": "Vendedor",
@@ -182,19 +438,30 @@
           "luck": true,
           "skill": true,
           "excellent": false,
-          "ancient": false
+          "ancient": false,
+          "sockets": true,
+          "harmony": false,
+          "currency_icon": "market-currency-icon market-currency-1"
         }
       ],
       "details": [
         {
-          "label": "Defensa",
-          "value": "55",
+          "label": "LEGENDARIO - TIER 7",
+          "color": "#fff0ae",
+          "background": "#79550a",
+          "highlight": true
+        },
+        {
+          "label": "Defensa: 55",
+          "color": "#f3e8d5",
+          "background": "",
           "highlight": false
         },
         {
-          "label": "Suerte",
-          "value": "",
-          "highlight": true
+          "label": "Suerte (tasa de éxito de Jewel of Soul +25%)",
+          "color": "#80b3ff",
+          "background": "",
+          "highlight": false
         }
       ],
       "qualities": [
@@ -202,39 +469,604 @@
           "bit": 1,
           "label": "Excelente",
           "dot_class": "market-dot market-dot-excellent",
-          "picked": false
+          "picked": false,
+          "available": true
         },
         {
           "bit": 2,
           "label": "Ancient",
           "dot_class": "market-dot market-dot-ancient",
-          "picked": false
+          "picked": false,
+          "available": true
         },
         {
           "bit": 4,
           "label": "Luck",
           "dot_class": "market-dot market-dot-luck",
-          "picked": false
+          "picked": false,
+          "available": true
         },
         {
           "bit": 8,
           "label": "Skill",
           "dot_class": "market-dot market-dot-skill",
-          "picked": false
+          "picked": false,
+          "available": true
         },
         {
           "bit": 16,
           "label": "Sockets",
           "dot_class": "market-dot market-dot-sockets",
-          "picked": false
+          "picked": false,
+          "available": true
         },
         {
           "bit": 32,
           "label": "Harmony",
           "dot_class": "market-dot market-dot-harmony",
+          "picked": false,
+          "available": true
+        }
+      ],
+      "rarity": 255,
+      "rarity_available": true,
+      "level_limit": 15,
+      "excellent_limit": 3,
+      "sellers_available": true,
+      "seller_view": false,
+      "seller_items": false,
+      "seller_name": "",
+      "sellers": [],
+      "wallet_available": true,
+      "categories": [
+        {
+          "value": 7,
+          "name": "Cascos",
+          "caption": "Ca",
+          "classes": "market-icon-art market-category-0",
+          "picked": false
+        },
+        {
+          "value": 8,
+          "name": "Armaduras",
+          "caption": "Ar",
+          "classes": "market-icon-art market-category-1",
+          "picked": false
+        },
+        {
+          "value": 9,
+          "name": "Pantalones",
+          "caption": "Pa",
+          "classes": "market-icon-art market-category-2",
+          "picked": false
+        },
+        {
+          "value": 10,
+          "name": "Guantes",
+          "caption": "Gu",
+          "classes": "market-icon-art market-category-3",
+          "picked": false
+        },
+        {
+          "value": 11,
+          "name": "Botas",
+          "caption": "Bo",
+          "classes": "market-icon-art market-category-4",
+          "picked": false
+        },
+        {
+          "value": 13,
+          "name": "Accesorios",
+          "caption": "Ac",
+          "classes": "market-icon-art market-category-5",
+          "picked": false
+        },
+        {
+          "value": 0,
+          "name": "Espadas",
+          "caption": "Es",
+          "classes": "market-icon-art market-category-6",
+          "picked": false
+        },
+        {
+          "value": 2,
+          "name": "Mazas",
+          "caption": "Ce",
+          "classes": "market-icon-art market-category-7",
+          "picked": false
+        },
+        {
+          "value": 5,
+          "name": "Bastones",
+          "caption": "Ba",
+          "classes": "market-icon-art market-category-8",
+          "picked": false
+        },
+        {
+          "value": 4,
+          "name": "Arcos",
+          "caption": "Ab",
+          "classes": "market-icon-art market-category-9",
+          "picked": false
+        },
+        {
+          "value": 3,
+          "name": "Lanzas",
+          "caption": "La",
+          "classes": "market-icon-art market-category-10",
+          "picked": false
+        },
+        {
+          "value": 6,
+          "name": "Escudos",
+          "caption": "Ec",
+          "classes": "market-icon-art market-category-11",
+          "picked": false
+        },
+        {
+          "value": 12,
+          "name": "Alas",
+          "caption": "Al",
+          "classes": "market-icon-art market-category-12",
+          "picked": false
+        },
+        {
+          "value": 1,
+          "name": "Hachas",
+          "caption": "Ha",
+          "classes": "market-icon-art market-category-13",
+          "picked": false
+        },
+        {
+          "value": 14,
+          "name": "Joyas",
+          "caption": "Jo",
+          "classes": "market-icon-art market-category-14",
+          "picked": false
+        },
+        {
+          "value": 15,
+          "name": "Pergaminos",
+          "caption": "Pe",
+          "classes": "market-icon-art market-category-15",
           "picked": false
         }
-      ]
+      ],
+      "classes": [
+        {
+          "value": 0,
+          "name": "Dark Wizard",
+          "caption": "DW",
+          "classes": "market-icon-art market-class-0",
+          "picked": false
+        },
+        {
+          "value": 1,
+          "name": "Dark Knight",
+          "caption": "DK",
+          "classes": "market-icon-art market-class-1",
+          "picked": false
+        },
+        {
+          "value": 2,
+          "name": "Elf",
+          "caption": "EL",
+          "classes": "market-icon-art market-class-2",
+          "picked": false
+        },
+        {
+          "value": 3,
+          "name": "Magic Gladiator",
+          "caption": "MG",
+          "classes": "market-icon-art market-class-3",
+          "picked": false
+        },
+        {
+          "value": 4,
+          "name": "Dark Lord",
+          "caption": "DL",
+          "classes": "market-icon-art market-class-4",
+          "picked": false
+        },
+        {
+          "value": 5,
+          "name": "Summoner",
+          "caption": "SU",
+          "classes": "market-icon-art market-class-5",
+          "picked": false
+        },
+        {
+          "value": 6,
+          "name": "Rage Fighter",
+          "caption": "RF",
+          "classes": "market-icon-art market-class-6",
+          "picked": false
+        }
+      ],
+      "rarity_options": [
+        {
+          "value": 0,
+          "name": "COMÚN",
+          "color": "#cccccc"
+        },
+        {
+          "value": 1,
+          "name": "RARO",
+          "color": "#82aaff"
+        },
+        {
+          "value": 2,
+          "name": "ÉPICO",
+          "color": "#ff8585"
+        },
+        {
+          "value": 3,
+          "name": "LEGENDARIO",
+          "color": "#e7b94b"
+        }
+      ],
+      "jewels": [
+        {
+          "currency": "Bless",
+          "balance": "47",
+          "icon": "market-currency-icon market-currency-2"
+        },
+        {
+          "currency": "Soul",
+          "balance": "25",
+          "icon": "market-currency-icon market-currency-3"
+        },
+        {
+          "currency": "Life",
+          "balance": "8",
+          "icon": "market-currency-icon market-currency-4"
+        },
+        {
+          "currency": "Creation",
+          "balance": "12",
+          "icon": "market-currency-icon market-currency-5"
+        },
+        {
+          "currency": "Chaos",
+          "balance": "62",
+          "icon": "market-currency-icon market-currency-9"
+        }
+      ],
+      "selected_currency_icon": "market-currency-icon market-currency-0"
+    },
+    "sellers": {
+      "status": "Publicaciones actualizadas",
+      "query": "",
+      "category_label": "",
+      "currency": 255,
+      "currency_label": "",
+      "sort": 2,
+      "level": 255,
+      "minimum_excellent": 0,
+      "extra_filters": 0,
+      "filters_active": false,
+      "reference_art": false,
+      "advanced": true,
+      "confirming": false,
+      "buying": false,
+      "selected_name": "Bronze Helm +8",
+      "selected_seller": "Vendedor",
+      "selected_price": "550,000 Zen",
+      "selected_balance": "1,200,000 Zen",
+      "paris_coins": "500",
+      "zen": "1,200,000",
+      "empty": false,
+      "search_pending": false,
+      "search_failed": false,
+      "primary_filter": "",
+      "offer_count": 2,
+      "page": 1,
+      "page_count": 1,
+      "previous": false,
+      "next": false,
+      "listings": [],
+      "details": [
+        {
+          "label": "LEGENDARIO - TIER 7",
+          "color": "#fff0ae",
+          "background": "#79550a",
+          "highlight": true
+        },
+        {
+          "label": "Defensa: 55",
+          "color": "#f3e8d5",
+          "background": "",
+          "highlight": false
+        },
+        {
+          "label": "Suerte (tasa de éxito de Jewel of Soul +25%)",
+          "color": "#80b3ff",
+          "background": "",
+          "highlight": false
+        }
+      ],
+      "qualities": [
+        {
+          "bit": 1,
+          "label": "Excelente",
+          "dot_class": "market-dot market-dot-excellent",
+          "picked": false,
+          "available": true
+        },
+        {
+          "bit": 2,
+          "label": "Ancient",
+          "dot_class": "market-dot market-dot-ancient",
+          "picked": false,
+          "available": true
+        },
+        {
+          "bit": 4,
+          "label": "Luck",
+          "dot_class": "market-dot market-dot-luck",
+          "picked": false,
+          "available": true
+        },
+        {
+          "bit": 8,
+          "label": "Skill",
+          "dot_class": "market-dot market-dot-skill",
+          "picked": false,
+          "available": true
+        },
+        {
+          "bit": 16,
+          "label": "Sockets",
+          "dot_class": "market-dot market-dot-sockets",
+          "picked": false,
+          "available": true
+        },
+        {
+          "bit": 32,
+          "label": "Harmony",
+          "dot_class": "market-dot market-dot-harmony",
+          "picked": false,
+          "available": true
+        }
+      ],
+      "rarity": 255,
+      "rarity_available": true,
+      "level_limit": 15,
+      "excellent_limit": 3,
+      "sellers_available": true,
+      "seller_view": true,
+      "seller_items": false,
+      "seller_name": "",
+      "sellers": [
+        {
+          "index": 0,
+          "name": "Vendedor",
+          "class_name": "Dark Knight",
+          "portrait": "image(market-seller-1 contain)"
+        },
+        {
+          "index": 1,
+          "name": "Rook",
+          "class_name": "Elf",
+          "portrait": "image(market-seller-2 contain)"
+        }
+      ],
+      "wallet_available": true,
+      "categories": [
+        {
+          "value": 7,
+          "name": "Cascos",
+          "caption": "Ca",
+          "classes": "market-icon-art market-category-0",
+          "picked": false
+        },
+        {
+          "value": 8,
+          "name": "Armaduras",
+          "caption": "Ar",
+          "classes": "market-icon-art market-category-1",
+          "picked": false
+        },
+        {
+          "value": 9,
+          "name": "Pantalones",
+          "caption": "Pa",
+          "classes": "market-icon-art market-category-2",
+          "picked": false
+        },
+        {
+          "value": 10,
+          "name": "Guantes",
+          "caption": "Gu",
+          "classes": "market-icon-art market-category-3",
+          "picked": false
+        },
+        {
+          "value": 11,
+          "name": "Botas",
+          "caption": "Bo",
+          "classes": "market-icon-art market-category-4",
+          "picked": false
+        },
+        {
+          "value": 13,
+          "name": "Accesorios",
+          "caption": "Ac",
+          "classes": "market-icon-art market-category-5",
+          "picked": false
+        },
+        {
+          "value": 0,
+          "name": "Espadas",
+          "caption": "Es",
+          "classes": "market-icon-art market-category-6",
+          "picked": false
+        },
+        {
+          "value": 2,
+          "name": "Mazas",
+          "caption": "Ce",
+          "classes": "market-icon-art market-category-7",
+          "picked": false
+        },
+        {
+          "value": 5,
+          "name": "Bastones",
+          "caption": "Ba",
+          "classes": "market-icon-art market-category-8",
+          "picked": false
+        },
+        {
+          "value": 4,
+          "name": "Arcos",
+          "caption": "Ab",
+          "classes": "market-icon-art market-category-9",
+          "picked": false
+        },
+        {
+          "value": 3,
+          "name": "Lanzas",
+          "caption": "La",
+          "classes": "market-icon-art market-category-10",
+          "picked": false
+        },
+        {
+          "value": 6,
+          "name": "Escudos",
+          "caption": "Ec",
+          "classes": "market-icon-art market-category-11",
+          "picked": false
+        },
+        {
+          "value": 12,
+          "name": "Alas",
+          "caption": "Al",
+          "classes": "market-icon-art market-category-12",
+          "picked": false
+        },
+        {
+          "value": 1,
+          "name": "Hachas",
+          "caption": "Ha",
+          "classes": "market-icon-art market-category-13",
+          "picked": false
+        },
+        {
+          "value": 14,
+          "name": "Joyas",
+          "caption": "Jo",
+          "classes": "market-icon-art market-category-14",
+          "picked": false
+        },
+        {
+          "value": 15,
+          "name": "Pergaminos",
+          "caption": "Pe",
+          "classes": "market-icon-art market-category-15",
+          "picked": false
+        }
+      ],
+      "classes": [
+        {
+          "value": 0,
+          "name": "Dark Wizard",
+          "caption": "DW",
+          "classes": "market-icon-art market-class-0",
+          "picked": false
+        },
+        {
+          "value": 1,
+          "name": "Dark Knight",
+          "caption": "DK",
+          "classes": "market-icon-art market-class-1",
+          "picked": false
+        },
+        {
+          "value": 2,
+          "name": "Elf",
+          "caption": "EL",
+          "classes": "market-icon-art market-class-2",
+          "picked": false
+        },
+        {
+          "value": 3,
+          "name": "Magic Gladiator",
+          "caption": "MG",
+          "classes": "market-icon-art market-class-3",
+          "picked": false
+        },
+        {
+          "value": 4,
+          "name": "Dark Lord",
+          "caption": "DL",
+          "classes": "market-icon-art market-class-4",
+          "picked": false
+        },
+        {
+          "value": 5,
+          "name": "Summoner",
+          "caption": "SU",
+          "classes": "market-icon-art market-class-5",
+          "picked": false
+        },
+        {
+          "value": 6,
+          "name": "Rage Fighter",
+          "caption": "RF",
+          "classes": "market-icon-art market-class-6",
+          "picked": false
+        }
+      ],
+      "rarity_options": [
+        {
+          "value": 0,
+          "name": "COMÚN",
+          "color": "#cccccc"
+        },
+        {
+          "value": 1,
+          "name": "RARO",
+          "color": "#82aaff"
+        },
+        {
+          "value": 2,
+          "name": "ÉPICO",
+          "color": "#ff8585"
+        },
+        {
+          "value": 3,
+          "name": "LEGENDARIO",
+          "color": "#e7b94b"
+        }
+      ],
+      "jewels": [
+        {
+          "currency": "Bless",
+          "balance": "47",
+          "icon": "market-currency-icon market-currency-2"
+        },
+        {
+          "currency": "Soul",
+          "balance": "25",
+          "icon": "market-currency-icon market-currency-3"
+        },
+        {
+          "currency": "Life",
+          "balance": "8",
+          "icon": "market-currency-icon market-currency-4"
+        },
+        {
+          "currency": "Creation",
+          "balance": "12",
+          "icon": "market-currency-icon market-currency-5"
+        },
+        {
+          "currency": "Chaos",
+          "balance": "62",
+          "icon": "market-currency-icon market-currency-9"
+        }
+      ],
+      "selected_currency_icon": "market-currency-icon market-currency-0"
     }
   }
 }

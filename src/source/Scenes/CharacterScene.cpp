@@ -203,6 +203,32 @@ void CreateCharacterScene()
     g_ErrorReport.Write(L"> Character scene init success.\r\n");
 }
 
+static void HandleCharacterSelectionMouse(CInput& input)
+{
+    // Respect both the native scene modal state and RmlUi's interactive controls.
+    if (!g_CharSelMainWin.IsVisible() || g_MsgWin.IsVisible() || g_CharMakeWin.IsVisible()
+        || g_SysMenuWin.IsVisible() || CSceneUICoordinator::Instance().IsCursorOnUI()
+        || Core::Input::IsMouseOverUI())
+    {
+        return;
+    }
+
+    // The frame-polled detector drops a click pair on any cursor movement.
+    const bool doubleClick = (!input.IsLeftHandMode() && MouseLButtonDBClick) || input.IsLBtnDbl();
+    if (doubleClick && CharacterSelection::Pages::IsVisible(SelectedCharacter))
+    {
+        Scenes::StartGameWithSlot(SelectedCharacter);
+        return;
+    }
+
+    if (input.IsLBtnDn())
+    {
+        SelectedHero = CharacterSelection::Pages::IsVisible(SelectedCharacter) ? SelectedCharacter : -1;
+        CharacterSelection::Greeting::Click(SelectedHero);
+        g_CharSelMainWin.UpdateDisplay();
+    }
+}
+
 void NewMoveCharacterScene()
 {
     Network::Paris::ItemDye::UpdateRefresh();
@@ -247,7 +273,6 @@ void NewMoveCharacterScene()
 #endif
 
     CInput& rInput = CInput::Instance();
-    CSceneUICoordinator& rUIMng = CSceneUICoordinator::Instance();
 
     if (rInput.IsKeyDown(VK_RETURN))
     {
@@ -265,37 +290,7 @@ void NewMoveCharacterScene()
     }
     // ESC menu toggle is handled by CSceneUICoordinator::Update()
 
-    // Core::Input::IsMouseOverUI() added as a 2nd gate -- IsCursorOnUI() alone runs on CCharSelMainWin's own
-    // UpdateMouseEvent() rect (CalculateFixedAnchorLayout()'s hand-duplicated math), which has
-    // already gone stale relative to the real RmlUi-rendered buttons once (see that function's
-    // own comment on the Delete-button no-op bug). RmlUi's own hit-test is authoritative here
-    // without any new per-window bounding-box query: char_sel_main.rml's #panel spans the full
-    // screen but is pointer-events:none, so IsMouseOverUI() only reports true over the real
-    // interactive children.
-    if (rUIMng.IsCursorOnUI() || Core::Input::IsMouseOverUI())
-    {
-        return;
-    }
-
-    if (rInput.IsLBtnDbl() && g_CharSelMainWin.IsVisible())
-    {
-        if (SelectedCharacter < 0 || SelectedCharacter >= MAX_CHARACTERS_PER_ACCOUNT)
-        {
-            return;
-        }
-
-        SelectedHero = SelectedCharacter;
-        ::StartGame();
-    }
-    else if (rInput.IsLBtnDn())
-    {
-        if (SelectedCharacter < 0 || SelectedCharacter >= MAX_CHARACTERS_PER_ACCOUNT)
-            SelectedHero = -1;
-        else
-            SelectedHero = SelectedCharacter;
-        CharacterSelection::Greeting::Click(SelectedHero);
-        g_CharSelMainWin.UpdateDisplay();
-    }
+    HandleCharacterSelectionMouse(rInput);
 
     g_ConsoleDebug->UpdateMainScene();
 }

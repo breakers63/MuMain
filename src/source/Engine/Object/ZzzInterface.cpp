@@ -12,6 +12,7 @@
 #include "UI/Core/UIManager.h"
 #include "UI/Widgets/TextSearch.h"
 #include "Render/Renderer/MuRenderer.h"
+#include "Render/Renderer/RenderUtils.h"
 #include "Core/Input/UiInputRouter.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Render/Models/ZzzBMD.h"
@@ -1774,7 +1775,12 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
             bool Healing = false;
             bool Pose = false;
             bool Sit = false;
-            if (gMapManager.WorldActive == WD_0LORENCIA)
+            if (IsParisDuelistaLobbyChair(gMapManager.WorldActive, TargetType))
+            {
+                Sit = true;
+                Hero->Object.Angle[2] = TargetAngle;
+            }
+            else if (gMapManager.WorldActive == WD_0LORENCIA)
             {
                 switch (TargetType)
                 {
@@ -3760,18 +3766,25 @@ void RenderInterface(bool Render)
         M39Kanturu3rd::RenderKanturu3rdinterface();
 }
 
+static void RenderTarkanSand(bool ranked)
+{
+    const auto tint = ranked ? mu::PackABGR(0.30f, 0.30f, 0.25f, 1.f) : 0xffffffffu;
+    const float height = UI::Scaling::ScreenOverlayFullHeight(WindowWidth, WindowHeight);
+    const float time = static_cast<float>(static_cast<int>(WorldTime) % 100000);
+    EnableAlphaTest();
+    EnableAlphaBlend();
+    RenderBitmapUV(BITMAP_CHROME + 2, 0.f, 0.f, static_cast<float>(REFERENCE_WIDTH), height,
+                   time * 0.0002f, 0.f, 0.3f, 0.3f, tint);
+    RenderBitmapUV(BITMAP_CHROME + 3, 0.f, 0.f, static_cast<float>(REFERENCE_WIDTH), height,
+                   time * 0.001f, 0.f, 3.f, 2.f, tint);
+}
+
 void RenderOutSides()
 {
-    if (gMapManager.WorldActive == WD_8TARKAN)
+    const bool rankedTarkan = gMapManager.WorldActive == WD_83PARIS_RANKED_TARKAN;
+    if (gMapManager.WorldActive == WD_8TARKAN || rankedTarkan)
     {
-        EnableAlphaTest();
-        EnableAlphaBlend();
-        float WindX = (float)((int)WorldTime % 100000) * 0.0002f;
-        RenderBitmapUV(BITMAP_CHROME + 2, 0.f, 0.f, (float)REFERENCE_WIDTH,
-                       UI::Scaling::ScreenOverlayFullHeight(WindowWidth, WindowHeight), WindX, 0.f, 0.3f, 0.3f);
-        float WindX2 = (float)((int)WorldTime % 100000) * 0.001f;
-        RenderBitmapUV(BITMAP_CHROME + 3, 0.f, 0.f, (float)REFERENCE_WIDTH,
-                       UI::Scaling::ScreenOverlayFullHeight(WindowWidth, WindowHeight), WindX2, 0.f, 3.f, 2.f);
+        RenderTarkanSand(rankedTarkan);
     }
 #ifdef ASG_ADD_MAP_KARUTAN
     else if (IsKarutanMap())

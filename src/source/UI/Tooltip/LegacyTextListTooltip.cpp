@@ -1,12 +1,14 @@
 #include "stdafx.h"
 
 #include "UI/Tooltip/LegacyTextListTooltip.h"
+#include "UI/Tooltip/ItemTooltipText.h"
 
 #include "Core/Utilities/StringUtils.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "UI/RmlBridge/RmlTooltip.h"
 #include "UI/Inventory/ItemRarityTooltip.h"
 
+#include <algorithm>
 #include <utility>
 #include <vector>
 
@@ -40,6 +42,7 @@ std::vector<UI::RmlBridge::Tooltip::Line> BuildLines(int lineCount)
 {
     using Line = UI::RmlBridge::Tooltip::Line;
     std::vector<Line> lines;
+    lineCount = std::clamp(lineCount, 0, static_cast<int>(std::size(TextList)));
     lines.reserve(static_cast<size_t>(lineCount));
 
     for (int i = 0; i < lineCount; ++i)
@@ -69,6 +72,14 @@ const void* ItemInfoOwner()
 {
     static const char token = 0;
     return &token;
+}
+
+std::vector<RmlBridge::Tooltip::Line> ReadMarketItemText(int lineCount, const tagITEM& item)
+{
+    RmlBridge::Tooltip::Config config;
+    config.lines = BuildLines(lineCount);
+    Items::RarityTooltip::DecorateForMarket(config, item);
+    return std::move(config.lines);
 }
 
 void ShowLegacyTextList(int lineCount, float anchorX, float anchorY, Placement placement, const void* owner,

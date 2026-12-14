@@ -150,6 +150,12 @@ void CMuHelperSkillPicker::BindRmlModel(Rml::DataModelConstructor& c, MuHelperSk
                             if (args.size() == 1)
                                 Pick(args[0].Get<int>(-1));
                         });
+    c.BindEventCallback("mhsp_hover", [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args)
+    {
+        if (m_bFilterByBuffSkills && args.size() == 1) m_BuffTooltip.Enter(event, args[0].Get<int>(-1));
+    });
+    c.BindEventCallback("mhsp_leave",
+        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&) { m_BuffTooltip.Leave(event); });
 }
 
 void CMuHelperSkillPicker::BuildRmlUi()
@@ -165,9 +171,17 @@ void CMuHelperSkillPicker::SyncRmlModel()
 
     UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), IsVisible());
     if (!IsVisible())
+    {
+        m_BuffTooltip.Hide();
         return;
+    }
 
     SyncOrigin();
+    const int hovered = m_BuffTooltip.Hovered();
+    if (m_bFilterByBuffSkills && hovered >= 0 && hovered < static_cast<int>(m_aiSkillsToRender.size()))
+        UI::MuHelper::ShowBuffSkillHint(m_aiSkillsToRender[hovered], m_BuffTooltip);
+    else
+        m_BuffTooltip.Hide();
 
     if (!m_bEntriesDirty)
         return;

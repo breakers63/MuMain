@@ -1,0 +1,16 @@
+#ranked-arena-name { display: none; }
+#banner.ranked-arena { width: 280dp; }
+#banner.ranked-battle { width: 380dp; }
+#banner.ranked-battle #ranked-arena-name { white-space: nowrap; }
+#banner.ranked-arena #name { display: none; }
+#banner.ranked-arena #ranked-arena-name {
+    display: block;
+    font-family: "Liberation Sans";
+    font-size: 22dp;
+    font-weight: bold;
+    text-align: center;
+    color: #f4d897;
+    background-color: #160e08ed;
+    border: 1px #8b6631;
+    padding: 7dp 6dp;
+}

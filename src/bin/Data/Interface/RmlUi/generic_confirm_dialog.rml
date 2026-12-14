@@ -4,13 +4,15 @@
 	<title>Generic Confirm Dialog</title>
 	<link type="text/rcss" href="base.rcss"/>
 	<link type="text/rcss" href="generic_confirm_dialog.rcss"/>
+	<link type="text/rcss" href="../../off_helper_preview.rcss"/>
+	<link type="text/template" href="../../off_helper_preview.rml"/>
 </head>
-<body class="native-text">
+<body template="off_helper_preview" class="native-text">
 	<!-- This is legacy's own markup in practice -- modern has its own complete fork
 	     (themes/modern/generic_confirm_dialog.rml) and never loads this shared copy. Keep ids/
 	     data-model/event names in sync with the modern fork, GenericConfirmDialog.cpp binds both
 	     by name. -->
-	<div id="panel" class="center-both" data-model="generic_confirm_dialog" data-class-tall="has_tall_panel" data-class-sale="paris_sale" data-class-shopnotice="shop_notice"
+	<div id="panel" class="center-both" data-model="generic_confirm_dialog" data-class-off-helper-active="off_helper_preview" data-class-tall="has_tall_panel" data-class-sale="paris_sale" data-class-shopnotice="shop_notice"
 	     data-style-margin-top="canvas_top + 'dp'"
 	     data-class-portrait="has_portrait2d_overlay">
 		<!-- Native CCommonMessageBox's sprite composite: back fill, top cap, middle fill, bottom cap. -->

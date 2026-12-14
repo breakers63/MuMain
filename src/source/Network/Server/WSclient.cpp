@@ -1,6 +1,7 @@
 #include "Network/Paris/RegistrationSession.h"
 #include "UI/NPCs/ServiceDialogState.h"
 #include "stdafx.h"
+#include "Network/Paris/RankedArenaClient.h"
 #include "Network/Paris/EventDeviceProtocol.h"
 #include "Network/Paris/MuHelperStatusFlags.h"
 #include "GameLogic/Items/PendingItemUses.h"
@@ -33,6 +34,7 @@
 #include "UI/Quests/QuestUpdates.h"
 #include "UI/Options/OptionUpdates.h"
 #include "UI/MuHelper/MuHelperUpdates.h"
+#include "UI/MuHelper/OffHelperPreview.h"
 #include "UI/Windows/LoginSceneUpdates.h"
 #include "UI/Core/WindowAccess.h"
 #include "UI/Social/SocialUpdates.h"
@@ -131,6 +133,8 @@ using namespace mu::ui::window;
 #include "Dotnet/Connection.h"
 
 #include "MUHelper/MuHelper.h"
+#include "MUHelper/ParisMuHelperOptions.h"
+#include "MUHelper/ParisMuHelperPermissions.h"
 #include "Network/Server/ServerListManager.h"
 #include "GameLogic/Items/ItemCategories.h"
 #include "Data/GameData/ItemData/ItemModelSlots.h"
@@ -1015,6 +1019,7 @@ void InitGame()
 BOOL ReceiveLogOut(const BYTE* ReceiveBuffer, BOOL bEncrypted)
 {
     LogOut = false;
+    Network::Paris::RankedArena::ResetSession();
     auto Data = (LPPHEADER_DEFAULT_SUBCODE)ReceiveBuffer;
     switch (Data->Value)
     {
@@ -1086,6 +1091,7 @@ BOOL ReceiveLogOut(const BYTE* ReceiveBuffer, BOOL bEncrypted)
 
 void ResetClientToLoginScene()
 {
+    Network::Paris::RankedArena::ResetSession();
     App::Control::Events::RecordDisconnected("the game session was torn down");
 
     // Mirror of the in-game logout path (see ReceiveLogOut, case 2): release the
@@ -1629,6 +1635,8 @@ void ReceiveMuHelperConfigurationData(std::span<const BYTE> ReceiveBuffer)
 
     MUHelper::ConfigData config;
     MUHelper::ConfigDataSerDe::Deserialize(*pMuHelperData, config);
+    MUHelper::ParisPermissions::Reset();
+    UI::MuHelper::ResetOffHelperPreview();
     UI::MuHelper::LoadSavedConfig(config);
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0xAE [ReceiveMuHelperConfigurationData]");
@@ -1661,11 +1669,16 @@ void ReceiveMuHelperStatusUpdate(std::span<const BYTE> ReceiveBuffer)
         if (pMuHelperStatus->Money > 0 && flags.consumesMoney)
         {
             MUHelper::g_MuHelper.AddCost(pMuHelperStatus->Money);
-            int iTotalCost = MUHelper::g_MuHelper.GetTotalCost();
-
-            wchar_t Text[100];
-            mu_swprintf(Text, I18N::Game::DZenSHaveBeenSpentInImplementingOfficialMUHelper, iTotalCost);
-            UI::Chat::PostSystem(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+            const auto& rules = MUHelper::ParisPermissions::Current().Online;
+            const auto options = MUHelper::ParisOptions::Read(MUHelper::g_MuHelper.GetConfig());
+            if (rules.Allows(MUHelper::ParisPermissions::Feature::Notifications)
+                && options.Has(MUHelper::ParisOptions::Behavior::Notifications))
+            {
+                const int totalCost = MUHelper::g_MuHelper.GetTotalCost();
+                wchar_t text[100];
+                mu_swprintf(text, I18N::Game::DZenSHaveBeenSpentInImplementingOfficialMUHelper, totalCost);
+                UI::Chat::PostSystem(text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+            }
         }
     }
 
@@ -2051,6 +2064,8 @@ void ReceiveNotice(const BYTE* ReceiveBuffer)
     auto Data = (LPPRECEIVE_NOTICE)ReceiveBuffer;
     wchar_t Text[256]{};
     CMultiLanguage::ConvertFromUtf8(Text, Data->Notice);
+    if (Data->Result == 1 && UI::MuHelper::ReceiveOffHelperPreview(Text))
+        return;
     if (Network::Paris::Entry::Receive(Text)) { if (Network::Paris::Entry::Complete) { Network::Paris::Entry::Complete=false; UI::Windows::Show(mu::ui::window::INTERFACE_DEVILSQUARE); } return; }
     if (Network::Paris::TowerStatus::Receive(Text)) return;
     if(ParisTvtHud::Receive(Text))return;
@@ -7543,31 +7558,45 @@ void ReceivePartyResult(const BYTE* ReceiveBuffer)
     App::Control::Events::RecordPartyAnswer(Data->Value);
 }
 
-void ReceivePartyList(const BYTE* ReceiveBuffer)
+template <typename Header, typename Member>
+static bool ReadPartyPacketHeader(std::span<const BYTE> packet, Header& header)
 {
-    auto Data = (LPPRECEIVE_PARTY_LISTS)ReceiveBuffer;
-    if (Data->Count > MAX_PARTYS)
+    if (packet.size() < sizeof(header))
+        return false;
+
+    std::memcpy(&header, packet.data(), sizeof(header));
+    if (header.Header.Code != 0xC1 && header.Header.Code != 0xC3)
+        return false;
+
+    return header.Count <= std::size(Party)
+        && header.Count <= (packet.size() - sizeof(header)) / sizeof(Member);
+}
+
+void ReceivePartyList(std::span<const BYTE> packet)
+{
+    PRECEIVE_PARTY_LISTS header;
+    if (!ReadPartyPacketHeader<PRECEIVE_PARTY_LISTS, PRECEIVE_PARTY_LIST>(packet, header))
+        return;
+
+    std::size_t offset = sizeof(header);
+    PartyNumber = header.Count;
+    for (int i = 0; i < PartyNumber; ++i)
     {
-        Data->Count = MAX_PARTYS;
-    }
-    int Offset = sizeof(PRECEIVE_PARTY_LISTS);
-    PartyNumber = Data->Count;
-    for (int i = 0; i < Data->Count; i++)
-    {
-        auto Data2 = (LPPRECEIVE_PARTY_LIST)(ReceiveBuffer + Offset);
+        PRECEIVE_PARTY_LIST member;
+        std::memcpy(&member, packet.data() + offset, sizeof(member));
         PARTY_t* p = &Party[i];
-        CMultiLanguage::ConvertFromUtf8(p->Name, Data2->ID, MAX_USERNAME_SIZE);
+        CMultiLanguage::ConvertFromUtf8(p->Name, member.ID, MAX_USERNAME_SIZE);
         p->Name[MAX_USERNAME_SIZE] = 0;
-        p->Number = Data2->Number;
-        p->Map = Data2->Map;
-        p->x = Data2->x;
-        p->y = Data2->y;
-        p->currHP = Data2->currHP;
-        p->maxHP = Data2->maxHP;
-        Offset += sizeof(PRECEIVE_PARTY_LIST);
+        p->Number = member.Number;
+        p->Map = member.Map;
+        p->x = member.x;
+        p->y = member.y;
+        p->currHP = member.currHP;
+        p->maxHP = member.maxHP;
+        offset += sizeof(member);
     }
 
-    for (int i = Data->Count; i < MAX_PARTYS; i++)
+    for (int i = PartyNumber; i < MAX_PARTYS; ++i)
     {
         memset(&Party[i], 0, sizeof(PARTY_t));
         Party[i].index = -1;
@@ -7575,23 +7604,22 @@ void ReceivePartyList(const BYTE* ReceiveBuffer)
 
     App::Control::Events::RecordPartyChange("list", Party[0].Name);
 
-    g_ConsoleDebug->Write(MCD_RECEIVE, L"0x42 [ReceivePartyList(partynum : %d)]", Data->Count);
+    g_ConsoleDebug->Write(MCD_RECEIVE, L"0x42 [ReceivePartyList(partynum : %d)]", PartyNumber);
 }
 
-void ReceivePartyInfo(const BYTE* ReceiveBuffer)
+void ReceivePartyInfo(std::span<const BYTE> packet)
 {
-    auto Data = (LPPRECEIVE_PARTY_INFOS)ReceiveBuffer;
-    int Offset = sizeof(PRECEIVE_PARTY_INFOS);
-    for (int i = 0; i < Data->Count; i++)
+    PRECEIVE_PARTY_INFOS header;
+    if (!ReadPartyPacketHeader<PRECEIVE_PARTY_INFOS, PRECEIVE_PARTY_INFO>(packet, header))
+        return;
+
+    std::size_t offset = sizeof(header);
+    for (int i = 0; i < header.Count; ++i)
     {
-        auto Data2 = (LPPRECEIVE_PARTY_INFO)(ReceiveBuffer + Offset);
-        wchar_t stepHP = Data2->value & 0xf;
-
-        PARTY_t* p = &Party[i];
-
-        p->stepHP = std::min<int>(10, std::max<int>(0, stepHP));
-
-        Offset += sizeof(PRECEIVE_PARTY_INFO);
+        PRECEIVE_PARTY_INFO member;
+        std::memcpy(&member, packet.data() + offset, sizeof(member));
+        Party[i].stepHP = std::min(10, member.value & 0x0f);
+        offset += sizeof(member);
     }
 }
 
@@ -9230,8 +9258,8 @@ void ReceiveDuelRequest(const BYTE* ReceiveBuffer)
     wchar_t playerName[MAX_USERNAME_SIZE + 1]{};
     CMultiLanguage::ConvertFromUtf8(playerName, Data->szID, MAX_USERNAME_SIZE);
 
-    auto enemyCharacter = FindCharacterByID(playerName);
-    short enemyKey = enemyCharacter->Key;
+    const auto enemyCharacter = FindCharacterByID(playerName);
+    const short enemyKey = enemyCharacter ? enemyCharacter->Key : MAKEWORD(Data->bIndexL, Data->bIndexH);
 
     g_DuelMgr.SetDuelPlayer(DUEL_ENEMY, enemyKey, playerName);
 
@@ -13969,13 +13997,13 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         ReceivePartyResult(ReceiveBuffer);
         break;
     case 0x42:
-        ReceivePartyList(ReceiveBuffer);
+        ReceivePartyList(received_span);
         break;
     case 0x43:
         ReceivePartyLeave(ReceiveBuffer);
         break;
     case 0x44:
-        ReceivePartyInfo(ReceiveBuffer);
+        ReceivePartyInfo(received_span);
         break;
     case 0x46:
         ReceiveSetAttribute(ReceiveBuffer);

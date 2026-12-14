@@ -1,0 +1,67 @@
+/* Shared buff card. The tooltip bridge owns its anchor. */
+#tooltip_panel.tt-hidden, #tooltip_buff_card.tt-hidden {
+    display: none;
+}
+
+#tooltip_buff_card {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+    width: 174dp;
+    max-width: 90vw;
+    padding: 7dp 8dp;
+    color: #f5ebd3;
+    background-color: rgba(14, 11, 8, 243);
+    border: 1dp #9b7438;
+    font-family: "Liberation Sans";
+    font-size: 11dp;
+}
+
+.tt-buff-row {
+    display: block;
+    min-height: 14dp;
+    line-height: 1.25em;
+    white-space: normal;
+}
+
+.tt-buff-title {
+    color: #f0c76e;
+    font-size: 15dp;
+    font-weight: bold;
+    min-height: 23dp;
+    margin-bottom: 4dp;
+}
+
+.tt-buff-icon {
+    display: inline-block;
+    width: 15dp;
+    height: 21dp;
+    margin-right: 5dp;
+    vertical-align: middle;
+}
+
+.tt-buff-time {
+    color: #edc472;
+    font-weight: bold;
+    margin-bottom: 2dp;
+}
+
+.tt-buff-status {
+    color: #e6dbc2;
+    margin-bottom: 4dp;
+}
+
+.tt-buff-effect {
+    padding-top: 3dp;
+    margin-top: 2dp;
+    border-top: 1dp #5a4426;
+}
+
+.tt-buff-value {
+    margin-left: 5dp;
+    font-weight: bold;
+}
+
+.tt-buff-positive { color: #5be883; }
+.tt-buff-negative { color: #f47c6f; }
+.tt-buff-trim, .tt-buff-hourglass, .tt-buff-heart, .tt-buff-separator { display: none; }

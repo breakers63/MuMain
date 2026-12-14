@@ -772,7 +772,7 @@
     <comment>legacy_id=189</comment>
   </data>
   <data name="Party" xml:space="preserve">
-    <value>Berpesta</value>
+    <value>Grup</value>
     <comment>legacy_id=190,944,3515,3554</comment>
   </data>
   <data name="Type /party with the mouse cursor on" xml:space="preserve">
@@ -11930,7 +11930,7 @@
     <comment>legacy_id=3521</comment>
   </data>
   <data name="Set Item" xml:space="preserve">
-    <value>Tetapkan Barang</value>
+    <value>Item set</value>
     <comment>legacy_id=3522</comment>
   </data>
   <data name="Excellent Item" xml:space="preserve">
@@ -12002,11 +12002,11 @@
     <comment>legacy_id=3541</comment>
   </data>
   <data name="Pre-con" xml:space="preserve">
-    <value>Pra-penipuan</value>
+    <value>Pemicu</value>
     <comment>legacy_id=3543</comment>
   </data>
   <data name="Sub-con" xml:space="preserve">
-    <value>Sub-kon</value>
+    <value>Jumlah musuh</value>
     <comment>legacy_id=3544</comment>
   </data>
   <data name="Auto Potion" xml:space="preserve">
@@ -12018,11 +12018,11 @@
     <comment>legacy_id=3547</comment>
   </data>
   <data name="Heal Support" xml:space="preserve">
-    <value>Dukungan Sembuh</value>
+    <value>Dukungan penyembuhan</value>
     <comment>legacy_id=3548</comment>
   </data>
   <data name="Buff Support" xml:space="preserve">
-    <value>Dukungan Penggemar</value>
+    <value>Dukungan buff</value>
     <comment>legacy_id=3549</comment>
   </data>
   <data name="HP Status of Party Members" xml:space="preserve">
@@ -12030,7 +12030,7 @@
     <comment>legacy_id=3550</comment>
   </data>
   <data name="Time Space of Casting Buff" xml:space="preserve">
-    <value>Ruang Waktu Pengecoran Buff</value>
+    <value>Jeda antar-buff</value>
     <comment>legacy_id=3551</comment>
   </data>
   <data name="Activation Skill" xml:space="preserve">
@@ -12194,7 +12194,7 @@
     <comment>legacy_id=3592</comment>
   </data>
   <data name="PVP Counterattack" xml:space="preserve">
-    <value>Serangan Balik PVT</value>
+    <value>Serangan balik PvP</value>
     <comment>legacy_id=3593</comment>
   </data>
   <data name="Use Elite Mana Potion" xml:space="preserve">
@@ -13338,4 +13338,7 @@
     <value>Karutan Underground</value>
   </data>
 
+  <data name="BasicAttackFallback" xml:space="preserve">
+    <value>Pakai serangan dasar jika gagal</value>
+  </data>
 </root>
