@@ -153,6 +153,17 @@ void SetPlayerColor(BYTE PK)
 
 const int ciSystemColor = 240;
 
+static void QueueRightBadges(const CHAT& chat, const UI::Character::NamePlateLayout::Placement& plate,
+    bool guildMark, int platform, int nameTop, int textEnd, int blockRight, std::uint8_t duelRank)
+{
+    namespace Layout = UI::Character::NamePlateLayout;
+    const float platformRight = ParisPlatform::Queue(platform, textEnd, nameTop, chat.LineHeight);
+    const float rankRightAnchor = guildMark ? (std::max)(platformRight, static_cast<float>(blockRight)) : platformRight;
+    const float size = guildMark ? plate.GuildSize : Layout::GuildNominalSize(chat.LineHeight);
+    const float top = guildMark ? plate.GuildTop : nameTop + (chat.LineHeight - size) * .5f;
+    UI::Character::RankedArenaNameplate::Queue(rankRightAnchor + Layout::SideBadgeGap, top, size, duelRank);
+}
+
 void RenderBoolean(int x, int y, CHAT* c)
 {
     if (g_isCharacterBuff((&c->Owner->Object), eBuff_CrywolfNPCHide))
@@ -300,13 +311,14 @@ void RenderBoolean(int x, int y, CHAT* c)
     const int nameWidth = g_pRenderText->MeasureText(c->ID, lstrlen(c->ID)).cx;
     const bool player = c->Owner->Object.Kind == KIND_PLAYER;
     const auto duelRank = UI::Character::RankedArenaNameplate::Observe(player ? c->Owner->ID : nullptr);
-    const int rankWidth = static_cast<int>(std::ceil(UI::Character::RankedArenaNameplate::ExtraWidth(iLineHeight, duelRank)));
-    const auto plate = UI::Character::NamePlateLayout::Arrange(RenderPos.x, RenderBoxSize.cx - rankWidth, nameWidth,
-        RenderPos.y, iLineHeight, nameBlockTop, player, 1.f);
+    const int platform = player ? ParisPlatform::VisiblePlatform(c->ID, c->Owner == Hero) : 0;
+    const auto plate = UI::Character::NamePlateLayout::Arrange(RenderPos.x, RenderBoxSize.cx, nameWidth,
+        RenderPos.y, iLineHeight, nameBlockTop, platform != 0, 1.f);
     const int centeredNameX = plate.NameX;
     int textEnd = centeredNameX + nameWidth;
     const int nameTop = RenderPos.y;
-    if (c->Owner->Object.Kind == KIND_PLAYER && c->Owner->GuildMarkIndex >= 0 && c->Owner->GuildMarkIndex < MAX_MARKS)
+    const bool guildMark = player && c->Owner->GuildMarkIndex >= 0 && c->Owner->GuildMarkIndex < MAX_MARKS;
+    if (guildMark)
         ParisPlatform::QueueGuild(RenderPos.x, plate.GuildTop, plate.GuildSize,
             GuildMark[c->Owner->GuildMarkIndex].Mark, GuildMark[c->Owner->GuildMarkIndex].GuildName, 1.f);
 
@@ -324,8 +336,7 @@ void RenderBoolean(int x, int y, CHAT* c)
             g_pRenderText->RenderText(centeredNameX, RenderPos.y, c->ID, nameWidth, iLineHeight, RT3_SORT_LEFT);
         RenderPos.y += iLineHeight;
     }
-    UI::Character::RankedArenaNameplate::Queue(textEnd, nameTop, iLineHeight, duelRank);
-    ParisPlatform::Queue(c->ID, textEnd + rankWidth, nameTop, iLineHeight, iLineHeight, c->Owner == Hero);
+    QueueRightBadges(*c, plate, guildMark, platform, nameTop, textEnd, RenderPos.x + RenderBoxSize.cx, duelRank);
 
     }
 

@@ -8,6 +8,7 @@
 #include "Render/Sprites/GlobalBitmap.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 
+#include <algorithm>
 #include <array>
 
 namespace UI::Character::RankedArenaNameplate
@@ -17,13 +18,23 @@ namespace
 namespace Atlas = RankedArenaBadgeAtlas;
 namespace Emblem = RankedArenaEmblem;
 constexpr wchar_t AtlasPath[] = L"Data\\Interface\\RankedArena\\duelist.tga";
-constexpr float RankGap = 3.f;
-constexpr float BadgeScale = 1.f;
+struct Sprite
+{
+    int left, top, width, height;
+};
+
+constexpr Sprite NameplateSprite(std::uint8_t rank)
+{
+    constexpr Sprite Shield{6, 4, 85, 104};
+    constexpr Sprite Star{1, 5, 95, 101};
+    const auto crop = Emblem::Labels[rank] == "*" ? Star : Shield;
+    return { Atlas::CellLeft(rank) + crop.left, Atlas::CellTop(rank) + crop.top, crop.width, crop.height };
+}
 
 struct Badge
 {
-    float x, y, height;
-    std::uint8_t rank;
+    float x, y, width, height;
+    Sprite sprite;
 };
 
 std::array<Badge, 160> badges;
@@ -40,17 +51,22 @@ std::uint8_t Observe(const wchar_t* name)
     return RankedArenaBadges::Observe({utf8.data(), static_cast<std::size_t>(bytes - 1)});
 }
 
-float ExtraWidth(int lineHeight, std::uint8_t rank)
+void Queue(float left, float top, float squareSize, std::uint8_t rank)
 {
-    if (!Emblem::IsKnown(rank)) return 0.f;
-    return RankGap + lineHeight * BadgeScale * Atlas::CellAspect;
-}
+    if (count == badges.size() || !Emblem::IsKnown(rank) || squareSize <= 0.f) return;
 
-void Queue(int nameEnd, int top, int lineHeight, std::uint8_t rank)
-{
-    if (count == badges.size() || !Emblem::IsKnown(rank)) return;
-    const float size = lineHeight * BadgeScale;
-    badges[count++] = {nameEnd + RankGap, top + (lineHeight - size) * .5f, size, rank};
+    const float x = ConvertPositionX(left);
+    const float y = ConvertPositionY(top);
+    const float boxWidth = ConvertX(squareSize);
+    const float boxHeight = ConvertY(squareSize);
+    if (boxWidth <= 0.f || boxHeight <= 0.f || x < 0.f || y < 0.f ||
+        x + boxWidth > WindowWidth || y + boxHeight > WindowHeight) return;
+
+    const Sprite sprite = NameplateSprite(rank);
+    const float aspect = static_cast<float>(sprite.width) / sprite.height;
+    const float height = (std::min)(boxHeight, boxWidth / aspect);
+    const float width = height * aspect;
+    badges[count++] = {x + (boxWidth - width) * .5f, y + (boxHeight - height) * .5f, width, height, sprite};
 }
 
 void BeginFrame()
@@ -68,11 +84,11 @@ void Flush()
     for (std::size_t i = 0; i < count; ++i)
     {
         const Badge& badge = badges[i];
-        RenderBitmap(image, badge.x, badge.y, badge.height * Atlas::CellAspect, badge.height,
-            static_cast<float>(Atlas::CellLeft(badge.rank)) / Atlas::Width,
-            static_cast<float>(Atlas::CellTop(badge.rank)) / Atlas::Height,
-            static_cast<float>(Atlas::CellWidth) / Atlas::Width,
-            static_cast<float>(Atlas::CellHeight) / Atlas::Height);
+        RenderBitmap(image, badge.x, badge.y, badge.width, badge.height,
+            static_cast<float>(badge.sprite.left) / Atlas::Width,
+            static_cast<float>(badge.sprite.top) / Atlas::Height,
+            static_cast<float>(badge.sprite.width) / Atlas::Width,
+            static_cast<float>(badge.sprite.height) / Atlas::Height, false, false);
     }
 }
 }

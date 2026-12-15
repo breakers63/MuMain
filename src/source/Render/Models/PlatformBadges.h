@@ -32,7 +32,7 @@ namespace ParisPlatform
         if (!mark || GuildCount >= GuildFrame.size()) return;
         auto& badge = GuildFrame[GuildCount++];
         badge.Emblem = Guild::Emblem::Texture(guild);
-        badge.X = (std::max)(0.f, x - size * horizontalScale - 4.f);
+        badge.X = (std::max)(0.f, x - size * horizontalScale - UI::Character::NamePlateLayout::SideBadgeGap);
         badge.Y = top; badge.Size = size; badge.HorizontalScale = horizontalScale;
         std::copy_n(mark, badge.Mark.size(), badge.Mark.begin());
     }
@@ -52,14 +52,21 @@ namespace ParisPlatform
 
     inline void BeginFrame() { Count = 0; GuildCount = 0; }
 
-    inline void Queue(const wchar_t* name, int x, int top, int lineHeight, int blockHeight, bool own)
+    inline int VisiblePlatform(const wchar_t* name, bool own)
     {
-        const unsigned now = timeGetTime();
+        if (own) return Own();
+        if (timeGetTime() - Received >= 12000) return 0;
         const auto found = Players.find(name);
-        const int platform = own ? Own() : (found != Players.end() && now - Received < 12000 ? found->second : 0);
-        if (platform < 1 || platform > 4 || Count >= Frame.size()) return;
+        return found != Players.end() && found->second >= 1 && found->second <= 4 ? found->second : 0;
+    }
+
+    inline float Queue(int platform, int x, int top, int lineHeight)
+    {
+        if (platform == 0 || Count >= Frame.size()) return static_cast<float>(x);
         const float size = UI::Character::NamePlateLayout::PlatformSize(lineHeight);
-        Frame[Count++] = { x + UI::Character::NamePlateLayout::PlatformGap, top + (lineHeight - size) * .5f, size, platform };
+        const float left = x + UI::Character::NamePlateLayout::PlatformGap;
+        Frame[Count++] = { left, top + (lineHeight - size) * .5f, size, platform };
+        return left + size;
     }
 
     inline void Flush()

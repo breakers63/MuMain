@@ -14,4 +14,6 @@ At zero, the resource artwork is explicitly hidden by its live model binding. Th
 
 The Eiffel winner card shows the winning guild's emblem, name and remaining access time above the lower right HUD. It stays visible for the awarded access period and disappears when that period expires or no guild won. Player nameplates use the guild's transparent emblem and a platform icon sized to the character name. A blue globe identifies a player connected through the web client.
 
+Duelista ranks appear at the far right of the player nameplate, after the platform icon. Their frame aligns with the guild emblem on the opposite side.
+
 Guild leaders use the Paris `ASIGNAR RANGO` dialog to select an assistant or battle master. The dialog shows the actual member and guild emblem; selecting a card changes the proposed role. Only `CONFIRMAR` submits it. `CANCELAR` and the upper right close button leave the member's role unchanged.
