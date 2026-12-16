@@ -1,104 +1,250 @@
 <rml>
-	<!-- bound-geometry: each member's health bar is a fraction -->
 <head>
-	<title>Party Info</title>
-	<link type="text/rcss" href="base.rcss"/>
-	<link type="text/rcss" href="docked_panel_frame.rcss"/>
-	<link type="text/rcss" href="party_info.rcss"/>
-	<link type="text/rcss" href="party_finder.rcss"/>
+    <title>Paris Party Finder</title>
+    <link type="text/rcss" href="base.rcss"/>
+    <link type="text/rcss" href="../../paris_market_catalog.rcss"/>
+    <link type="text/rcss" href="../../paris_party_market.rcss"/>
     <link type="text/rcss" href="party_status.rcss"/>
 </head>
-<body>
-	<!-- The workspace slot places #panel and sets its scale (CObject::GetPlacedDocument()). -->
-	<div id="panel" data-model="party_info" data-style---text-px="text_px + 'px'">
-		<div class="frame-piece frame-top"></div>
-		<div class="frame-piece frame-left"></div>
-		<div class="frame-piece frame-right"></div>
-		<div class="frame-piece frame-bottom"></div>
-
-		<span class="sharp-text" id="title" data-style-font-size="text_px + 'px'">{{window_title}}</span>
-
-        <div class="party-tabs">
-            <button data-class-selected="active_tab == 0" data-event-click="party_tab(0)"><span class="party-button-label">{{members_tab}}</span></button>
-            <button data-class-selected="active_tab == 1" data-event-click="party_tab(1)"><span class="party-button-label">{{search_tab}}</span></button>
-            <button data-class-selected="active_tab == 2" data-event-click="party_tab(2)"><span class="party-button-label">{{settings_tab}}</span></button>
+<body data-model="party_info">
+<div id="panel" class="paris-market market-reference-art party-market">
+    <!-- Window and sidebar ornaments are shared with Paris Marketplace. -->
+    <div class="market-frame market-window-frame">
+        <span class="market-window-horizontal market-window-top"></span>
+        <span class="market-window-horizontal market-window-bottom"></span>
+        <span class="market-window-vertical market-window-left"></span>
+        <span class="market-window-vertical market-window-right"></span>
+        <span class="market-window-corner market-window-top-left"></span>
+        <span class="market-window-corner market-window-top-right"></span>
+        <span class="market-window-corner market-window-bottom-left"></span>
+        <span class="market-window-corner market-window-bottom-right"></span>
+        <span class="market-window-crest market-window-top-crest"></span>
+        <span class="market-window-crest market-window-bottom-crest"></span>
+    </div>
+    <div class="market-header market-window-header">
+        <span class="market-title-flourish market-title-left"></span>
+        <span class="market-title">{{window_title}}</span>
+        <span class="market-title-flourish market-title-right"></span>
+    </div>
+    <button class="market-close market-window-close" data-event-click="window_close" data-attr-aria-label="exit_tooltip"></button>
+    <div class="market-main">
+        <div class="market-sidebar">
+            <div class="market-side-frame">
+                <span class="market-side-horizontal market-side-top"></span>
+                <span class="market-side-horizontal market-side-bottom"></span>
+                <span class="market-side-vertical market-side-left"></span>
+                <span class="market-side-vertical market-side-right"></span>
+                <span class="market-side-corner market-side-top-left"></span>
+                <span class="market-side-corner market-side-top-right"></span>
+                <span class="market-side-corner market-side-bottom-left"></span>
+                <span class="market-side-corner market-side-bottom-right"></span>
+            </div>
+            <div class="market-side-crest"></div>
+            <div class="market-side-heading">
+                <span class="market-side-rule-left"></span>
+                <span>Party</span>
+                <span class="market-side-rule-right"></span>
+            </div>
+            <button class="market-nav market-nav-explore" data-class-market-side-active="active_tab == 1" data-event-click="party_tab(1)"><span class="market-nav-icon"></span><span>{{search_tab}}</span></button>
+            <button class="market-nav market-nav-sellers" data-class-market-side-active="active_tab == 0" data-event-click="party_tab(0)"><span class="market-nav-icon"></span><span>{{party_members_title}}</span></button>
+            <button class="market-nav market-nav-listings" data-class-market-side-active="active_tab == 2" data-event-click="party_tab(2)"><span class="market-nav-icon"></span><span>{{settings_tab}}</span></button>
+            <div class="market-side-divider"></div>
+            <button class="market-nav market-nav-publish" data-if="!has_party" data-event-click="party_new"><span class="market-nav-icon"></span><span>{{party_create}}</span></button>
+            <button class="market-nav market-nav-publish" data-if="party_can_publish" data-event-click="party_new"><span class="market-nav-icon"></span><span>{{party_publish}}</span></button>
+            <button class="market-nav market-nav-sellers" data-if="has_party &amp;&amp; !party_can_publish" data-event-click="party_tab(0)"><span class="market-nav-icon"></span><span>{{party_view_members}}</span></button>
         </div>
-        <div class="party-no-group" data-class-hidden="has_party || active_tab != 0">{{no_party}}</div>
-        <div class="party-finder" data-class-hidden="active_tab != 1">
-            <div class="finder-art-back"></div><h2>{{finder_title}}</h2>
-            <div class="finder-intro">{{finder_intro}}</div>
-            <button class="finder-random" data-class-disabled="has_party" data-event-click="finder_action(4)"><span class="party-button-label">{{random_label}}</span></button>
-            <div class="finder-join-blocked" data-class-hidden="!has_party">{{join_blocked}}</div>
-            <div class="finder-divider"></div>
-            <div class="finder-heading">{{public_list_label}}</div>
-            <div class="finder-help">{{finder_help}}</div>
-            <div class="finder-rows">
-                <div class="finder-row" data-for="f : finder_parties">
-                    <span class="finder-leader">{{f.leader}}</span><span class="finder-map">{{f.map}}</span>
-                    <span class="finder-slots">{{f.slots}}</span>
-                    <button data-class-disabled="f.full || has_party" data-event-click="finder_action(3, f.id)"><span class="party-button-label">{{join_label}}</span></button>
+
+        <div class="market-catalog" data-if="active_tab == 1">
+            <div class="party-market-tools">
+                <div class="party-search-field">
+                    <span class="party-search-icon"></span>
+                    <input type="text" class="party-input" maxlength="30" data-value="party_query" data-event-change="party_query_update" data-attr-placeholder="party_query_hint" data-attr-aria-label="party_query_hint"/>
+                </div>
+                <button class="party-check" data-if="party_map_access_available" data-event-click="party_filter(0)"><span class="party-box" data-class-party-box-checked="party_accessible_value"></span><span>{{party_maps}}</span></button>
+                <button class="party-check" data-if="party_rules_available" data-event-click="party_filter(1)"><span class="party-box" data-class-party-box-checked="party_hide_pin_value"></span><span>{{party_hide_pin}}</span></button>
+                <button class="party-market-button" data-event-click="finder_action(0)">{{refresh_label}}</button>
+            </div>
+            <div class="party-search-meta">
+                <span>{{party_listing_count}} · {{public_list_label}}</span>
+                <button class="party-market-button" data-if="!has_party" data-event-click="finder_action(4)">{{random_label}}</button>
+                <span class="party-quiet" data-if="has_party">{{join_blocked}}</span>
+            </div>
+            <div class="party-table">
+                <div class="party-grid party-grid-heading"><span>Party</span><span>{{party_location}}</span><span>{{party_server}}</span><span>{{party_access}}</span><span></span></div>
+                <div class="party-grid party-grid-row" data-for="entry : finder_parties">
+                    <div class="party-cell">
+                        <div><strong>{{entry.leader}}</strong> <span class="party-gold">{{entry.slots}}</span></div>
+                        <div class="party-member-icons"><span class="party-member-icon" data-for="icon : entry.icons" data-style-decorator="icon"></span></div>
+                    </div>
+                    <div class="party-cell"><strong>{{entry.map}}</strong><div class="party-quiet">{{entry.coord}}</div></div>
+                    <span class="party-quiet">{{party_same_server}}</span><span class="party-gold">{{entry.access}}</span>
+                    <button class="party-market-button" data-class-disabled="has_party || entry.unavailable" data-event-click="finder_action(3, entry.id)">{{join_label}}</button>
+                </div>
+                <div class="party-empty" data-if="finder_empty">{{empty_label}}</div>
+            </div>
+            <div class="party-market-pager">
+                <button class="market-page-button market-page-prev" data-class-market-disabled="!party_previous" data-event-click="finder_action(7)"><span class="market-page-edge market-page-edge-left"></span><span class="market-page-edge market-page-edge-right"></span><span class="market-page-label">&#8249;</span></button>
+                <span>{{page_label}}</span>
+                <button class="market-page-button market-page-next" data-class-market-disabled="!party_next" data-event-click="finder_action(8)"><span class="market-page-edge market-page-edge-left"></span><span class="market-page-edge market-page-edge-right"></span><span class="market-page-label">&#8250;</span></button>
+            </div>
+        </div>
+
+        <div class="market-catalog" data-if="active_tab == 0">
+            <div class="party-section-head">
+                <strong>{{party_members_title}}</strong><span class="party-flex-space"></span>
+                <span data-if="has_party">{{party_member_count}} · {{is_public ? party_public : party_private}}</span>
+                <button class="party-market-button" data-if="has_party" data-class-disabled="is_leader || !is_follow_enabled" data-event-click="party_follow_action">{{party_following ? party_stop_follow : party_follow_leader}}</button>
+            </div>
+            <div class="party-empty" data-if="!has_party">{{no_party}}</div>
+            <div class="party-table" data-if="has_party">
+                <div class="party-roster-grid party-grid-heading"><span>{{party_person}}</span><span>{{party_location}}</span><span>{{party_vitals}}</span><span></span></div>
+                <div class="party-roster-grid party-roster-row" data-for="member : members">
+                    <div class="party-cell party-roster-person">
+                        <span class="party-roster-icon" data-style-decorator="member.icon"></span>
+                        <div class="party-roster-details">
+                            <div class="party-roster-primary"><strong>{{member.name}}</strong><span class="party-gold" data-if="member.is_leader"> · {{party_lead}}</span><span class="party-quiet" data-if="member.self &amp;&amp; !member.is_leader"> · {{party_self}}</span></div>
+                            <div class="party-roster-secondary party-quiet">{{member.level_text}}</div>
+                            <div class="party-member-icons" data-if="member.buffs.size &gt; 0"><span class="party-roster-buff" data-for="buff : member.buffs" data-style-decorator="buff"></span></div>
+                        </div>
+                    </div>
+                    <div class="party-cell party-roster-location">
+                        <strong class="party-roster-primary">{{member.map_text}}</strong>
+                        <span class="party-roster-secondary party-quiet">{{member.coord_text}}</span>
+                    </div>
+                    <div class="party-cell party-roster-vitals">
+                        <div class="party-meter"><span class="party-life-label">{{party_life}}</span><span class="party-meter-track" data-attr-data-hint="member.hp_text"><span class="party-meter-fill party-life" data-style-width="member.hp_percent + '%'"></span></span><span class="party-meter-value">{{member.hp_percent_text}}</span></div>
+                        <div class="party-meter"><span class="party-shield-label">SD</span><span class="party-meter-track" data-attr-data-hint="member.sd_text"><span class="party-meter-fill party-shield" data-style-width="member.sd_percent + '%'"></span></span><span class="party-meter-value">{{member.sd_percent_text}}</span></div>
+                    </div>
+                    <div class="party-roster-actions">
+                        <button class="party-market-button" data-if="member.can_transfer" data-event-click="party_leader(member.index)">{{pass_leader}}</button>
+                        <div class="party-roster-action-stack">
+                            <button class="party-row-icon party-row-follow" data-class-disabled="!member.can_follow" data-class-party-row-following="member.following"
+                                    data-attr-aria-label="member.following ? party_stop_follow : party_follow_companion"
+                                    data-attr-data-hint="member.following ? party_stop_follow : party_follow_companion"
+                                    data-event-click="party_follow_member(member.index)">&#187;</button>
+                            <button class="party-row-icon party-row-kick" data-if="member.show_kick" data-attr-aria-label="member.self ? party_leave : party_remove"
+                                    data-event-click="party_kick_member(member.index)">&#215;</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="party-roster-vacancy party-quiet">{{party_free_label}}</div>
+            </div>
+        </div>
+
+        <div class="market-catalog" data-if="active_tab == 2">
+            <div class="party-section-head"><strong>{{party_settings_title}}</strong></div>
+            <div class="party-settings-panels">
+                <div class="party-setting-panel">
+                    <div class="market-column-heading">{{party_group_settings}}</div>
+                    <div class="party-settings-content">
+                        <button class="party-check" data-class-disabled="!is_leader" data-event-click="party_draft(0)"><span class="party-box" data-class-party-box-checked="party_draft_public"></span><span>{{party_public_setting}}</span></button>
+                        <button class="party-check" data-class-disabled="!is_leader" data-event-click="party_draft(1)"><span class="party-box" data-class-party-box-checked="party_draft_follow"></span><span>{{party_follow_setting}}</span></button>
+                        <button class="party-check" data-class-disabled="!is_leader" data-event-click="party_draft(2)"><span class="party-box" data-class-party-box-checked="party_draft_auto"></span><span>{{party_accept_setting}}</span></button>
+                        <p class="party-quiet" data-if="!is_leader">{{leader_only}}</p>
+                    </div>
+                </div>
+                <div class="party-setting-panel">
+                    <div class="market-column-heading">{{party_personal_settings}}</div>
+                    <div class="party-settings-content">
+                        <button class="party-check" data-event-click="party_draft(3)"><span class="party-box" data-class-party-box-checked="party_draft_buffs"></span><span>{{show_buffs_label}}</span></button>
+                        <button class="party-check" data-event-click="party_draft(4)"><span class="party-box" data-class-party-box-checked="party_draft_block"></span><span>{{block_summon_label}}</span></button>
+                    </div>
                 </div>
             </div>
-            <div class="finder-empty" data-class-hidden="!finder_empty">{{empty_label}}</div>
-            <div class="finder-pagination">
-                <button data-event-click="finder_action(7)"><span class="party-button-label">&#8249;</span></button><span><span class="party-button-label">{{page_label}}</span></span>
-                <button data-event-click="finder_action(8)"><span class="party-button-label">&#8250;</span></button>
+            <div class="party-setting-panel party-access-panel">
+                <div class="market-column-heading">{{party_create_access}}</div>
+                <div class="party-settings-content party-access-summary">
+                    <p class="party-gold" data-if="is_public">{{party_published_access}}</p>
+                    <p class="party-quiet" data-if="has_party &amp;&amp; !is_public">{{party_rules_public_only}}</p>
+                    <span class="party-flex-space"></span>
+                    <button class="party-market-button" data-if="!has_party || party_can_publish" data-event-click="party_new">{{party_edit_access}}</button>
+                    <button class="party-market-button" data-if="has_party &amp;&amp; !party_can_publish" data-event-click="party_edit_rules"
+                            data-class-disabled="!party_can_edit_rules">{{party_edit_access}}</button>
+                </div>
+                <div class="party-settings-content party-portrait-grid">
+                    <div class="party-setting-portrait" data-for="option : party_classes_list" data-class-party-setting-portrait-muted="!option.allowed">
+                        <span class="party-setting-portrait-art" data-style-decorator="option.portrait"></span>
+                        <span class="party-setting-portrait-name">{{option.name}}</span>
+                    </div>
+                </div>
             </div>
-            <button class="finder-refresh" data-event-click="finder_action(0)"><span class="party-button-label">{{refresh_label}}</span></button>
-
-        </div>
-        <div class="party-toolbar" data-class-hidden="!has_party || active_tab != 0">
-            <button data-class-hidden="is_leader" data-event-click="finder_action(5)"><span class="party-button-label">{{travel_label}}</span></button>
-        </div>
-        <div class="party-settings" data-class-hidden="active_tab != 2">
-            <div class="settings-no-party" data-class-hidden="has_party"><span class="settings-no-party-label">{{no_party}}</span><button class="settings-create" data-event-click="finder_action(1)"><span class="party-button-label">{{publish_label}}</span></button></div>
-            <div data-class-hidden="!has_party">
-            <button class="party-setting-check settings-privacy" role="checkbox" data-class-checked="is_public" data-class-disabled="!is_leader" data-event-click="party_setting(0)"><span class="party-check-square"><span class="party-check-tick" data-class-hidden="!is_public">&#10003;</span></span><span class="party-check-label">{{public_option_label}}</span></button>
-            <button class="party-setting-check settings-follow" role="checkbox" data-class-checked="is_follow_enabled" data-class-disabled="!is_leader" data-event-click="party_setting(1)"><span class="party-check-square"><span class="party-check-tick" data-class-hidden="!is_follow_enabled">&#10003;</span></span><span class="party-check-label">{{follow_option_label}}</span></button>
-            <button class="party-setting-check settings-auto" role="checkbox" data-class-checked="auto_accept_party" data-class-disabled="!is_leader" data-event-click="party_setting(2)"><span class="party-check-square"><span class="party-check-tick" data-class-hidden="!auto_accept_party">&#10003;</span></span><span class="party-check-label">{{auto_option_label}}</span></button>
-                <div class="settings-leader-only" data-class-hidden="is_leader">{{leader_only}}</div>
+            <div class="party-settings-footer">
+                <button class="party-market-button party-travel" data-if="has_party &amp;&amp; !is_leader" data-event-click="finder_action(5)">{{travel_label}}</button>
+                <span class="party-flex-space"></span>
+                <button class="party-save" data-event-click="party_save_settings">{{party_save}}</button>
             </div>
-            <button class="party-setting-check settings-buffs" role="checkbox" data-class-checked="show_buffs" data-event-click="party_setting(3)"><span class="party-check-square"><span class="party-check-tick" data-class-hidden="!show_buffs">&#10003;</span></span><span class="party-check-label">{{show_buffs_label}}</span></button>
-            <button class="party-setting-check settings-summon" role="checkbox" data-class-checked="block_summon" data-event-click="party_setting(4)"><span class="party-check-square"><span class="party-check-tick" data-class-hidden="!block_summon">&#10003;</span></span><span class="party-check-label">{{block_summon_label}}</span></button>
         </div>
-        <div class="finder-status">{{status}}</div>
+    </div>
 
-		<div class="party-list" data-class-hidden="!has_party || active_tab != 0">
-			<div class="party-row" data-for="m : members">
-				<!-- RenderGroupBox(x, y, 170, 70, 70, 20): the fills, the corners, then the edges. -->
-				<div class="gbox-title-fill"></div>
-				<div class="gbox-content-fill"></div>
-				<div class="gbox-corner gbox-corner-tl"></div>
-				<div class="gbox-corner gbox-corner-tr-title"></div>
-				<div class="gbox-corner gbox-corner-tr"></div>
-				<div class="gbox-corner gbox-corner-bl"></div>
-				<div class="gbox-corner gbox-corner-br"></div>
-				<div class="gbox-edge gbox-edge-top party-edge-title-top"></div>
-				<div class="gbox-edge gbox-edge-right party-edge-title-right"></div>
-				<div class="gbox-edge gbox-edge-top party-edge-top"></div>
-				<div class="gbox-edge gbox-edge-right party-edge-right"></div>
-				<div class="gbox-edge gbox-edge-bottom party-edge-bottom"></div>
-				<div class="gbox-edge gbox-edge-left party-edge-left"></div>
-
-				<span class="sharp-text party-name" data-class-leader="m.is_leader" data-style-font-size="text_px + 'px'">{{m.name}}</span>
-				<div class="party-flag" data-class-inactive="!m.is_leader" data-class-transfer="m.can_transfer" data-attr-data-hint="pass_leader" data-event-click="party_leader(m.index)"></div>
-				<span class="sharp-text party-level">{{m.level_text}}</span>
-                <span class="sharp-text party-map">{{m.map_text}}</span>
-				<span class="sharp-text party-coord">{{m.coord_text}}</span>
-				<div class="party-hp-bar">
-					<div class="party-hp-fill" data-style-width="m.hp_percent + '%'"></div>
-				</div>
-				<span class="sharp-text party-hp-text">{{m.hp_text}}</span>
-                <div class="party-mana-bar"><div class="party-mana-fill" data-style-width="m.mana_percent + '%'"></div></div>
-                <span class="sharp-text party-mana-text">{{m.mana_text}}</span>
-                <div class="party-buffs"><div class="party-buff" data-for="b : m.buffs" data-style-decorator="b"></div></div>
-				<div class="party-kick-btn" data-class-hidden="!m.show_kick"
-				     data-event-click="party_kick_member(m.index)"></div>
-			</div>
-		</div>
-
-		<div id="btn_exit" data-event-click="window_close" data-attr-data-hint="exit_tooltip"></div>
-		<div id="frame_corner_close" data-event-click="window_close"></div>
-	</div>
+    <div class="party-market-status">{{status}}</div>
+    <div class="market-scrim" data-if="party_creating || party_editing_rules || party_joining_pin">
+        <div class="market-purchase party-create-dialog" data-class-party-join-dialog="party_joining_pin">
+            <div class="market-purchase-chrome">
+                <div class="market-purchase-edge market-purchase-top"></div>
+                <div class="market-purchase-edge market-purchase-bottom"></div>
+                <div class="market-purchase-edge market-purchase-left"></div>
+                <div class="market-purchase-edge market-purchase-right"></div>
+                <div class="market-purchase-corner market-purchase-top-left"></div>
+                <div class="market-purchase-corner market-purchase-top-right"></div>
+                <div class="market-purchase-corner market-purchase-bottom-left"></div>
+                <div class="market-purchase-corner market-purchase-bottom-right"></div>
+                <div class="market-purchase-dragon market-purchase-dragon-left"></div>
+                <div class="market-purchase-dragon market-purchase-dragon-right"></div>
+                <div class="market-purchase-crest"></div>
+                <div class="market-purchase-finial"></div>
+            </div>
+            <div class="market-purchase-heading">
+                <span class="market-purchase-title">{{party_editing_rules ? party_edit_access : (party_creating ? (has_party ? party_publish : party_create) : party_join_pin)}}</span>
+                <div class="market-purchase-rule"></div>
+                <button class="market-close market-purchase-close" data-event-click="party_cancel_access"
+                        data-attr-aria-label="party_cancel"></button>
+            </div>
+            <p class="party-dialog-intro" data-if="party_creating">{{has_party ? party_member_count : party_creation_count}} · {{party_create_intro}}</p>
+            <div class="market-purchase-panels" data-if="party_creating || party_editing_rules">
+                <div class="market-purchase-panel party-rules">
+                    <div class="market-column-heading">{{party_create_access}}</div>
+                    <div class="party-settings-content" data-if="party_rules_available">
+                        <div class="party-rule-line">
+                            <button class="party-check" data-event-click="party_access_rule(0)"><span class="party-box" data-class-party-box-checked="party_pin_required"></span><span>{{party_pin}}</span></button>
+                            <span class="party-rule-value" data-if="party_pin_required &amp;&amp; party_keep_pin">{{party_keep_pin_hint}}</span>
+                            <input class="party-input party-pin-input" type="password" maxlength="4" data-if="party_pin_required" data-value="party_pin_input" data-attr-aria-label="party_pin"/>
+                        </div>
+                        <div class="party-rule-line">
+                            <button class="party-check" data-class-disabled="!party_has_guild &amp;&amp; !party_guild_only" data-event-click="party_access_rule(1)"><span class="party-box" data-class-party-box-checked="party_guild_only"></span><span>{{party_guild}}</span></button>
+                            <span class="party-rule-value">{{party_guild_name}}</span>
+                        </div>
+                        <div class="party-rule-classes">
+                            <div class="party-rule-caption">{{party_classes}}</div>
+                            <div class="party-class-select">
+                                <button class="party-class-choice party-classes-all" data-class-party-class-selected="party_all_classes" data-event-click="party_toggle_class(0)"><span>{{party_all_classes_label}}</span></button>
+                                <button class="party-class-choice" data-class-party-class-selected="option.selected" data-for="option : party_classes_list" data-event-click="party_toggle_class(option.mask)">
+                                    <span class="party-class-image" data-style-decorator="option.icon"></span><span>{{option.name}}</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="party-rule-line">
+                            <button class="party-check" data-event-click="party_access_rule(3)"><span class="party-box" data-class-party-box-checked="party_similar_resets"></span><span>{{party_similar}}</span></button>
+                            <span class="party-rule-value" data-if="party_similar_resets">{{party_reset_range}}</span>
+                        </div>
+                    </div>
+                    <p class="party-empty" data-if="!party_rules_available">{{party_rules_unavailable}}</p>
+                </div>
+                <div class="market-purchase-panel party-preview">
+                    <div class="market-column-heading">{{party_preview}}</div>
+                    <div class="party-settings-content"><strong>{{party_self}} · {{has_party ? party_member_count : party_creation_count}}</strong>
+                        <div class="party-member-icons" data-if="party_creating &amp;&amp; !has_party"><span class="party-member-icon party-member-filled"></span><span class="party-member-icon"></span><span class="party-member-icon"></span><span class="party-member-icon"></span><span class="party-member-icon"></span></div>
+                        <p>{{party_zone_preview}}</p><p class="party-gold">{{party_access_preview}}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="party-join-pin" data-if="party_joining_pin"><strong>{{party_pending_leader}}</strong><input class="party-input party-pin-input" type="password" maxlength="4" data-value="party_pin_input" data-attr-aria-label="party_pin"/></div>
+            <div class="party-modal-error">{{party_modal_error}}</div>
+            <div class="market-purchase-actions">
+                <button class="market-cancel" data-event-click="party_cancel_access"><span class="market-action-edge market-cancel-left"></span><span class="market-action-edge market-cancel-right"></span><span>{{party_cancel}}</span></button>
+                <button class="market-confirm" data-event-click="party_submit_access"><span class="market-action-edge market-confirm-left"></span><span class="market-action-edge market-confirm-right"></span><span>{{party_editing_rules ? party_save : (party_creating ? (has_party ? party_publish : party_create) : join_label)}}</span></button>
+            </div>
+        </div>
+    </div>
+</div>
 </body>
 </rml>

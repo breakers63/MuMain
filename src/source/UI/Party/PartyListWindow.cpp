@@ -31,6 +31,14 @@
 using namespace SEASON3B;
 using namespace mu::ui::window;
 
+namespace
+{
+bool PartyRosterOpen()
+{
+    return g_pNewUISystem && g_pNewUISystem->IsVisible(INTERFACE_PARTY);
+}
+}
+
 CPartyListWindow::CPartyListWindow()
 {
     m_pNewUIMng = NULL;
@@ -136,7 +144,7 @@ bool CPartyListWindow::BtnProcess()
 
 bool CPartyListWindow::UpdateMouseEvent()
 {
-    if (!m_bActive)
+    if (!m_bActive || PartyRosterOpen())
         return true;
 
     if (true == BtnProcess())
@@ -152,6 +160,11 @@ bool CPartyListWindow::UpdateKeyEvent()
 
 bool CPartyListWindow::Update()
 {
+    if (PartyRosterOpen())
+    {
+        m_PendingFollow = m_PendingLeave = -1;
+        m_HoveredCard = m_iSelectedCharacter = -1;
+    }
     if (m_PendingFollow >= 0)
     {
         GameLogic::Social::PartyFollow::Toggle(m_PendingFollow);
@@ -225,7 +238,7 @@ void CPartyListWindow::BindRmlModel(Rml::DataModelConstructor& c, PartyListRmlMo
 
     c.BindEventCallback("party_toggle", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
     {
-        if (HasOpenParisWindow()) return;
+        if (PartyRosterOpen() || HasOpenParisWindow()) return;
         m_UserCollapsed = !m_UserCollapsed;
         m_RmlView.GetModel().collapsed = m_UserCollapsed;
         m_HoveredCard = m_iSelectedCharacter = -1;
@@ -268,7 +281,7 @@ void CPartyListWindow::SyncRmlModel()
     if (!m_RmlView.Document())
         return;
 
-    const bool visible = IsVisible() && PartyNumber > 0;
+    const bool visible = IsVisible() && PartyNumber > 0 && !PartyRosterOpen();
     UI::RmlBridge::SyncDocumentVisibilityInFront(m_RmlView.Document(), visible);
     auto& model = m_RmlView.GetModel();
     if (PartyNumber <= 0) m_UserCollapsed = false;

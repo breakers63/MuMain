@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <deque>
 #include <vector>
 
 #include "UI/Core/WindowObject.h"
@@ -11,12 +12,13 @@
 #include "UI/Inventory/MyInventory.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
+namespace Network::Paris::PartyFinder { struct Rules; }
+
 namespace Rml { class ElementDocument; }
 
 namespace mu::ui::window
 {
-    // Fully RmlUi-based (#panel, party_info.rml/.rcss) -- no live 3D content, same shape as the
-    // already-ported CCharacterInfoWindow/CMyQuestInfoWindow it docks alongside.
+    // Centered Party Finder, member roster and settings, owned by one themed RmlUi document.
     class CPartyInfoWindow : public CObject
     {
     public:
@@ -62,8 +64,7 @@ namespace mu::ui::window
         virtual ~CPartyInfoWindow();
 
         bool Create(CManager* pNewUIMng);
-        Rml::ElementDocument* GetFillDocument() const override { return m_RmlView.Document(); }
-        Rml::ElementDocument* GetPlacedDocument() const override { return m_RmlView.Document(); }
+        float GetKeyEventOrder() override { return 101.f; }
         void Release();
 
         void Show(bool bShow) override;
@@ -97,20 +98,26 @@ namespace mu::ui::window
         struct PartyMemberRow
         {
             Rml::String name;
-            Rml::String mapText, coordText, hpText, manaText, levelText;
+            Rml::String mapText, coordText, hpText, sdText, hpPercentText, sdPercentText, levelText, icon;
             std::vector<Rml::String> buffs;
-            float manaPercent = 0.f;
+            float sdPercent = 0.f;
             float hpPercent = 0.f;
             bool isLeader = false;
-            bool showKick = false;
-            bool canFollow = false, canTransfer = false;
-            Rml::String followLabel;
+            bool showKick = false, self = false;
+            bool canTransfer = false, canFollow = false, following = false;
             int index = 0;
         };
         struct FinderRow
         {
-            Rml::String id, leader, map, slots;
-            bool full = false;
+            Rml::String id, leader, map, slots, access, coord;
+            bool unavailable = false;
+            std::vector<Rml::String> icons;
+        };
+        struct ClassOption
+        {
+            int mask = 0;
+            Rml::String name, icon, portrait;
+            bool selected = false, allowed = true;
         };
 
         struct PartyInfoRmlModel
@@ -127,7 +134,17 @@ namespace mu::ui::window
             Rml::String finderIntro, finderHelp;
             Rml::String finderTitle, randomLabel, publicListLabel, joinLabel, refreshLabel, publishLabel;
             Rml::String travelLabel, status, emptyLabel, pageLabel;
-            bool finderEmpty = true;
+            bool finderEmpty = true, previous = false, next = false;
+            bool rulesAvailable = false, mapAccessAvailable = false, hidePin = false, accessible = false;
+            bool creating = false, editingRules = false, joiningPin = false;
+            bool pinRequired = false, guildOnly = false, similarResets = false, allClasses = true;
+            bool canEditRules = false, hasGuild = false, keepingPin = false;
+            bool draftPublic = false, draftFollow = true, draftAuto = false, draftBuffs = true, draftBlock = false;
+            bool following = false;
+            int listingCount = 0;
+            Rml::String query, pin, error, memberCount, accessPreview, zonePreview, pendingLeader;
+            Rml::String guildName, resetRange, publishedAccess;
+            std::vector<ClassOption> classes;
             std::vector<FinderRow> finderParties;
             std::vector<PartyMemberRow> members;
 
@@ -137,18 +154,47 @@ namespace mu::ui::window
             Rml::String exitTooltip;
         };
 
+        PartyMemberRow BuildMemberRow(int index, bool isLeader) const;
         void ProcessFinderAction();
+        void BindMarketModel(Rml::DataModelConstructor& c, PartyInfoRmlModel& model);
+        void UpdateLayout();
+        void OpenAccessEditor(bool editing);
+        void ToggleAccessRule(int rule);
+        void ToggleAllowedClass(int mask);
+        Network::Paris::PartyFinder::Rules DraftRules() const;
+        void SyncCreatePreview();
+        void SyncRuleAvailability();
+        void LoadSettingsDraft();
+        void SaveSettings();
+        void CloseCreateDialog();
+        void SubmitAccessDialog();
+        void JoinParty(const Rml::String& identity);
+        bool ProcessSettingsQueue(unsigned long now);
+        Rml::Vector2i m_LayoutDimensions{};
+        float m_LayoutRatio = 0.f;
+        std::deque<int> m_SettingsQueue;
+        bool m_SettingsDirty = false, m_AccessSubmitPending = false;
+        Rml::String m_PinIdentity;
+        int m_AccessRequest = 0, m_SettingsRequest = 0;
         void SyncFinderModel();
+        void RebuildFinderRows();
         int m_PartyTab = 0;
         int m_FinderPage = 0, m_PendingFollow = -1, m_PendingAction = -1;
         Rml::String m_PendingIdentity;
         unsigned long m_LastFinderPoll = 0, m_LastFinderActionSent = 0;
         int m_LastFinderResponse = 0;
+        int m_LastDrawnPage = -1;
+        std::uint32_t m_LastListRevision = 0;
+        Rml::String m_LastQuery;
+        bool m_LastAccessible = false, m_LastHidePin = false;
+        unsigned long m_LastMemberPaint = 0;
 
         void BindRmlModel(Rml::DataModelConstructor& c, PartyInfoRmlModel& model);
         UI::RmlBridge::ThemedView<PartyInfoRmlModel> m_RmlView{"party_info",
             [this](Rml::DataModelConstructor& c, PartyInfoRmlModel& model) { BindRmlModel(c, model); },
-            {{"Data/Interface/RmlUi/party_info.rml"}}};
+            {{"Data/Interface/RmlUi/party_info.rml"}},
+            {.modal = Rml::ModalFlag::Modal, .focus = Rml::FocusFlag::Document,
+             .afterBuild = [this] { m_LayoutRatio = 0.f; }}};
 
     private:
         CManager* m_pNewUIMng;
