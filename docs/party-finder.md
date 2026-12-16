@@ -42,7 +42,7 @@ Auto Aceptar Party está desactivado inicialmente. Solo el líder puede activarl
 
 
 
-Buscar usa cuatro filas por página, con el arte rojo/dorado y adornos separados de los textos. Crear party está en la barra lateral cuando estás sin grupo y muestra 1/5. Si lideras un grupo privado, usa Publicar party para elegir las reglas antes de que aparezca en el buscador. El anuncio permite pedir un PIN de cuatro dígitos, limitar el acceso a miembros del mismo gremio y elegir una o varias clases. La opción Todas admite cualquier clase. Resets similares permite una diferencia máxima de 2 RR con el líder. En un servidor compatible, el líder puede cambiar estas reglas en Ajustes > Reglas de ingreso mientras la party esté publicada. Si ya tiene PIN, deja el campo vacío para conservarlo.
+Buscar usa cuatro filas por página, con el arte rojo/dorado y adornos separados de los textos. Crear party está en la barra lateral cuando estás sin grupo y muestra 1/5. Si lideras un grupo privado, usa Publicar party para elegir las reglas antes de que aparezca en el buscador. El anuncio permite pedir un PIN de cuatro dígitos, limitar el acceso a miembros del mismo gremio y elegir una o varias clases. El ojo junto al PIN muestra u oculta el número que estás escribiendo. La opción Todas admite cualquier clase. Resets similares permite una diferencia máxima de 2 RR con el líder. En un servidor compatible, el líder puede cambiar estas reglas en Ajustes > Reglas de ingreso mientras la party esté publicada. Si ya tiene PIN, deja el campo vacío para conservarlo.
 
 
 

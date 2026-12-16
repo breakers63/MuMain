@@ -69,17 +69,25 @@ std::string SearchKey(std::string_view value)
     return result;
 }
 
+Rml::String PartyListingCount(int count)
+{
+    const auto* caption = count == 1
+        ? Label("public party", "party pública", "grupo público")
+        : Label("public parties", "parties públicas", "grupos públicos");
+    return std::to_string(count) + " " + caption;
+}
+
 struct PartyClass
 {
     int mask;
     const char* name;
-    const char* icon;
+    const char* portrait;
 };
 constexpr std::array PartyClasses{
-    PartyClass{1, "SM", "party-class-0"}, PartyClass{2, "BK", "party-class-1"},
-    PartyClass{4, "ELF", "party-class-2"}, PartyClass{8, "MG", "party-class-3"},
-    PartyClass{16, "DL", "party-class-4"}, PartyClass{32, "SUM", "party-class-5"},
-    PartyClass{64, "RF", "party-class-6"},
+    PartyClass{1, "SM", "party-portrait-0"}, PartyClass{2, "BK", "party-portrait-1"},
+    PartyClass{4, "ELF", "party-portrait-2"}, PartyClass{8, "MG", "party-portrait-3"},
+    PartyClass{16, "DL", "party-portrait-4"}, PartyClass{32, "SUM", "party-portrait-5"},
+    PartyClass{64, "RF", "party-portrait-6"},
 };
 
 bool CanFollowMember(int index)
@@ -108,7 +116,7 @@ Rml::String PercentageText(float percent)
 Rml::String ClassArt(int classMask)
 {
     for (const auto& partyClass : PartyClasses)
-        if (partyClass.mask == classMask) return Rml::String("image(") + partyClass.icon + ")";
+        if (partyClass.mask == classMask) return Rml::String("image(") + partyClass.portrait + ")";
     return "none";
 }
 
@@ -320,7 +328,7 @@ void CPartyInfoWindow::BindRmlModel(Rml::DataModelConstructor& c, PartyInfoRmlMo
     model.finderHelp = StringUtils::WideToNarrow(I18N::Game::PartyFinderListHelp);
     model.finderTitle = StringUtils::WideToNarrow(I18N::Game::PartyFinderTitle);
     model.randomLabel = StringUtils::WideToNarrow(I18N::Game::PartyFinderRandom);
-    model.publicListLabel = StringUtils::WideToNarrow(I18N::Game::PartyFinderPublicList);
+    model.publicListLabel = PartyListingCount(model.listingCount);
     model.joinLabel = StringUtils::WideToNarrow(I18N::Game::PartyFinderJoin);
     model.refreshLabel = StringUtils::WideToNarrow(I18N::Game::PartyFinderRefresh);
     model.publishLabel = StringUtils::WideToNarrow(I18N::Game::PartyFinderPublish);
@@ -434,6 +442,7 @@ bool CPartyInfoWindow::Update()
     ProcessFinderAction();
     SetParty(PartyNumber > 0);
     SyncRmlModel();
+    FocusPendingPin();
     return true;
 }
 
@@ -697,6 +706,9 @@ void CPartyInfoWindow::BindMarketModel(Rml::DataModelConstructor& c, PartyInfoRm
         {"party_create_intro", "Your party will appear in the finder.", "Tu party aparecerá en el buscador.", "Seu grupo aparecerá no buscador."},
         {"party_create_access", "Who can join", "Quién puede unirse", "Quem pode entrar"},
         {"party_pin", "Require PIN", "Pedir PIN", "Exigir PIN"},
+        {"party_pin_label", "Party PIN", "PIN de la party", "PIN do grupo"},
+        {"party_show_pin", "Show PIN", "Mostrar PIN", "Mostrar PIN"},
+        {"party_hide_pin_text", "Hide PIN", "Ocultar PIN", "Ocultar PIN"},
         {"party_guild", "Only my guild", "Solo mi gremio", "Só minha guilda"},
         {"party_classes", "Allowed classes", "Clases permitidas", "Classes permitidas"},
         {"party_all_classes_label", "All", "Todas", "Todas"},
@@ -727,11 +739,10 @@ void CPartyInfoWindow::BindMarketModel(Rml::DataModelConstructor& c, PartyInfoRm
     partyClass.RegisterMember("allowed", &ClassOption::allowed);
     c.RegisterArray<std::vector<ClassOption>>();
     if (model.classes.empty())
-        for (int i = 0; i < static_cast<int>(PartyClasses.size()); ++i)
+        for (const auto& option : PartyClasses)
         {
-            const auto& option = PartyClasses[i];
-            model.classes.push_back({option.mask, option.name, ClassArt(option.mask),
-                "image(party-portrait-" + std::to_string(i) + ")", false, true});
+            const auto portrait = ClassArt(option.mask);
+            model.classes.push_back({option.mask, option.name, portrait, portrait, false, true});
         }
 
     c.Bind("party_classes_list", &model.classes);
@@ -760,7 +771,6 @@ void CPartyInfoWindow::BindMarketModel(Rml::DataModelConstructor& c, PartyInfoRm
     c.Bind("party_accessible_value", &model.accessible);
     c.Bind("party_map_access_available", &model.mapAccessAvailable);
     c.Bind("party_rules_available", &model.rulesAvailable);
-    c.Bind("party_listing_count", &model.listingCount);
     c.Bind("party_previous", &model.previous);
     c.Bind("party_next", &model.next);
     c.Bind("party_creating", &model.creating);
@@ -781,6 +791,7 @@ void CPartyInfoWindow::BindMarketModel(Rml::DataModelConstructor& c, PartyInfoRm
     c.Bind("party_all_classes", &model.allClasses);
     c.Bind("party_similar_resets", &model.similarResets);
     c.Bind("party_pin_input", &model.pin);
+    c.Bind("party_pin_visible", &model.pinVisible);
     c.Bind("party_modal_error", &model.error);
     c.Bind("party_access_preview", &model.accessPreview);
     c.Bind("party_zone_preview", &model.zonePreview);
@@ -824,6 +835,11 @@ void CPartyInfoWindow::BindMarketModel(Rml::DataModelConstructor& c, PartyInfoRm
     { CloseCreateDialog(); });
     c.BindEventCallback("party_submit_access", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
     { SubmitAccessDialog(); });
+    c.BindEventCallback("party_toggle_pin_visibility", [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
+    {
+        event.StopPropagation();
+        TogglePinVisibility();
+    });
     c.BindEventCallback("party_draft", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
     {
         if (args.size() != 1 || m_SettingsRequest || !m_SettingsQueue.empty()) return;
@@ -891,7 +907,13 @@ void CPartyInfoWindow::ToggleAccessRule(int rule)
     if ((!model.creating && !model.editingRules) || !model.rulesAvailable || m_AccessRequest) return;
     switch (rule)
     {
-    case 0: model.pinRequired = !model.pinRequired; model.pin.clear(); break;
+    case 0:
+        model.pinRequired = !model.pinRequired;
+        model.pin.clear();
+        model.pinVisible = false;
+        m_PinFocusPending = false;
+        m_RmlView.MarkDirty("party_pin_visible");
+        break;
     case 1:
         if (!model.guildOnly && !HasPartyGuild()) return;
         model.guildOnly = !model.guildOnly;
@@ -1035,11 +1057,39 @@ void CPartyInfoWindow::CloseCreateDialog()
     model.creating = model.editingRules = model.joiningPin = false;
     model.error.clear();
     model.pin.clear();
+    model.pinVisible = false;
+    m_PinFocusPending = false;
     m_PinIdentity.clear();
     m_AccessRequest = 0;
     m_AccessSubmitPending = false;
-    for (const char* key : {"party_creating", "party_editing_rules", "party_joining_pin", "party_pin_input", "party_modal_error"})
+    for (const char* key : {"party_creating", "party_editing_rules", "party_joining_pin", "party_pin_input",
+        "party_pin_visible", "party_modal_error"})
         m_RmlView.MarkDirty(key);
+}
+
+void CPartyInfoWindow::TogglePinVisibility()
+{
+    auto& model = m_RmlView.GetModel();
+    if (!IsVisible() || (!model.joiningPin && (!(model.creating || model.editingRules) || !model.pinRequired)))
+        return;
+
+    model.pinVisible = !model.pinVisible;
+    m_RmlView.MarkDirty("party_pin_visible");
+    m_PinFocusPending = true;
+}
+
+void CPartyInfoWindow::FocusPendingPin()
+{
+    if (!m_PinFocusPending || !IsVisible() || !m_RmlView.Document())
+        return;
+
+    const auto& model = m_RmlView.GetModel();
+    const char* id = model.joiningPin
+        ? (model.pinVisible ? "party-join-pin-visible" : "party-join-pin-masked")
+        : (model.pinVisible ? "party-rules-pin-visible" : "party-rules-pin-masked");
+    auto* field = m_RmlView.Document()->GetElementById(id);
+    if (field && field->IsVisible() && field->Focus())
+        m_PinFocusPending = false;
 }
 
 void CPartyInfoWindow::JoinParty(const Rml::String& identity)
@@ -1237,6 +1287,7 @@ void CPartyInfoWindow::RebuildFinderRows()
         visible.emplace_back(&entry, std::move(map));
     }
     model.listingCount = static_cast<int>(visible.size());
+    model.publicListLabel = PartyListingCount(model.listingCount);
     const int pages = std::max(1, (model.listingCount + PageSize - 1) / PageSize);
     m_FinderPage = std::clamp(m_FinderPage, 0, pages - 1);
     m_LastDrawnPage = m_FinderPage;
@@ -1267,6 +1318,6 @@ void CPartyInfoWindow::RebuildFinderRows()
         }
     }
     for (const char* key : {"party_map_access_available", "party_accessible_value", "party_hide_pin_value",
-        "party_listing_count", "party_previous", "party_next", "page_label", "finder_empty", "finder_parties"})
+        "public_list_label", "party_previous", "party_next", "page_label", "finder_empty", "finder_parties"})
         m_RmlView.MarkDirty(key);
 }

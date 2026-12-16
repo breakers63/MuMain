@@ -65,18 +65,18 @@
                 <button class="party-market-button" data-event-click="finder_action(0)">{{refresh_label}}</button>
             </div>
             <div class="party-search-meta">
-                <span>{{party_listing_count}} · {{public_list_label}}</span>
+                <span>{{public_list_label}}</span>
                 <button class="party-market-button" data-if="!has_party" data-event-click="finder_action(4)">{{random_label}}</button>
                 <span class="party-quiet" data-if="has_party">{{join_blocked}}</span>
             </div>
             <div class="party-table">
                 <div class="party-grid party-grid-heading"><span>Party</span><span>{{party_location}}</span><span>{{party_server}}</span><span>{{party_access}}</span><span></span></div>
                 <div class="party-grid party-grid-row" data-for="entry : finder_parties">
-                    <div class="party-cell">
-                        <div><strong>{{entry.leader}}</strong> <span class="party-gold">{{entry.slots}}</span></div>
+                    <div class="party-cell party-list-person">
+                        <div class="party-list-leader"><strong>{{entry.leader}}</strong><span class="party-gold">{{entry.slots}}</span></div>
                         <div class="party-member-icons"><span class="party-member-icon" data-for="icon : entry.icons" data-style-decorator="icon"></span></div>
                     </div>
-                    <div class="party-cell"><strong>{{entry.map}}</strong><div class="party-quiet">{{entry.coord}}</div></div>
+                    <div class="party-cell party-list-location"><strong>{{entry.map}}</strong><span class="party-quiet">{{entry.coord}}</span></div>
                     <span class="party-quiet">{{party_same_server}}</span><span class="party-gold">{{entry.access}}</span>
                     <button class="party-market-button" data-class-disabled="has_party || entry.unavailable" data-event-click="finder_action(3, entry.id)">{{join_label}}</button>
                 </div>
@@ -135,7 +135,7 @@
             <div class="party-section-head"><strong>{{party_settings_title}}</strong></div>
             <div class="party-settings-panels">
                 <div class="party-setting-panel">
-                    <div class="market-column-heading">{{party_group_settings}}</div>
+                    <div class="party-panel-heading">{{party_group_settings}}</div>
                     <div class="party-settings-content">
                         <button class="party-check" data-class-disabled="!is_leader" data-event-click="party_draft(0)"><span class="party-box" data-class-party-box-checked="party_draft_public"></span><span>{{party_public_setting}}</span></button>
                         <button class="party-check" data-class-disabled="!is_leader" data-event-click="party_draft(1)"><span class="party-box" data-class-party-box-checked="party_draft_follow"></span><span>{{party_follow_setting}}</span></button>
@@ -144,7 +144,7 @@
                     </div>
                 </div>
                 <div class="party-setting-panel">
-                    <div class="market-column-heading">{{party_personal_settings}}</div>
+                    <div class="party-panel-heading">{{party_personal_settings}}</div>
                     <div class="party-settings-content">
                         <button class="party-check" data-event-click="party_draft(3)"><span class="party-box" data-class-party-box-checked="party_draft_buffs"></span><span>{{show_buffs_label}}</span></button>
                         <button class="party-check" data-event-click="party_draft(4)"><span class="party-box" data-class-party-box-checked="party_draft_block"></span><span>{{block_summon_label}}</span></button>
@@ -152,7 +152,7 @@
                 </div>
             </div>
             <div class="party-setting-panel party-access-panel">
-                <div class="market-column-heading">{{party_create_access}}</div>
+                <div class="party-panel-heading">{{party_create_access}}</div>
                 <div class="party-settings-content party-access-summary">
                     <p class="party-gold" data-if="is_public">{{party_published_access}}</p>
                     <p class="party-quiet" data-if="has_party &amp;&amp; !is_public">{{party_rules_public_only}}</p>
@@ -202,12 +202,22 @@
             <p class="party-dialog-intro" data-if="party_creating">{{has_party ? party_member_count : party_creation_count}} · {{party_create_intro}}</p>
             <div class="market-purchase-panels" data-if="party_creating || party_editing_rules">
                 <div class="market-purchase-panel party-rules">
-                    <div class="market-column-heading">{{party_create_access}}</div>
+                    <div class="party-panel-heading">{{party_create_access}}</div>
                     <div class="party-settings-content" data-if="party_rules_available">
                         <div class="party-rule-line">
                             <button class="party-check" data-event-click="party_access_rule(0)"><span class="party-box" data-class-party-box-checked="party_pin_required"></span><span>{{party_pin}}</span></button>
                             <span class="party-rule-value" data-if="party_pin_required &amp;&amp; party_keep_pin">{{party_keep_pin_hint}}</span>
-                            <input class="party-input party-pin-input" type="password" maxlength="4" data-if="party_pin_required" data-value="party_pin_input" data-attr-aria-label="party_pin"/>
+                            <div class="party-pin-control" data-if="party_pin_required">
+                                <input id="party-rules-pin-masked" class="party-input party-pin-input" type="password" maxlength="4"
+                                       data-class-party-pin-hidden="party_pin_visible" data-value="party_pin_input" data-attr-aria-label="party_pin_label"/>
+                                <input id="party-rules-pin-visible" class="party-input party-pin-input party-pin-hidden" type="text" maxlength="4"
+                                       data-class-party-pin-hidden="!party_pin_visible" data-value="party_pin_input" data-attr-aria-label="party_pin_label"/>
+                                <button class="party-pin-eye" data-class-party-pin-eye-active="party_pin_visible" data-event-click="party_toggle_pin_visibility"
+                                        data-attr-aria-label="party_pin_visible ? party_hide_pin_text : party_show_pin"
+                                        data-attr-data-hint="party_pin_visible ? party_hide_pin_text : party_show_pin">
+                                    <span class="party-eye-icon"></span>
+                                </button>
+                            </div>
                         </div>
                         <div class="party-rule-line">
                             <button class="party-check" data-class-disabled="!party_has_guild &amp;&amp; !party_guild_only" data-event-click="party_access_rule(1)"><span class="party-box" data-class-party-box-checked="party_guild_only"></span><span>{{party_guild}}</span></button>
@@ -230,14 +240,29 @@
                     <p class="party-empty" data-if="!party_rules_available">{{party_rules_unavailable}}</p>
                 </div>
                 <div class="market-purchase-panel party-preview">
-                    <div class="market-column-heading">{{party_preview}}</div>
-                    <div class="party-settings-content"><strong>{{party_self}} · {{has_party ? party_member_count : party_creation_count}}</strong>
+                    <div class="party-panel-heading">{{party_preview}}</div>
+                    <div class="party-preview-content">
+                        <strong>{{party_self}} · {{has_party ? party_member_count : party_creation_count}}</strong>
                         <div class="party-member-icons" data-if="party_creating &amp;&amp; !has_party"><span class="party-member-icon party-member-filled"></span><span class="party-member-icon"></span><span class="party-member-icon"></span><span class="party-member-icon"></span><span class="party-member-icon"></span></div>
-                        <p>{{party_zone_preview}}</p><p class="party-gold">{{party_access_preview}}</p>
+                        <div class="party-preview-zone">{{party_zone_preview}}</div>
+                        <div class="party-preview-rules party-gold">{{party_access_preview}}</div>
                     </div>
                 </div>
             </div>
-            <div class="party-join-pin" data-if="party_joining_pin"><strong>{{party_pending_leader}}</strong><input class="party-input party-pin-input" type="password" maxlength="4" data-value="party_pin_input" data-attr-aria-label="party_pin"/></div>
+            <div class="party-join-pin" data-if="party_joining_pin">
+                <strong>{{party_pending_leader}}</strong>
+                <div class="party-pin-control">
+                    <input id="party-join-pin-masked" class="party-input party-pin-input" type="password" maxlength="4"
+                           data-class-party-pin-hidden="party_pin_visible" data-value="party_pin_input" data-attr-aria-label="party_pin_label"/>
+                    <input id="party-join-pin-visible" class="party-input party-pin-input party-pin-hidden" type="text" maxlength="4"
+                           data-class-party-pin-hidden="!party_pin_visible" data-value="party_pin_input" data-attr-aria-label="party_pin_label"/>
+                    <button class="party-pin-eye" data-class-party-pin-eye-active="party_pin_visible" data-event-click="party_toggle_pin_visibility"
+                            data-attr-aria-label="party_pin_visible ? party_hide_pin_text : party_show_pin"
+                            data-attr-data-hint="party_pin_visible ? party_hide_pin_text : party_show_pin">
+                        <span class="party-eye-icon"></span>
+                    </button>
+                </div>
+            </div>
             <div class="party-modal-error">{{party_modal_error}}</div>
             <div class="market-purchase-actions">
                 <button class="market-cancel" data-event-click="party_cancel_access"><span class="market-action-edge market-cancel-left"></span><span class="market-action-edge market-cancel-right"></span><span>{{party_cancel}}</span></button>

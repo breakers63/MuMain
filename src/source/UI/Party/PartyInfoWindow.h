@@ -140,7 +140,7 @@ namespace mu::ui::window
             bool pinRequired = false, guildOnly = false, similarResets = false, allClasses = true;
             bool canEditRules = false, hasGuild = false, keepingPin = false;
             bool draftPublic = false, draftFollow = true, draftAuto = false, draftBuffs = true, draftBlock = false;
-            bool following = false;
+            bool following = false, pinVisible = false;
             int listingCount = 0;
             Rml::String query, pin, error, memberCount, accessPreview, zonePreview, pendingLeader;
             Rml::String guildName, resetRange, publishedAccess;
@@ -168,12 +168,14 @@ namespace mu::ui::window
         void SaveSettings();
         void CloseCreateDialog();
         void SubmitAccessDialog();
+        void TogglePinVisibility();
+        void FocusPendingPin();
         void JoinParty(const Rml::String& identity);
         bool ProcessSettingsQueue(unsigned long now);
         Rml::Vector2i m_LayoutDimensions{};
         float m_LayoutRatio = 0.f;
         std::deque<int> m_SettingsQueue;
-        bool m_SettingsDirty = false, m_AccessSubmitPending = false;
+        bool m_SettingsDirty = false, m_AccessSubmitPending = false, m_PinFocusPending = false;
         Rml::String m_PinIdentity;
         int m_AccessRequest = 0, m_SettingsRequest = 0;
         void SyncFinderModel();
