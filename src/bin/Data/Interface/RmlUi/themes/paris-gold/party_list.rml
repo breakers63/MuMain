@@ -30,7 +30,7 @@
 				<div class="party-card-top">
 					<div class="party-member">
 						<span class="card-name">{{card.name}}</span>
-						<span class="party-crown" data-if="card.leader" aria-hidden="true"><span></span><span></span><span></span><span class="party-crown-base"></span></span>
+						<img class="party-crown" src="party-leader-crown.tga" data-if="card.leader" aria-hidden="true"/>
 					</div>
 					<div class="card-buffs">
 						<div class="card-buff" data-for="b : card.buffs" data-style-decorator="b"></div>

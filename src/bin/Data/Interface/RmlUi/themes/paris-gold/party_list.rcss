@@ -132,31 +132,11 @@
 }
 .paris-party .party-crown {
 	display: block;
-	position: relative;
 	flex: 0 0 auto;
-	width: min(8dp, 1.65vh);
-	height: min(5.5dp, 1.2vh);
+	width: min(9dp, 1.85vh, calc(var(--party-row) * .47));
+	height: min(7.5dp, 1.5vh, calc(var(--party-row) * .39));
 	margin-left: 2dp;
-}
-.paris-party .party-crown span {
-	display: block;
-	position: absolute;
-	top: 32%;
-	width: 28%;
-	height: 42%;
-	background-color: #ffdc61;
-	transform: rotate(45deg);
-}
-.paris-party .party-crown span:nth-child(1) { left: 0; }
-.paris-party .party-crown span:nth-child(2) { left: 36%; top: 10%; }
-.paris-party .party-crown span:nth-child(3) { right: 0; }
-.paris-party .party-crown span.party-crown-base {
-	left: 5%;
-	top: 55%;
-	width: 90%;
-	height: 40%;
-	border-bottom: 1px #b98726;
-	transform: none;
+	pointer-events: none;
 }
 .paris-party .party-bars { display: block; flex: 0 0 auto; }
 .paris-party .party-bar {
